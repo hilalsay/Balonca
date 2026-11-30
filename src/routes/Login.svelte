@@ -15,7 +15,7 @@
   let error = $state<string | null>(null);
   $effect(() => { if (router.route === 'invite' && router.rest) invite = router.rest; });
   // Back from Google with a problem (#/giris?hata=…): say it once.
-  const GOOGLE_ERRORS: AuthError[] = ['need-invite', 'google-failed', 'google-cancelled', 'bad-login', 'bad-invite', 'rate-limit'];
+  const GOOGLE_ERRORS: AuthError[] = ['need-invite', 'google-failed', 'google-cancelled', 'bad-login', 'bad-invite', 'rate-limit', 'signup-limit'];
   $effect(() => {
     const h = router.params.get('hata') as AuthError | null;
     if (h) error = t(`auth.err.${GOOGLE_ERRORS.includes(h) ? h : 'failed'}` as MessageKey);

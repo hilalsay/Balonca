@@ -121,7 +121,11 @@ async function forgetUser(id) {
     for (const f of names) if (prefixes.some((p) => f.startsWith(p))) await unlink(`${dir}/${f}`).catch(() => {});
   }
 }
-const accounts = env.AUTH === 'on' ? createAuth({ db, secure: env.COOKIE_SECURE !== '0', google, onDelete: forgetUser }) : null;
+// Anyone may sign up with Google; against bots at most SIGNUPS_PER_IP_DAY (3) new accounts a day from one address
+// and SIGNUPS_PER_DAY (200) from everyone together.
+const limit = (v, d) => (Number(v) > 0 ? Number(v) : d);
+const accounts = env.AUTH === 'on' ? createAuth({ db, secure: env.COOKIE_SECURE !== '0', google, onDelete: forgetUser,
+  signupsPerIpDay: limit(env.SIGNUPS_PER_IP_DAY, 3), signupsPerDay: limit(env.SIGNUPS_PER_DAY, 200) }) : null;
 console.log(`accounts: ${accounts ? `on (sign-in required; Google ${google ? 'on' : 'off'})` : 'off'}`);
 
 // What the models, the voice and the grammar parser get is read by the server itself (phase 2, sources.mjs).

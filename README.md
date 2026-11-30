@@ -6,7 +6,7 @@ themselves and are translated while you watch (for example Dutch captions plus a
 sentence's translation and grammar. Tap any word to drop it into a per-language **word bag**, then review the bag
 with flashcards. A short tour (4 steps per mode) is offered on first use and can be replayed from Help.
 
-Accounts are optional. With `AUTH=on` people join with an invite link (e-mail + password, or Google) and their words,
+Accounts are optional. With `AUTH=on` anyone joins with Google (verified e-mail; at most `SIGNUPS_PER_IP_DAY`=3 new accounts per address and `SIGNUPS_PER_DAY`=200 in all a day), or with an admin's invite link (e-mail + password) and their words,
 progress and texts sync between devices; without it everything stays in the browser (IndexedDB). An optional small
 Node service fetches subtitles from YouTube and translates them with an AI model (Tinker, or a local Ollama); without
 it the site still works as a plain static site.
@@ -30,7 +30,7 @@ Videos play through YouTube's official IFrame player only; nothing is downloaded
   and examples, in Turkish or English (Wiktionary senses, translated and matched to the sentence by the model)
 - **Reading mode**: texts up to 200,000 characters, pasted or from a PDF (read in the browser, 20 MB / 300 pages, no
   OCR) or `.txt`; speech from the server (Piper) or the device, grammar from spaCy, progress kept per text
-- **Accounts** (`AUTH=on`): invite links, e-mail + password or Google, words / texts / settings synced between
+- **Accounts** (`AUTH=on`): open sign-up with Google, invite links for e-mail + password, words / texts / settings synced between
   devices, an admin page (usage, invites, accounts), deleting one's own account
 - Turkish and English UI, light / dark / auto theme, text size Normal / Large / Very large, phone and desktop layouts
 

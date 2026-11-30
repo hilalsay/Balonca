@@ -133,7 +133,7 @@ describe('sync', () => {
 
 describe('sign in with Google', () => {
   const google = { clientId: 'cid.apps.googleusercontent.com', clientSecret: 'test-secret', redirectUri: 'https://balonca.example.com/api/auth/google/callback' };
-  function setup() {
+  function setup(limits = {}) {
     const db = openDb(':memory:');
     let claims = {};
     const calls = [];
@@ -142,7 +142,7 @@ describe('sign in with Google', () => {
       const part = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
       return new Response(JSON.stringify({ id_token: `${part({ alg: 'RS256' })}.${part(claims)}.sig` }), { status: 200 });
     };
-    const auth = createAuth({ db, secure: false, google, fetchImpl });
+    const auth = createAuth({ db, secure: false, google, fetchImpl, ...limits });
     const srv = http.createServer(createHandler({ auth, ratePerMinute: 1000, run: async () => ({ stdout: '{}' }) }));
     const ready = new Promise((r) => srv.listen(0, '127.0.0.1', r));
     const get = async (path, headers = {}) => {
@@ -174,17 +174,19 @@ describe('sign in with Google', () => {
     s.close();
   });
 
-  it('needs an invite for a new person, then signs them in with one tap', async () => {
+  it('signs a new person up without an invite, then signs them in with one tap', async () => {
     const s = setup();
-    const no = await s.signIn({ sub: '111', email: 'yeni@example.com' });
-    expect(no.location).toBe('/#/giris?hata=need-invite');
-    expect(s.sid(no)).toBeUndefined();
-    const code = s.auth.createInvite();
-    const yes = await s.signIn({ sub: '111', email: 'yeni@example.com' }, { invite: code });
+    const yes = await s.signIn({ sub: '111', email: 'yeni@example.com' });
     expect(yes.location).toBe('/#/');
     expect(s.sid(yes)).toMatch(/HttpOnly; SameSite=Lax/);
-    expect(s.db.invite(code).used_by).toBe(s.db.userByEmail('yeni@example.com').id);
-    expect(s.calls[1].body).toContain('client_secret=test-secret');
+    const u = s.db.userByEmail('yeni@example.com');
+    expect(u.google_sub).toBe('111');
+    expect(s.calls[0].body).toContain('client_secret=test-secret');
+    // an invite in the link is used up, but a used or wrong one does not stop anyone
+    const code = s.auth.createInvite();
+    expect(s.sid(await s.signIn({ sub: '444', email: 'davetli@example.com' }, { invite: code }))).toBeTruthy();
+    expect(s.db.invite(code).used_by).toBe(s.db.userByEmail('davetli@example.com').id);
+    expect(s.sid(await s.signIn({ sub: '555', email: 'ucuncu@example.com' }, { invite: code }))).toBeTruthy();
     // later: no invite needed, even if the e-mail changed at Google
     expect(s.sid(await s.signIn({ sub: '111', email: 'baska@example.com' }))).toBeTruthy();
     s.close();
@@ -210,7 +212,27 @@ describe('sign in with Google', () => {
     expect((await s.signIn({ sub: '1', email: 'a@example.com', exp: 1 }, { invite: code })).location).toBe('/#/giris?hata=google-failed');
     expect((await s.get('/api/auth/google/start', { 'sec-fetch-site': 'cross-site' })).status).toBe(403);
     expect(s.db.invite(code).used_by).toBeNull();
+    expect(s.db.userByEmail('a@example.com')).toBeFalsy();
     s.close();
+  });
+
+  it('opens no account without a verified e-mail, and only a few a day per address and in all', async () => {
+    const s = setup({ signupsPerIpDay: 2, signupsPerDay: 3 });
+    expect((await s.signIn({ sub: '9', email: 'x@example.com', email_verified: false })).location).toBe('/#/giris?hata=google-failed');
+    expect((await s.signIn({ sub: '9' })).location).toBe('/#/giris?hata=google-failed');
+    expect(s.sid(await s.signIn({ sub: '1', email: 'a@example.com' }))).toBeTruthy();
+    expect(s.sid(await s.signIn({ sub: '2', email: 'b@example.com' }))).toBeTruthy();
+    const third = await s.signIn({ sub: '3', email: 'c@example.com' });
+    expect(third.location).toBe('/#/giris?hata=signup-limit');
+    expect(s.db.userByEmail('c@example.com')).toBeFalsy();
+    // people who have an account still get in
+    expect(s.sid(await s.signIn({ sub: '1', email: 'a@example.com' }))).toBeTruthy();
+    s.close();
+    // the daily total counts accounts in the database, from every address
+    const t = setup({ signupsPerIpDay: 100, signupsPerDay: 2 });
+    for (const e of ['p', 'q']) t.db.createUser({ email: `${e}@example.com`, passHash: 'x', now: Date.now() });
+    expect((await t.signIn({ sub: '7', email: 'r@example.com' })).location).toBe('/#/giris?hata=signup-limit');
+    t.close();
   });
 });
 

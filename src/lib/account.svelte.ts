@@ -7,7 +7,7 @@ export const BASE = (import.meta.env.VITE_SUBS_API as string | undefined) ?? '/a
 export interface Me { email: string; displayName: string | null; isAdmin: boolean }
 export type AccountStatus = 'unknown' | 'off' | 'out' | 'in';
 export type AuthError = 'bad-login' | 'bad-email' | 'short-password' | 'bad-invite' | 'email-taken' | 'bad-reset' | 'rate-limit' | 'network' | 'failed'
-  | 'need-invite' | 'google-failed' | 'google-cancelled' | 'bad-confirm'; // the last three come back from Google in the address (?hata=)
+  | 'need-invite' | 'google-failed' | 'google-cancelled' | 'signup-limit' | 'bad-confirm'; // the last three come back from Google in the address (?hata=)
 
 class Account {
   status = $state<AccountStatus>('unknown');
