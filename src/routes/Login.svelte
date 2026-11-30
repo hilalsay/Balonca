@@ -78,6 +78,7 @@
   </form>
 
   {#if mode === 'login'}
+    {#if account.google}<p class="muted small">{t('auth.googleHint')}</p>{/if}
     <p class="muted small">{t('auth.noAccount')}</p>
     <p class="muted small">{t('auth.forgot')}</p>
   {:else}

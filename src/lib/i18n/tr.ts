@@ -631,6 +631,7 @@ export const tr = {
   'auth.err.failed': 'Bir şeyler ters gitti. Biraz sonra tekrar dene.',
   'auth.google': 'Google ile devam et',
   'auth.or': 'ya da e-postayla',
+  'auth.googleHint': 'Google ile kaydolduysan yukarıdaki «Google ile devam et» düğmesini kullan; Balonca’da ayrı bir şifren yok, Google şifren burada çalışmaz.',
   'auth.err.need-invite': 'Bu Google hesabıyla henüz bir hesabın yok. Bir daha «Google ile devam et»e bas.',
   'auth.err.google-failed': 'Google ile giriş olmadı. Bir daha dene.',
   'auth.err.google-cancelled': 'Google ile girişi iptal ettin.',

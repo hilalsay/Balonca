@@ -633,6 +633,7 @@ export const en: Record<MessageKey, string> = {
   'auth.err.failed': 'Something went wrong. Try again in a moment.',
   'auth.google': 'Continue with Google',
   'auth.or': 'or with e-mail',
+  'auth.googleHint': 'Signed up with Google? Use the “Continue with Google” button above; you have no separate Balonca password, and your Google password does not work here.',
   'auth.err.need-invite': 'There is no account for this Google account yet. Press “Continue with Google” once more.',
   'auth.err.google-failed': 'Signing in with Google did not work. Try again.',
   'auth.err.google-cancelled': 'You cancelled signing in with Google.',
