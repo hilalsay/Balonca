@@ -1,4 +1,4 @@
-// Accounts: invite-only sign-up, e-mail + password, 30-day sessions in an HttpOnly cookie.
+// Accounts: open sign-up with Google (no invite), e-mail + password only with an admin's invite, 30-day sessions in an HttpOnly cookie.
 //   POST /api/auth/register {email, password, invite}   POST /api/auth/login {email, password}
 //   POST /api/auth/logout                                POST /api/auth/password {current, password}
 //   POST /api/auth/reset {token, password}               GET  /api/me    DELETE /api/me {confirm: <e-mail>}
@@ -49,9 +49,14 @@ export function parseCookies(header = '') {
  * db: the repository from db.mjs. secure: Secure cookie flag (off only for plain-HTTP tests).
  * Returns { route(req, res, url, client) -> handled?, requireUser(req) -> user | null, … }.
  */
-export function createAuth({ db, now = Date.now, secure = true, inviteDays = 14, google = null, fetchImpl = fetch, onDelete = async () => {} }) {
+export function createAuth({ db, now = Date.now, secure = true, inviteDays = 14, google = null, fetchImpl = fetch, onDelete = async () => {},
+  signupsPerIpDay = 3, signupsPerDay = 200 }) {
   const loginTries = windowCounter(15 * 60_000, 10, now);
   const googleStarts = windowCounter(15 * 60_000, 30, now);
+  // Bots: a new account needs a Google account with a verified e-mail (Google itself screens those), and
+  // at most `signupsPerIpDay` new accounts come from one address a day, `signupsPerDay` from everyone together.
+  const signupsByIp = windowCounter(86_400_000, signupsPerIpDay, now);
+  const signupRoom = (client) => signupsByIp.has(client) && db.newUsersSince(now() - 86_400_000) < signupsPerDay;
   /** state -> {nonce, invite, at}: sign-ins with Google on their way (10 minutes, in memory). */
   const pending = new Map();
   const cookie = (token, maxAge) =>
@@ -90,7 +95,7 @@ export function createAuth({ db, now = Date.now, secure = true, inviteDays = 14,
   // callback with a code; the server swaps the code for Google's ID token over its own TLS connection, so the token
   // needs no signature check (OpenID Connect Core, "ID Token Validation"). A random `state` in an HttpOnly cookie ties the return to the browser
   // that left, a `nonce` ties the token to it. A known Google account signs in; an account with the same (verified)
-  // e-mail gets Google added; anyone else needs an invite code, as with a password.
+  // e-mail gets Google added; anyone else with a verified e-mail gets a new account (no invite needed).
   const G_COOKIE = 'balonca_g';
   const redirect = (res, to, extra = []) => {
     const had = res.getHeader('set-cookie'); // the session cookie, when one was started
@@ -147,19 +152,22 @@ export function createAuth({ db, now = Date.now, secure = true, inviteDays = 14,
       return back(res, null), true;
     }
     if (!email) return back(res, 'google-failed'), true;
+    if (!signupRoom(client)) return back(res, 'signup-limit'), true;
+    // An invite from the link is used up too (the admin sees who came with it), but it is not needed.
     const inv = p.invite ? db.invite(p.invite) : null;
-    if (!inv || inv.used_by || inv.used_at || (inv.expires_at && inv.expires_at < now())) return back(res, 'need-invite'), true;
+    const useInvite = inv && !inv.used_by && !inv.used_at && !(inv.expires_at && inv.expires_at < now());
     let id;
     try {
       id = db.tx(() => {
         const uid = db.createUser({ email, passHash: '', now: now() }); // no password: Google only (an admin reset link can add one)
         db.setGoogle(uid, claims.sub);
-        if (!db.useInvite(p.invite, uid, now())) throw new ApiError(400, 'bad-invite');
+        if (useInvite) db.useInvite(p.invite, uid, now());
         return uid;
       })();
-    } catch { return back(res, 'bad-invite'), true; }
+    } catch { return back(res, 'google-failed'), true; }
+    signupsByIp.add(client);
     startSession(res, id, req);
-    db.event(id, 'register', now(), { via: 'google' });
+    db.event(id, 'register', now(), { via: 'google', invite: !!useInvite });
     return back(res, null), true;
   }
 
