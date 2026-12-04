@@ -399,6 +399,7 @@ export function createTranslateHandler({
   jobsPerHour = 12, makeTranslator = ollamaTranslator, now = Date.now, sources, pivot = 'off', retranslatePerDay = 3,
   chat, // model call (llm/index.mjs); default: Ollama directly
   jobs = 1, parallel = 1, // jobs at once / batches of one job at once (Tinker: several; local model: 1)
+  onFinished = null, // ({ v, code, to }) when a shared video translation has just been completed (the library)
   reuseModels = [], // finished video translations of these (better, earlier) models are shown as well, e.g. Inkling's after Tinker
 } = {}) {
   const cache = diskCache(cacheDir);
@@ -537,10 +538,15 @@ export function createTranslateHandler({
           if (saved.out.length) send({ type: 'cues', done: saved.out.length, cues: timed(0, saved.out.length) });
         } else send({ type: 'pivot', total: units.length, done: Math.min(saved.out.length, units.length) });
         if (complete && !lib && !(await cache.get(key))?.meta) await cache.set(key, saved); // older entries learn what they are
+        const shared = last && !lib && !key.endsWith(`-u${user?.id ?? 0}`);
         if (!complete) await runJob({ units: srcOut ? units.map((u, i) => ({ ...u, text: srcOut[i] })) : units, saved, key, model, step, ctl, temperature: last && q.fresh ? 0.7 : 0.2,
           onBatch: (a) => (last ? send({ type: 'cues', done: saved.out.length, cues: timed(a, saved.out.length) }) : send({ type: 'pivot', total: units.length, done: saved.out.length })),
           onQueued: (ahead) => send({ type: 'queued', ahead }) });
         if (!last) srcOut = saved.out.slice(0, units.length);
+        // Just finished (not served from the cache): the library learns of it. A user's own retry is not shared.
+        if (shared && !complete && onFinished && ((await cache.get(key))?.out?.length ?? 0) >= units.length) { // kept (no fallback)
+          try { await onFinished({ v: q.v, code: q.code, to: q.to }); } catch (e) { logError(`library: ${e?.message}`); }
+        }
       }
       send({ type: 'done' });
     } catch (e) {

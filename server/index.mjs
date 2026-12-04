@@ -9,7 +9,7 @@ import net from 'node:net';
 // needs a little longer, which made about 1 in 10 lookups fail with ETIMEDOUT. Give a connection a fair chance.
 net.setDefaultAutoSelectFamilyAttemptTimeout(2500);
 import { checkYtDlp, createHandler, runYtDlp } from './lib.mjs';
-import { chatStream, createTranslateHandler, ollamaStatus, parseModels } from './translate.mjs';
+import { baseLang, chatStream, createTranslateHandler, ollamaStatus, parseModels } from './translate.mjs';
 import { createLlm, TINKER_DEFAULT_URL } from './llm/index.mjs';
 import { createDefineHandler } from './define.mjs';
 import { createSentenceHandler } from './sentence.mjs';
@@ -133,7 +133,12 @@ let translateHandler = null;
 const sources = createSources({ yt: youtube, db, madeFor: (v) => translateHandler?.madeFor(v) ?? [] });
 // TRANSLATE_REUSE_MODELS: finished video translations of these models are shown too (Inkling's, after Tinker ends).
 const reuseModels = String(process.env.TRANSLATE_REUSE_MODELS ?? '').split(',').map((x) => x.trim()).filter(Boolean);
-if (llmOn) translateHandler = createTranslateHandler({ ...named, cacheDir, chat, sources, pivot, reuseModels, jobsPerHour: Number(process.env.TRANSLATE_JOBS_PER_HOUR ?? 12),
+// The library learns of every finished video translation; title and channel come from the saved video info.
+const toLibrary = async ({ v, code, to }) => {
+  const { title, channel } = await youtube.cachedInfo(v);
+  db.putTranslatedVideo({ vid: v, lang: to, sourceLang: baseLang(code), title, channel, at: Date.now() });
+};
+if (llmOn) translateHandler = createTranslateHandler({ ...named, cacheDir, chat, sources, pivot, reuseModels, onFinished: toLibrary, jobsPerHour: Number(process.env.TRANSLATE_JOBS_PER_HOUR ?? 12),
   retranslatePerDay: Number(process.env.RETRANSLATE_PER_DAY ?? 3),
   ...(llmLayer.useTinker ? { jobs: 8, parallel: 4 } : {}) });
 
@@ -148,6 +153,7 @@ const handler = createHandler({
   sync: accounts ? createSync({ db }) : null,
   admin: accounts ? createAdmin({ db, auth: accounts, publicOrigin: env.PUBLIC_ORIGIN ?? '', llmStatus: async () => ({ ...llmLayer.status(), grammar: await grammar.status() }) }) : null,
   youtube,
+  library: (o) => db.translatedVideos(o),
   // The phase 3b dictionary adds verb lemmas the parser gets wrong (doe -> doen) and confirms separable verbs whose
   // particle is not a preposition (terugkomen, dichtdoen).
   parse: parseWorker ? createParseHandler({ worker: parseWorker, info, sources, dictionary: (lang, form) => db.dict(lang, form), grammar }) : null,

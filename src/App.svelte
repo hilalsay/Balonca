@@ -27,6 +27,7 @@
   const lazy = {
     watch: () => import('./routes/Watch.svelte'),
     read: () => import('./routes/Read.svelte'),
+    library: () => import('./routes/Library.svelte'),
     settings: () => import('./routes/Settings.svelte'),
     words: () => import('./routes/Words.svelte'),
     help: () => import('./routes/Help.svelte'),

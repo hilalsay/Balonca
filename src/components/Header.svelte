@@ -17,6 +17,7 @@
     ['home', 'nav.home'],
     ['watch', 'nav.watch'],
     ['read', 'nav.read'],
+    ['kutuphane', 'nav.library'],
     ['words', 'nav.words'],
     ['ayarlar', 'nav.settings'],
     ['help', 'nav.help'],
@@ -27,7 +28,7 @@
   <a class="logo" href="#/" aria-label="Balonca"><Mascot size={30} /><span>Balonca</span></a>
   <nav aria-label="Main">
     {#each links as [route, key]}
-      <a href={`#/${route === 'home' ? '' : route}`} aria-current={router.route === (route === 'ayarlar' ? 'settings' : route) ? 'page' : undefined}>{t(key)}</a>
+      <a href={`#/${route === 'home' ? '' : route}`} aria-current={router.route === (route === 'ayarlar' ? 'settings' : route === 'kutuphane' ? 'library' : route) ? 'page' : undefined}>{t(key)}</a>
     {/each}
   </nav>
   <div class="tools">

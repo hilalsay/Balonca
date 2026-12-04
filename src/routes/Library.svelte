@@ -1,0 +1,127 @@
+<script lang="ts">
+  import Icon from '../components/Icon.svelte';
+  import { t, i18n } from '../lib/i18n/index.svelte';
+  import { langName } from '../lib/languages';
+  import { watchUrl } from '../lib/router.svelte';
+  import { fetchLibrary, LibraryError, thumbUrl, youtubeUrl, type LibraryVideo } from '../lib/library';
+
+  // Every video the server has translated, newest first: search by title or channel, 24 at a time.
+  let query = $state('');
+  let items = $state<LibraryVideo[]>([]);
+  let more = $state(false);
+  let busy = $state(false);
+  let error = $state<string | null>(null);
+  let ctl: AbortController | null = null;
+
+  async function load(reset: boolean) {
+    ctl?.abort();
+    const mine = (ctl = new AbortController());
+    busy = true;
+    error = null;
+    try {
+      const page = await fetchLibrary(query, reset ? 0 : items.length, mine.signal);
+      if (mine.signal.aborted) return;
+      // a video already on the list (the list moved meanwhile) is not shown twice
+      const seen = new Set(reset ? [] : items.map((x) => x.vid));
+      items = [...(reset ? [] : items), ...page.items.filter((x) => !seen.has(x.vid))];
+      more = page.more;
+    } catch (e) {
+      if (mine.signal.aborted || (e instanceof LibraryError && e.message === 'cancelled')) return;
+      error = t(e instanceof LibraryError && e.message === 'network' ? 'library.err.network' : 'library.err.failed');
+    } finally {
+      if (ctl === mine) busy = false;
+    }
+  }
+
+  // Typing searches after a short pause; the first visit loads at once.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let first = true;
+  $effect(() => {
+    void query;
+    clearTimeout(timer);
+    timer = setTimeout(() => void load(true), first ? 0 : 300);
+    first = false;
+    return () => clearTimeout(timer);
+  });
+
+  const fmtDate = (ms: number) =>
+    new Date(ms).toLocaleDateString(i18n.locale === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+</script>
+
+<div class="page">
+  <section class="intro">
+    <h1>{t('library.title')}</h1>
+    <p class="muted">{t('library.lead')}</p>
+  </section>
+
+  <label class="search">
+    <span class="sr-only">{t('library.search')}</span>
+    <input type="search" bind:value={query} placeholder={t('library.search')} maxlength="100" autocomplete="off" enterkeyhint="search" />
+  </label>
+
+  {#if error}<p class="error" role="alert">{error} <button type="button" class="link" onclick={() => load(items.length === 0)}>{t('library.retry')}</button></p>{/if}
+
+  {#if items.length}
+    <ul class="grid">
+      {#each items as v (v.vid)}
+        <li class="card video">
+          <a class="thumb" href={watchUrl(v.vid)} tabindex="-1" aria-hidden="true">
+            <img src={thumbUrl(v.vid)} alt="" loading="lazy" decoding="async" width="320" height="180" />
+          </a>
+          <div class="body">
+            <h2 class="title"><a href={watchUrl(v.vid)}>{v.title ?? t('library.untitled')}</a></h2>
+            {#if v.channel}<p class="channel muted">{v.channel}</p>{/if}
+            <p class="meta muted">
+              {#each v.langs as l}<span class="chip">{langName(l, i18n.locale)}</span>{/each}
+              <span>{fmtDate(v.at)}</span>
+            </p>
+          </div>
+          <div class="actions">
+            <a class="btn primary" href={watchUrl(v.vid)}><Icon name="play" size={18} /> {t('library.watch')}</a>
+            <a class="btn" href={youtubeUrl(v.vid)} target="_blank" rel="noopener noreferrer">{t('library.youtube')}</a>
+          </div>
+        </li>
+      {/each}
+    </ul>
+  {:else if !busy && !error}
+    <p class="card empty muted">{query.trim() ? t('library.none') : t('library.empty')}</p>
+  {/if}
+
+  {#if busy}<p class="muted wait" aria-live="polite">{t('library.loading')}</p>
+  {:else if more}<button type="button" class="more" onclick={() => load(false)}>{t('library.more')}</button>{/if}
+</div>
+
+<style>
+  .page { display: grid; gap: var(--space-4); }
+  .intro { display: grid; gap: var(--space-2); }
+  .intro p { margin: 0; max-width: 40rem; }
+  .search input { width: 100%; max-width: 32rem; min-height: 48px; font-size: 1rem; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3);
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .video { display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-3); padding: 0; overflow: hidden; }
+  .thumb { display: block; aspect-ratio: 16 / 9; background: var(--surface-2); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .body { display: grid; gap: 4px; padding: 0 var(--space-3); align-content: start; min-width: 0; }
+  .title { font-size: 1.02rem; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
+  .title a { color: inherit; text-decoration: none; }
+  .title a:hover { color: var(--accent); }
+  .channel, .meta { margin: 0; font-size: 0.9rem; }
+  .channel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip { padding: 1px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 0.8rem; }
+  .actions { display: flex; gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); }
+  .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 var(--space-3);
+    border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--text);
+    font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .more { justify-self: center; min-height: 48px; min-width: 14rem; font-weight: 700; }
+  .wait { text-align: center; margin: 0; }
+  .empty { margin: 0; }
+  .error { color: var(--danger); font-weight: 700; margin: 0; }
+  .link { border: 0; background: none; padding: 0; min-height: 0; color: var(--accent); text-decoration: underline; font: inherit; cursor: pointer; }
+  @media (max-width: 760px) {
+    .page { gap: var(--space-3); }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>

@@ -11,6 +11,7 @@
     ['home', 'nav.home', 'home'],
     ['watch', 'nav.watch', 'tv'],
     ['read', 'nav.read', 'book'],
+    ['kutuphane', 'nav.library', 'library'],
     ['words', 'nav.words.short', 'cards'],
     ['ayarlar', 'nav.settings', 'gear'],
   ];
@@ -19,7 +20,7 @@
 
 <nav class="bottom" aria-label={t('nav.main')}>
   {#each items as [route, key, icon]}
-    <a href={`#/${route === 'home' ? '' : route}`} aria-current={router.route === (route === 'ayarlar' ? 'settings' : route) ? 'page' : undefined}>
+    <a href={`#/${route === 'home' ? '' : route}`} aria-current={router.route === (route === 'ayarlar' ? 'settings' : route === 'kutuphane' ? 'library' : route) ? 'page' : undefined}>
       <span class="ic">
         <Icon name={icon} size={24} />
         {#if route === 'words' && due}<span class="badge" aria-label={t('nav.due', { n: due })}>{due > 99 ? '99+' : due}</span>{/if}
@@ -34,7 +35,7 @@
   @media (max-width: 760px) and (orientation: portrait) {
     .bottom {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-      display: grid; grid-template-columns: repeat(5, 1fr);
+      display: grid; grid-template-columns: repeat(6, 1fr);
       height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
       background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px);
       border-top: 1px solid var(--line); box-shadow: 0 -4px 20px rgb(30 20 60 / 0.06);

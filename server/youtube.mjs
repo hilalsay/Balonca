@@ -196,5 +196,15 @@ export function createYouTube({ run, cacheDir = '', limits = {}, now = Date.now,
       lastRefusal: stats.lastBlock ? new Date(stats.lastBlock).toISOString() : null,
     };
   }
-  return { list, sub, cachedSubs, status };
+  /** Title and channel of a video from what is saved (no YouTube call), or nulls. */
+  async function cachedInfo(vid) {
+    if (!ID_RE.test(vid)) return { title: null, channel: null };
+    const info = await load(vid, 'info.json'), lst = info ? null : await load(vid, 'list.json');
+    let x = {};
+    try { x = JSON.parse((info ?? lst)?.text ?? '{}') ?? {}; } catch {}
+    const str = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 300) : null);
+    return { title: str(x.title), channel: str(x.channel) ?? str(x.uploader) };
+  }
+
+  return { list, sub, cachedSubs, cachedInfo, status };
 }

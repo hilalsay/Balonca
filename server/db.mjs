@@ -49,7 +49,15 @@ const MIGRATIONS = [
   // 3: sign in with Google (the account's stable Google id; an account may have both a password and Google)
   `ALTER TABLE users ADD COLUMN google_sub TEXT;
    CREATE UNIQUE INDEX users_google_sub ON users(google_sub);`,
+  // 4: the library: every video the server has translated (one row per video and language; a new translation
+  // of the same video into the same language updates its row). `search` is title + channel, folded (foldText).
+  `CREATE TABLE translated_videos (vid TEXT NOT NULL, lang TEXT NOT NULL, source_lang TEXT, title TEXT, channel TEXT,
+     search TEXT NOT NULL DEFAULT '', translated_at INTEGER NOT NULL, PRIMARY KEY (vid, lang));
+   CREATE INDEX translated_videos_at ON translated_videos(translated_at);`,
 ];
+
+/** Lowercase without accents, Turkish i/ı alike: "Türkçe" and "turkce", "İstanbul" and "istanbul" match. */
+export const foldText = (s) => String(s ?? '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
 
 /** Opens (and creates or upgrades) the database. ':memory:' for tests. */
 export function openDb(file) {
@@ -123,6 +131,11 @@ function repo(db) {
     pruneEvents: q('DELETE FROM events WHERE at < ?'),
     activeSince: q('SELECT COUNT(DISTINCT user_id) n FROM events WHERE at >= ? AND user_id IS NOT NULL'),
     newUsersSince: q('SELECT COUNT(*) n FROM users WHERE created_at >= ?'),
+    putTranslatedVideo: q(`INSERT INTO translated_videos (vid, lang, source_lang, title, channel, search, translated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT (vid, lang) DO UPDATE SET source_lang = excluded.source_lang, title = COALESCE(excluded.title, title),
+        channel = COALESCE(excluded.channel, channel), search = excluded.search, translated_at = MAX(translated_at, excluded.translated_at)`),
+    translatedVideos: q(`SELECT vid, MAX(title) title, MAX(channel) channel, MAX(translated_at) at, GROUP_CONCAT(lang) langs,
+        MAX(source_lang) source_lang FROM translated_videos WHERE search LIKE ? ESCAPE '\\' GROUP BY vid ORDER BY at DESC, vid LIMIT ? OFFSET ?`),
     perDay: q(`SELECT CAST((at - ?) / 86400000 AS INTEGER) d, COUNT(DISTINCT user_id) users, SUM(type = 'heartbeat') minutes
       FROM events WHERE at >= ? GROUP BY d ORDER BY d`),
     eventTypes: q('SELECT type, COUNT(*) n FROM events WHERE at >= ? GROUP BY type ORDER BY n DESC'),
@@ -187,6 +200,20 @@ function repo(db) {
     pruneEvents: (before) => s.pruneEvents.run(before).changes,
     activeSince: (t) => s.activeSince.get(t).n,
     newUsersSince: (t) => s.newUsersSince.get(t).n,
+    /** A finished video translation, for the library (title and channel may be unknown: null keeps the old ones). */
+    putTranslatedVideo: ({ vid, lang, sourceLang = null, title = null, channel = null, at }) =>
+      s.putTranslatedVideo.run(vid, lang, sourceLang, title, channel, foldText(`${title ?? ''} ${channel ?? ''}`), at),
+    /** The library, newest first: [{vid, title, channel, at, langs: [..], sourceLang}] and whether there is more. */
+    translatedVideos({ query = '', offset = 0, limit = 24 } = {}) {
+      // every word, in this order: "klokhuis nos" does not find "NOS Klokhuis", "nos klok" does
+      const like = `%${foldText(query).trim().replace(/[\\%_]/g, (c) => `\\${c}`).split(/\s+/).join('%')}%`;
+      const rows = s.translatedVideos.all(like, limit + 1, offset);
+      return {
+        items: rows.slice(0, limit).map((r) => ({ vid: r.vid, title: r.title, channel: r.channel, at: r.at,
+          langs: String(r.langs ?? '').split(',').filter(Boolean).sort(), sourceLang: r.source_lang })),
+        more: rows.length > limit,
+      };
+    },
     /** Per day from `from` (day 0 = the day starting at `from`): distinct active users and active minutes. */
     perDay: (from) => s.perDay.all(from, from),
     eventTypes: (t) => s.eventTypes.all(t),
