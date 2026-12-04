@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { filterTracks, countKinds, fold, type RemoteTrack } from './filter';
 import { displayLanguage } from '../languages';
+import { pickSource, sourceChoices, describeChoice, PREFERRED_LANG } from './pick';
 
 const tracks: RemoteTrack[] = [
   { code: 'nl-orig', name: 'Dutch (Original)', kind: 'auto' },
@@ -90,5 +91,38 @@ describe('api client', () => {
     const urls = f.mock.calls.map((c) => (c as unknown as [string])[0]);
     expect(urls[0]).toBe('/api/sub?v=abcdefghijk&lang=de&kind=manual');
     expect(urls[1]).toBe('/api/sub?v=abcdefghijk&lang=nl-orig&kind=auto');
+  });
+});
+
+describe('pickSource', () => {
+  const t = (code: string, kind: RemoteTrack['kind'], name = code): RemoteTrack => ({ code, name, kind });
+  // as the server sorts them: hand-made first, then by name (Bengali before English)
+  const many = [t('bn', 'manual', 'Bangla'), t('zh-Hans', 'manual', 'Chinese'), t('en', 'manual', 'English'), t('fr', 'manual', 'French'),
+    t('es', 'manual', 'Spanish'), t('ur', 'manual', 'Urdu')];
+
+  it('keeps the spoken language when YouTube says which it is', () => {
+    expect(pickSource([...many, t('nl-orig', 'auto')])?.code).toBe('nl-orig');
+    expect(pickSource([...many, t('fr-orig', 'auto')])?.code).toBe('fr');
+    expect(sourceChoices([...many, t('fr-orig', 'auto')])).toHaveLength(1);
+  });
+
+  it('without it: hand-made English, not the first of the list', () => {
+    expect(PREFERRED_LANG).toBe('en');
+    expect(pickSource(many)?.code).toBe('en');
+    expect(pickSource([t('bn', 'manual'), t('en-GB', 'manual'), t('en-US', 'manual')])?.code).toBe('en-GB');
+    expect(describeChoice(sourceChoices(many)[0])).toBe('en (elle; preferred-manual)');
+  });
+
+  it('then YouTube’s English translation, then the first hand-made one as the last resort', () => {
+    const noEn = [t('bn', 'manual'), t('ur', 'manual'), t('en', 'auto-translated'), t('tr', 'auto-translated')];
+    expect(sourceChoices(noEn).map((c) => [c.track.code, c.track.kind, c.reason]))
+      .toEqual([['en', 'auto-translated', 'preferred-translated'], ['bn', 'manual', 'first']]);
+    expect(pickSource([t('bn', 'manual'), t('ur', 'manual')])?.code).toBe('bn');
+    expect(pickSource([])).toBeNull();
+    expect(pickSource([t('tr', 'auto-translated')])).toBeNull();
+  });
+
+  it('the preferred language can be another one', () => {
+    expect(sourceChoices(many, 'fr')[0].track.code).toBe('fr');
   });
 });

@@ -23,6 +23,13 @@ export const YT_LIMITS = {
   backgroundPerHour: 30, // videos per hour for background jobs (pre-translation), only when nobody waits
 };
 
+/**
+ * YouTube's own machine translation is fetched only into this language: the last resort when a video does not say
+ * which language is spoken (src/lib/ytsubs/pick.ts, PREFERRED_LANG). Override with YT_TRANSLATION_LANG; '' = never.
+ */
+export const YT_TRANSLATION_LANG = process.env.YT_TRANSLATION_LANG ?? 'en';
+const KIND_LOG = { manual: 'elle', auto: 'otomatik', 'auto-translated': 'YouTube çevirisi' };
+
 const BASE = ['--skip-download', '--no-playlist', '--no-warnings', '--no-progress', '--sleep-requests', '1'];
 const watch = (id) => `https://www.youtube.com/watch?v=${id}`;
 const BLOCKED = new Set(['yt-rate-limit', 'bot-check']);
@@ -66,7 +73,7 @@ export function createYouTube({ run, cacheDir = '', limits = {}, now = Date.now,
     if (now() < breaker.until || breaker.trial) throw new ApiError(503, 'yt-blocked');
     breaker.trial = true; // the pause is over: let exactly one call try
   }
-  async function call(args, { priority = 'live' } = {}) {
+  async function call(args, { priority = 'live', soft = false } = {}) {
     breakerCheck();
     const wait = Math.max(minute.waitFor('all'), hour.waitFor('all'), day.waitFor('all'));
     if (wait > L.maxWaitMs) { breaker.trial = false; throw new ApiError(503, 'yt-busy'); }
@@ -88,7 +95,8 @@ export function createYouTube({ run, cacheDir = '', limits = {}, now = Date.now,
       breaker.failures = 0; breaker.until = 0; breaker.trial = false; stats.lastSuccess = now();
       return out;
     } catch (e) {
-      if (e instanceof ApiError && BLOCKED.has(e.code)) block(e.code);
+      // soft: a refusal of YouTube's own translation (429 on its own, often) does not stop every other call
+      if (e instanceof ApiError && BLOCKED.has(e.code) && !soft) block(e.code);
       else breaker.trial = false;
       throw e;
     } finally {
@@ -136,7 +144,8 @@ export function createYouTube({ run, cacheDir = '', limits = {}, now = Date.now,
     const tracks = (await list(vid, client, opts)).tracks;
     const track = tracks.find((t) => t.code === code && (kind === 'manual' ? t.kind === 'manual' : t.kind !== 'manual'));
     if (!track) throw new ApiError(404, 'no-subs');
-    if (track.kind === 'auto-translated') throw new ApiError(400, 'auto-translated');
+    if (track.kind === 'auto-translated' && (!YT_TRANSLATION_LANG || track.code.split('-')[0].toLowerCase() !== YT_TRANSLATION_LANG)) throw new ApiError(400, 'auto-translated');
+    console.log(`subtitle: ${vid} ${code} (${KIND_LOG[track.kind] ?? track.kind})`);
     return once(`sub:${vid}:${kind}:${code}`, async () => {
       stats.misses++;
       const info = cacheDir ? await load(vid, 'info.json') : null;
@@ -147,7 +156,7 @@ export function createYouTube({ run, cacheDir = '', limits = {}, now = Date.now,
         // Fresh saved info: read the subtitle links from it (no new page visit).
         const from = info && now() - info.at < L.infoFreshMs ? ['--load-info-json', path.join(dirOf(vid), 'info.json')] : ['--', watch(vid)];
         await call([...BASE, kind === 'auto' ? '--write-auto-subs' : '--write-subs', '--sub-langs', code,
-          '--sub-format', 'json3/vtt/srt', '-o', path.join(outDir, '%(id)s'), ...from], opts);
+          '--sub-format', 'json3/vtt/srt', '-o', path.join(outDir, '%(id)s'), ...from], { ...opts, soft: track.kind === 'auto-translated' });
         const file = (await readdir(outDir)).find((f) => f.startsWith(`${vid}.${code}.`));
         if (!file) throw new ApiError(404, 'no-subs');
         const text = await readFile(path.join(outDir, file), 'utf8');

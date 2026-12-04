@@ -1,7 +1,8 @@
 import { app } from './state.svelte';
 import { ingestText } from './ingest';
 import { listRemoteSubs, fetchRemoteSub, SubsApiError, SUBS_API_ENABLED, type RemoteList } from './ytsubs/api';
-import { baseLang, pickManual, pickSource } from './ytsubs/pick';
+import type { RemoteTrack } from './ytsubs/filter';
+import { baseLang, describeChoice, pickManual, pickSource, sourceChoices } from './ytsubs/pick';
 import { isBrokenLine, serverTranslate, serverConfig } from './translate/server.svelte';
 import { TranslateError } from './translate/runner';
 import { AUTO_LANGS } from './settings';
@@ -119,6 +120,7 @@ class AutoSubs {
     this.running = true;
     this.jobs = [];
     let list: RemoteList | null = null;
+    let fetched: RemoteTrack | null = null; // the subtitle fetched above, also the one the server translates
     try {
       // Interrupted translations start over (the server has kept what it already translated, so this is fast).
       for (const t of app.tracks.filter((x) => x.name.endsWith(PARTIAL))) app.removeTrack(t.id);
@@ -127,10 +129,23 @@ class AutoSubs {
         const job = this.add({ kind: 'source', lang: '', phase: 'fetch' });
         try {
           list = await listRemoteSubs(vid, signal);
-          const src = pickSource(list.tracks);
-          if (!src) throw new SubsApiError('no-subs');
+          const choices = sourceChoices(list.tracks);
+          if (!choices.length) throw new SubsApiError('no-subs');
+          // The best one; when it cannot be fetched (YouTube refuses its own translations at times), the next.
+          let text = '', src = choices[0].track;
+          for (const [i, c] of choices.entries()) {
+            try {
+              text = await fetchRemoteSub(vid, c.track, signal);
+              src = c.track;
+              console.info(`[balonca] altyazı: ${describeChoice(c)}`);
+              break;
+            } catch (e) {
+              if (signal.aborted || i === choices.length - 1) throw e;
+              console.info(`[balonca] altyazı alınamadı: ${describeChoice(c)}, sıradaki deneniyor`);
+            }
+          }
+          fetched = src;
           job.lang = baseLang(src.code);
-          const text = await fetchRemoteSub(vid, src, signal);
           if (!alive()) return;
           if (!ingestText(text, `${vid}.${src.code}.json3`, job.lang, { quiet: true })) throw new SubsApiError('failed');
           job.manual = src.kind === 'manual';
@@ -169,7 +184,7 @@ class AutoSubs {
         const track = app.addCues([], `${source.name} → ${via ? `${PIVOT} → ` : ''}${lang}${PARTIAL}`, lang);
         try {
           if (!list) list = await listRemoteSubs(vid, signal);
-          const yt = pickSource(list.tracks);
+          const yt = fetched ?? pickSource(list.tracks);
           if (!yt) throw new TranslateError('unavailable', 'no-subs');
           await serverTranslate({
             source: { v: vid, code: yt.code, kind: yt.kind === 'manual' ? 'manual' : 'auto', ...(fresh.includes(lang) ? { fresh: true } : {}) }, to: lang, signal,
