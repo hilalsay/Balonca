@@ -399,6 +399,7 @@ export function createTranslateHandler({
   jobsPerHour = 12, makeTranslator = ollamaTranslator, now = Date.now, sources, pivot = 'off', retranslatePerDay = 3,
   chat, // model call (llm/index.mjs); default: Ollama directly
   jobs = 1, parallel = 1, // jobs at once / batches of one job at once (Tinker: several; local model: 1)
+  reuseModels = [], // finished video translations of these (better, earlier) models are shown as well, e.g. Inkling's after Tinker
 } = {}) {
   const cache = diskCache(cacheDir);
   const queue = lane(6 + jobs, jobs);
@@ -435,7 +436,8 @@ export function createTranslateHandler({
       const x = await cache.get(f.slice(0, -5)), m = x?.meta;
       if (!m || !Array.isArray(x.out) || x.out.length < m.total) continue;
       const via = pivot === 'en' && m.to === 'tr' && baseLang(m.code) !== 'en' ? 'en' : '';
-      if (m.via !== via || m.model !== modelFor({ model: defaultModel, models }, m.to)) continue;
+      const ours = m.via === via && m.model === modelFor({ model: defaultModel, models }, m.to);
+      if (!ours && !(m.via === '' && reuseModels.includes(m.model))) continue; // a reused model's: direct ones
       if (!out.some((o) => o.to === m.to)) out.push({ to: m.to, code: m.code, kind: m.kind });
     }
     return out;
@@ -505,14 +507,24 @@ export function createTranslateHandler({
 
     // Turkish from the English translation (pivot), made first (and kept) when it is not there yet.
     const via = pivot === 'en' && q.to === 'tr' && from !== 'en' ? 'en' : '';
-    const steps = via ? [{ from, to: via, via: '' }, { from: via, to: q.to, via }] : [{ from, to: q.to, via: '' }];
+    let steps = via ? [{ from, to: via, via: '' }, { from: via, to: q.to, via }] : [{ from, to: q.to, via: '' }];
+    // Not made by the model in use, but finished (directly) by a reused, better one: that one, no model call.
+    let reused = null;
+    const mine = modelFor({ model: defaultModel, models }, q.to);
+    if (!lib && !q.fresh && !(await cache.get(await keyOf(via, q.to, mine, true)))?.out?.length) {
+      for (const m of reuseModels) {
+        if (m === mine) continue;
+        const k = videoKey(q.v, q.code, q.kind, '', q.to, m), x = await cache.get(k);
+        if (x && healed(x.out ?? [], units).length >= units.length) { reused = { model: m, key: k }; steps = [{ from, to: q.to, via: '' }]; break; }
+      }
+    }
     let counted = false;
     const heartbeat = setInterval(() => send({ type: 'ping' }), 15_000); // keeps proxies from timing out while queued
     try {
       for (const [n, step] of steps.entries()) {
         const last = n === steps.length - 1;
-        const model = modelFor({ model: defaultModel, models }, step.to);
-        const key = await keyOf(step.via, step.to, model, last);
+        const model = reused?.model ?? modelFor({ model: defaultModel, models }, step.to);
+        const key = reused?.key ?? await keyOf(step.via, step.to, model, last);
         const saved = (last && q.fresh) ? { out: [] } : (await cache.get(key)) ?? { out: [] };
         // What this translation is (phase 4b: offered to everyone who opens the video once it is complete).
         if (!lib) saved.meta = { code: q.code, kind: q.kind, via: step.via, to: step.to, model, total: units.length };

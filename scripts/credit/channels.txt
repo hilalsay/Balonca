@@ -1,0 +1,17 @@
+# Channels whose videos are translated into Turkish ahead of time (pretranslate.mjs): handle, spoken language.
+# Dutch: learners, news for children, everyday topics
+@EasyDutch nl
+@DutchiesToBe nl
+@learndutchwithbartdepau nl
+@NOSJeugdjournaal nl
+@hetklokhuis nl
+@schooltv nl
+@NOS nl
+# English: learners, short talks, explainers
+@bbclearningenglish en
+@voalearningenglish en
+@EnglishwithLucy en
+@SpeakEnglishWithVanessa en
+@TEDEd en
+@kurzgesagt en
+@EasyEnglishOfficial en

@@ -311,6 +311,40 @@ describe('POST /api/translate (streamed)', () => {
     await api.close();
   });
 
+  it('shows a finished translation of a reused (earlier) model instead of making a new one', async () => {
+    const d = await mkdtemp(path.join(tmpdir(), 'balonca-tr-'));
+    const big = () => async (texts) => texts.map((t) => t.replace('Zin', 'Cümle'));
+    const old = await serve({ cacheDir: d, makeTranslator: big, model: 'thinkingmachines/Inkling' });
+    await old.post(body);
+    await old.close();
+    let calls = 0;
+    const small = () => async (texts) => { calls++; return texts.map(() => 'kötü'); };
+    const plain = await serve({ cacheDir: d, makeTranslator: small, model: 'gemma3:latest' });
+    expect((await createTranslateHandler({ cacheDir: d, model: 'gemma3:latest' }).available('abcdefghijk'))).toEqual([]);
+    await plain.close();
+    const api = await serve({ cacheDir: d, makeTranslator: small, model: 'gemma3:latest', reuseModels: ['thinkingmachines/Inkling'] });
+    expect(await createTranslateHandler({ cacheDir: d, model: 'gemma3:latest', reuseModels: ['thinkingmachines/Inkling'] }).available('abcdefghijk'))
+      .toEqual([{ to: 'tr', code: 'nl', kind: 'auto' }]);
+    const r = await api.post(body);
+    expect(r.events[0]).toMatchObject({ type: 'meta', model: 'thinkingmachines/Inkling', cached: 10 });
+    expect(r.events.filter((e) => e.type === 'cues').flatMap((e) => e.cues)[3].text).toBe('Cümle 3.');
+    expect(calls).toBe(0);
+    // another language is made by the model in use
+    await api.post({ ...body, to: 'en' });
+    expect(calls).toBeGreaterThan(0);
+    await api.close();
+    // also when the local model would go through English (pivot): the direct Inkling translation is shown
+    const piv = await serve({ cacheDir: d, makeTranslator: small, model: 'gemma3:latest', pivot: 'en', reuseModels: ['thinkingmachines/Inkling'] });
+    calls = 0;
+    const p2 = await piv.post(body);
+    expect(p2.events.filter((e) => e.type === 'cues').flatMap((e) => e.cues)[3].text).toBe('Cümle 3.');
+    expect(calls).toBe(0);
+    expect(await createTranslateHandler({ cacheDir: d, model: 'gemma3:latest', pivot: 'en', reuseModels: ['thinkingmachines/Inkling'] }).available('abcdefghijk'))
+      .toContainEqual({ to: 'tr', code: 'nl', kind: 'auto' });
+    await piv.close();
+    await rm(d, { recursive: true, force: true });
+  });
+
   it('translates a library text by id, sentence by sentence, for its owner only', async () => {
     const tr = () => async (texts) => texts.map((t) => `TR ${t}`);
     const out = await serve({ makeTranslator: tr }, { id: 7 });
