@@ -58,6 +58,23 @@ describe('YouTube calls', () => {
     await expect(yt.sub(V, 'de', 'manual', 'a')).rejects.toMatchObject({ code: 'no-subs' });
   });
 
+  it('fetches YouTube’s translation into English only (last resort), and a refusal of it stops nothing else', async () => {
+    const saved = info.automatic_captions;
+    info.automatic_captions = { ...saved, en: [{ ext: 'json3', name: 'English' }] };
+    try {
+      const { yt, calls } = setup();
+      expect((await yt.sub(V, 'en', 'auto', 'a')).text).toBe('{"events":[]}');
+      expect(calls.at(-1)).toContain('--write-auto-subs');
+      await expect(yt.sub(V, 'tr', 'auto', 'a')).rejects.toMatchObject({ code: 'auto-translated' });
+      let refuse = true;
+      const b = setup({ fail: (n) => (refuse && n > 1 ? new ApiError(503, 'yt-rate-limit') : null) });
+      await expect(b.yt.sub(V, 'en', 'auto', 'a')).rejects.toMatchObject({ code: 'yt-rate-limit' });
+      expect(b.yt.status().paused).toBeNull(); // no pause for everyone
+      refuse = false;
+      expect((await b.yt.sub(V, 'en', 'manual', 'a')).text).toBe('{"events":[]}');
+    } finally { info.automatic_captions = saved; }
+  });
+
   it('over the shared budget, requests wait their turn and then finish', async () => {
     const { yt, calls, clock } = setup({ limits: { perMin: 2 } });
     const start = clock.t;
