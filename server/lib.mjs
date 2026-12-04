@@ -142,6 +142,7 @@ export function createHandler({
   parse = null, tts = null, nlpStatus = null, publicOrigin = '', parsePerMinute = 60, youtube = null, appConfig = { pivot: 'en' },
   auth = null, sync = null, // accounts (auth.mjs, sync.mjs): with them, every route but health needs a signed-in user
   admin = null, // measurements and the admin panel (admin.mjs)
+  library = null, // ({ query, offset }) -> { items, more }: the videos the server has translated (db.translatedVideos)
 } = {}) {
   // All YouTube calls: cache, shared budget, circuit breaker (youtube.mjs). Without a cache dir: memory only.
   const yt = youtube ?? createYouTube({ run, limits: { gapMs: [0, 0] } });
@@ -186,6 +187,14 @@ export function createHandler({
         if (!sync || !user) throw new ApiError(404, 'not-found-route');
         if (!limit(ip)) throw new ApiError(429, 'rate-limit');
         return await sync(req, res, url, user);
+      }
+      if (url.pathname === '/api/kutuphane') { // the library: every video translated so far, newest first
+        if (!library) throw new ApiError(404, 'not-found-route');
+        if (req.method !== 'GET') throw new ApiError(405, 'method');
+        if (!limit(ip)) throw new ApiError(429, 'rate-limit');
+        const query = (url.searchParams.get('q') ?? '').slice(0, 100);
+        const offset = Math.min(Math.max(0, Number.parseInt(url.searchParams.get('offset') ?? '0', 10) || 0), 100_000);
+        return send(200, library({ query, offset }));
       }
       if (url.pathname === '/api/translations') { // languages a video is already translated into (phase 4b)
         if (!translate?.available) throw new ApiError(404, 'not-found-route');

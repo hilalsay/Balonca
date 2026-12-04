@@ -17,6 +17,7 @@ import { createYouTube } from '../../server/youtube.mjs';
 import { createSources } from '../../server/sources.mjs';
 import { runYtDlp } from '../../server/lib.mjs';
 import { ledger } from './ledger.mjs';
+import { openDb } from '../../server/db.mjs';
 
 try { process.loadEnvFile(process.env.BALONCA_ENV_FILE ?? '/etc/balonca.env'); } catch {}
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
@@ -39,7 +40,13 @@ const llm = createLlm({
   tinker: { url: process.env.TINKER_BASE_URL || TINKER_DEFAULT_URL, key: process.env.TINKER_API_KEY ?? '', model: MODEL },
   ollama: { model: 'unused', chat: chatStream }, usageDir: book.dir,
 });
-const translate = createTranslateHandler({ model: MODEL, cacheDir: path.join(API, '.cache/translations'), sources, pivot: 'off',
+const db = openDb(process.env.BALONCA_DB ?? path.join(API, 'data/balonca.db'));
+// Finished videos go into the library (Kütüphane), as on the live site.
+const onFinished = async ({ v, code, to }) => {
+  const { title, channel } = await yt.cachedInfo(v);
+  db.putTranslatedVideo({ vid: v, lang: to, sourceLang: baseLang(code), title, channel, at: Date.now() });
+};
+const translate = createTranslateHandler({ onFinished, model: MODEL, cacheDir: path.join(API, '.cache/translations'), sources, pivot: 'off',
   chat: (url, body, opts) => llm.chat(url, body, opts), jobsPerHour: 1e6, jobs: 2, parallel: 4 });
 
 // The handler speaks HTTP (streamed NDJSON): a private server on a random local port.
