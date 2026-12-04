@@ -131,7 +131,9 @@ console.log(`accounts: ${accounts ? `on (sign-in required; Google ${google ? 'on
 // What the models, the voice and the grammar parser get is read by the server itself (phase 2, sources.mjs).
 let translateHandler = null;
 const sources = createSources({ yt: youtube, db, madeFor: (v) => translateHandler?.madeFor(v) ?? [] });
-if (llmOn) translateHandler = createTranslateHandler({ ...named, cacheDir, chat, sources, pivot, jobsPerHour: Number(process.env.TRANSLATE_JOBS_PER_HOUR ?? 12),
+// TRANSLATE_REUSE_MODELS: finished video translations of these models are shown too (Inkling's, after Tinker ends).
+const reuseModels = String(process.env.TRANSLATE_REUSE_MODELS ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+if (llmOn) translateHandler = createTranslateHandler({ ...named, cacheDir, chat, sources, pivot, reuseModels, jobsPerHour: Number(process.env.TRANSLATE_JOBS_PER_HOUR ?? 12),
   retranslatePerDay: Number(process.env.RETRANSLATE_PER_DAY ?? 3),
   ...(llmLayer.useTinker ? { jobs: 8, parallel: 4 } : {}) });
 
