@@ -42,7 +42,8 @@
 </section>
 {/if}
 
-{#if !app.settings.learnLang}<LearnAsk />{:else if returning}<TodayCard />{/if}
+{#if !app.settings.learnLang}<LearnAsk />{/if}
+{#if returning}<TodayCard />{/if}
 
 <section aria-labelledby="choose">
   <h2 id="choose" class="choose">{t('home.choose')}</h2>

@@ -410,7 +410,7 @@ export const tr = {
   'today.library': 'Kütüphane',
   'today.library.lang': '{lang} videolar',
   'learn.ask': 'Hangi dili öğreniyorsun?',
-  'learn.nl': 'Flemenkçe',
+  'learn.nl': 'Felemenkçe',
   'learn.en': 'İngilizce',
   'learn.level': 'Seviyen ne?',
   'learn.level.a1': 'Yeni başlıyorum',

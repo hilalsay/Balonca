@@ -103,7 +103,7 @@
         <p class="sentence cloze" lang={card.lang}>{#each parts as p}{#if p.isWord && p.key === card.w}<span class="gap">{#if shown}{p.text}{:else}＿＿＿{/if}</span>{:else}{p.text}{/if}{/each}</p>
         {#if meaning}<p class="muted">{t('review.cloze.hint', { m: meaning.inContext })}</p>{/if}
       {:else}
-        <div class="word" lang={card.lang}>{#if article}<span class="art">{article}</span>{/if}{head}{#if head !== card.w}<span class="form"> ({card.w})</span>{/if}{#if speech.canRead(card.lang)} <button class="say" onclick={() => card && speech.say(card.lang, card.w)} aria-label={t('speak.word')} title={t('speak.word')}><Icon name="speaker" size={20} /></button>{/if}</div>
+        <div class="word" lang={card.lang}>{#if article}<span class="art">{article}</span>{/if}{head}{#if head !== card.w}<span class="form">&nbsp;({card.w})</span>{/if}{#if speech.canRead(card.lang)} <button class="say" onclick={() => card && speech.say(card.lang, card.w)} aria-label={t('speak.word')} title={t('speak.word')}><Icon name="speaker" size={20} /></button>{/if}</div>
         {#if !shown}<p class="sentence hint" lang={card.lang}>{#each parts as p}{#if p.isWord && p.key === card.w}<mark>{p.text}</mark>{:else}{p.text}{/if}{/each}</p>{/if}
       {/if}
       {#if !shown}
@@ -111,14 +111,14 @@
         <button class="primary big" onclick={() => (shown = true)}>{t('review.show')}</button>
       {:else}
         <div class="back" aria-live="polite">
-          {#if mode !== 'word'}<div class="word small-w" lang={card.lang}>{#if article}<span class="art">{article}</span>{/if}{head}{#if head !== card.w}<span class="form"> ({card.w})</span>{/if}</div>{/if}
+          {#if mode !== 'word'}<div class="word small-w" lang={card.lang}>{#if article}<span class="art">{article}</span>{/if}{head}{#if head !== card.w}<span class="form">&nbsp;({card.w})</span>{/if}</div>{/if}
           {#if meaning?.forms?.length}<p class="muted forms" lang={card.lang}>{[meaning.lemma, ...meaning.forms].join(' · ')}</p>{/if}
           <div class="label muted">{t('review.context')}</div>
           <p class="sentence" lang={card.lang}>{#each parts as p}{#if p.isWord && p.key === card.w}<mark>{p.text}</mark>{:else}{p.text}{/if}{/each}{#if speech.canRead(card.lang)} <button class="say" onclick={() => card && speech.say(card.lang, card.ctx, { src: { wordId: card.id } })} aria-label={t('speak.sentence')} title={t('speak.sentence')}><Icon name="speaker" size={18} /></button>{/if}</p>
           {#each [...card.trans].sort((a, b) => Number(b.lang === app.settings.meaningLang) - Number(a.lang === app.settings.meaningLang)) as tr}<p class="trans" lang={tr.lang}>{tr.text}</p>{/each}
           {#if meaning}
             <div class="label muted">{t('meaning.here')}</div>
-            <p class="meaning">{meaning.inContext}{#if meaning.lemma && meaning.lemma !== card.w}<span class="muted"> · {meaning.lemma}</span>{/if}</p>
+            <p class="meaning">{meaning.inContext}</p>
             {@const en = (meaning.senses.find((x) => x.best) ?? meaning.senses[0])?.en}
             {#if en && en !== meaning.inContext && app.settings.meaningLang !== 'en'}<p class="dict muted"><span>{t('dict.line')}</span> <i lang="en">{en}</i></p>{/if}
           {/if}
