@@ -1,0 +1,9 @@
+# Second round (8 December): more Dutch for learners. Easy Dutch and Het Klokhuis go deeper; new channels are tried
+# (a wrong handle only costs one listing call).
+@EasyDutch nl
+@jeugdjournaal nl
+@DutchPod101 nl
+@LearnDutchwithKim nl
+@NPOZapp nl
+@hetklokhuis nl
+@schooltv nl

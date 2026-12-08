@@ -112,3 +112,14 @@ describe('calls that must not reach the local model', () => {
     expect(await llm.spentToday('define')).toBe(0);
   });
 });
+
+describe('local model', () => {
+  it('tells Qwen3 models not to think, and leaves other models alone', async () => {
+    const q = setup([], { provider: 'ollama', ollama: { model: 'qwen3.5:4b', chat: async (url, b) => { q.local.push(b); return { status: 200, content: '{}' }; } } });
+    await q.llm.chat('', { ...body, model: 'qwen3.5:4b' });
+    expect(q.local[0].think).toBe(false);
+    const g = setup([], { provider: 'ollama' });
+    await g.llm.chat('', { ...body, model: 'gemma3' });
+    expect(g.local[0].think).toBeUndefined();
+  });
+});

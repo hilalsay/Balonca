@@ -173,6 +173,8 @@ export function createLlm(cfg, { fetchImpl = fetch, now = Date.now, sleep = (ms)
     }
     // Ollama: the same body, with the local model's name.
     const local = { ...body, model: useTinker ? cfg.ollama.model : body.model ?? cfg.ollama.model };
+    // Qwen3 models think before answering unless told not to: minutes per subtitle batch on this CPU.
+    if (/qwen3/i.test(local.model) && local.think === undefined) local.think = false;
     return cfg.ollama.chat(cfg.ollama.url ?? url, local, { ...opts, headers: cfg.ollama.headers ?? opts.headers });
   }
 
