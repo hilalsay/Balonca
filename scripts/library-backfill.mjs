@@ -24,8 +24,8 @@ for (const f of await readdir(trDir)) {
   const m = x?.meta;
   if (!m?.to || !Array.isArray(x.out) || x.out.length < m.total) continue;
   const vid = f.slice(3, 14);
-  const { title, channel } = await yt.cachedInfo(vid);
-  db.putTranslatedVideo({ vid, lang: m.to, sourceLang: baseLang(m.code ?? ''), title, channel, at: Math.round((await stat(file)).mtimeMs) });
+  const { title, channel, duration } = await yt.cachedInfo(vid);
+  db.putTranslatedVideo({ vid, lang: m.to, sourceLang: baseLang(m.code ?? ''), title, channel, duration, at: Math.round((await stat(file)).mtimeMs) });
   n++;
 }
 console.log(`library: ${n} translations, ${db.translatedVideos({ limit: 100000 }).items.length} videos`);

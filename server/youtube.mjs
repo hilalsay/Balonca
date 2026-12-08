@@ -203,7 +203,7 @@ export function createYouTube({ run, cacheDir = '', limits = {}, now = Date.now,
     let x = {};
     try { x = JSON.parse((info ?? lst)?.text ?? '{}') ?? {}; } catch {}
     const str = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 300) : null);
-    return { title: str(x.title), channel: str(x.channel) ?? str(x.uploader) };
+    return { title: str(x.title), channel: str(x.channel) ?? str(x.uploader), duration: Number.isFinite(x.duration) && x.duration > 0 ? x.duration : null };
   }
 
   return { list, sub, cachedSubs, cachedInfo, status };

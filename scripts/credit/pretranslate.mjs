@@ -43,8 +43,8 @@ const llm = createLlm({
 const db = openDb(process.env.BALONCA_DB ?? path.join(API, 'data/balonca.db'));
 // Finished videos go into the library (Kütüphane), as on the live site.
 const onFinished = async ({ v, code, to }) => {
-  const { title, channel } = await yt.cachedInfo(v);
-  db.putTranslatedVideo({ vid: v, lang: to, sourceLang: baseLang(code), title, channel, at: Date.now() });
+  const { title, channel, duration } = await yt.cachedInfo(v);
+  db.putTranslatedVideo({ vid: v, lang: to, sourceLang: baseLang(code), title, channel, duration, at: Date.now() });
 };
 const translate = createTranslateHandler({ onFinished, model: MODEL, cacheDir: path.join(API, '.cache/translations'), sources, pivot: 'off',
   chat: (url, body, opts) => llm.chat(url, body, opts), jobsPerHour: 1e6, jobs: 2, parallel: 4 });

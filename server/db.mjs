@@ -54,6 +54,8 @@ const MIGRATIONS = [
   `CREATE TABLE translated_videos (vid TEXT NOT NULL, lang TEXT NOT NULL, source_lang TEXT, title TEXT, channel TEXT,
      search TEXT NOT NULL DEFAULT '', translated_at INTEGER NOT NULL, PRIMARY KEY (vid, lang));
    CREATE INDEX translated_videos_at ON translated_videos(translated_at);`,
+  // 5: library filters: the video's length in seconds (from the saved video info)
+  `ALTER TABLE translated_videos ADD COLUMN duration INTEGER;`,
 ];
 
 /** Lowercase without accents, Turkish i/ı alike: "Türkçe" and "turkce", "İstanbul" and "istanbul" match. */
@@ -132,11 +134,11 @@ function repo(db) {
     pruneEvents: q('DELETE FROM events WHERE at < ?'),
     activeSince: q('SELECT COUNT(DISTINCT user_id) n FROM events WHERE at >= ? AND user_id IS NOT NULL'),
     newUsersSince: q('SELECT COUNT(*) n FROM users WHERE created_at >= ?'),
-    putTranslatedVideo: q(`INSERT INTO translated_videos (vid, lang, source_lang, title, channel, search, translated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+    putTranslatedVideo: q(`INSERT INTO translated_videos (vid, lang, source_lang, title, channel, search, translated_at, duration) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT (vid, lang) DO UPDATE SET source_lang = excluded.source_lang, title = COALESCE(excluded.title, title),
-        channel = COALESCE(excluded.channel, channel), search = excluded.search, translated_at = MAX(translated_at, excluded.translated_at)`),
-    translatedVideos: q(`SELECT vid, MAX(title) title, MAX(channel) channel, MAX(translated_at) at, GROUP_CONCAT(lang) langs,
-        MAX(source_lang) source_lang FROM translated_videos WHERE search LIKE ? ESCAPE '\\' GROUP BY vid ORDER BY at DESC, vid LIMIT ? OFFSET ?`),
+        channel = COALESCE(excluded.channel, channel), search = excluded.search, translated_at = MAX(translated_at, excluded.translated_at),
+        duration = COALESCE(excluded.duration, duration)`),
+    libraryChannels: q('SELECT channel, source_lang lang, COUNT(DISTINCT vid) n FROM translated_videos WHERE channel IS NOT NULL GROUP BY channel, source_lang ORDER BY n DESC'),
     perDay: q(`SELECT CAST((at - ?) / 86400000 AS INTEGER) d, COUNT(DISTINCT user_id) users, SUM(type = 'heartbeat') minutes
       FROM events WHERE at >= ? GROUP BY d ORDER BY d`),
     eventTypes: q('SELECT type, COUNT(*) n FROM events WHERE at >= ? GROUP BY type ORDER BY n DESC'),
@@ -202,16 +204,27 @@ function repo(db) {
     activeSince: (t) => s.activeSince.get(t).n,
     newUsersSince: (t) => s.newUsersSince.get(t).n,
     /** A finished video translation, for the library (title and channel may be unknown: null keeps the old ones). */
-    putTranslatedVideo: ({ vid, lang, sourceLang = null, title = null, channel = null, at }) =>
-      s.putTranslatedVideo.run(vid, lang, sourceLang, title, channel, foldText(`${title ?? ''} ${channel ?? ''}`), at),
-    /** The library, newest first: [{vid, title, channel, at, langs: [..], sourceLang}] and whether there is more. */
-    translatedVideos({ query = '', offset = 0, limit = 24 } = {}) {
+    putTranslatedVideo: ({ vid, lang, sourceLang = null, title = null, channel = null, at, duration = null }) =>
+      s.putTranslatedVideo.run(vid, lang, sourceLang, title, channel, foldText(`${title ?? ''} ${channel ?? ''}`), at, Number.isFinite(duration) ? Math.round(duration) : null),
+    libraryChannels: () => s.libraryChannels.all(),
+    /**
+     * The library, newest first: [{vid, title, channel, at, langs: [..], sourceLang, duration}] and whether there is more.
+     * Filters: `lang` (spoken language), `channels` (only these), `minSec` / `maxSec` (length).
+     */
+    translatedVideos({ query = '', offset = 0, limit = 24, lang = '', channels = null, minSec = 0, maxSec = 0 } = {}) {
       // every word, in this order: "klokhuis nos" does not find "NOS Klokhuis", "nos klok" does
       const like = `%${foldText(query).trim().replace(/[\\%_]/g, (c) => `\\${c}`).split(/\s+/).join('%')}%`;
-      const rows = s.translatedVideos.all(like, limit + 1, offset);
+      const where = ["search LIKE ? ESCAPE '\\'"], args = [like];
+      if (lang) { where.push('source_lang = ?'); args.push(lang); }
+      if (channels) { where.push(`channel IN (${channels.map(() => '?').join(',') || "''"})`); args.push(...channels); }
+      if (minSec) { where.push('duration >= ?'); args.push(minSec); }
+      if (maxSec) { where.push('duration <= ?'); args.push(maxSec); }
+      const rows = db.prepare(`SELECT vid, MAX(title) title, MAX(channel) channel, MAX(translated_at) at, GROUP_CONCAT(lang) langs,
+        MAX(source_lang) source_lang, MAX(duration) duration FROM translated_videos WHERE ${where.join(' AND ')}
+        GROUP BY vid ORDER BY at DESC, vid LIMIT ? OFFSET ?`).all(...args, limit + 1, offset);
       return {
         items: rows.slice(0, limit).map((r) => ({ vid: r.vid, title: r.title, channel: r.channel, at: r.at,
-          langs: String(r.langs ?? '').split(',').filter(Boolean).sort(), sourceLang: r.source_lang })),
+          langs: String(r.langs ?? '').split(',').filter(Boolean).sort(), sourceLang: r.source_lang, ...(r.duration ? { duration: r.duration } : {}) })),
         more: rows.length > limit,
       };
     },
