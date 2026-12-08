@@ -264,6 +264,12 @@ export const tr = {
   'words.none': 'Eşleşen kelime yok.',
   'words.bag': '{lang} torbası',
 
+  'review.mode.meaning': 'Bu anlamdaki kelime hangisi?',
+  'review.mode.cloze': 'Boşluğa hangi kelime gelir?',
+  'review.hint.meaning': 'Kelimeyi hatırlamaya çalış, sonra cevaba bak.',
+  'review.hint.cloze': 'Eksik kelimeyi düşün, sonra cevaba bak.',
+  'review.cloze.hint': 'İpucu: {m}',
+  'words.learned.rule': 'Bir kelime, bir sonraki tekrarı 7 gün ya da daha sonraya kaldığında “öğrenildi” sayılır (genelde 3 kez “Bildim”).',
   'review.title': 'Kart tekrarı',
   'review.show': 'Cevabı göster',
   'review.again': 'Bilemedim',

@@ -116,6 +116,7 @@
           </div>
           <span class="muted small">{t('words.hero.stats', { learned: stats.learned, total: stats.total })}</span>
         </div>
+        <p class="muted small rule">ⓘ {t('words.learned.rule')}</p>
       </div>
       {#if dueCount}
         <button class="primary big" onclick={() => (reviewing = true)}>{t('words.hero.start')}</button>
@@ -202,6 +203,7 @@
   .hero-text { flex: 1 1 260px; display: grid; gap: var(--space-1); }
   .hero h2 { font-size: clamp(1.2rem, 4vw, 1.5rem); margin: 0; }
   .hero p { margin: 0; }
+  .rule { font-size: 0.8rem; }
   .progress { display: grid; gap: 4px; margin-top: var(--space-2); }
   .bar { height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; max-width: 360px; }
   .bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--pink)); border-radius: 99px; transition: width 0.4s ease; }

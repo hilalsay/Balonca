@@ -7,6 +7,9 @@
   import { tokenize } from '../lib/words/tokenize';
   import { t, i18n } from '../lib/i18n/index.svelte';
   import { langName } from '../lib/languages';
+  import { sync } from '../lib/sync.svelte';
+  import { defineWord, staleMeaning } from '../lib/words/define';
+  import { cardMode, type CardMode } from '../lib/srs/modes';
 
   let { lang, onclose }: { lang: string; onclose: () => void } = $props();
 
@@ -18,7 +21,26 @@
   const card = $derived(app.words.find((w) => w.id === queue[0]));
   const parts = $derived(card ? tokenize(card.ctx, card.lang) : []);
   // A meaning saved from the word list, in the language the learner reads meanings in (or any saved one).
-  const meaning = $derived(card ? ((app.settings.meaningLang && card.meanings?.[app.settings.meaningLang]) || Object.values(card.meanings ?? {})[0]) : undefined);
+  const mlang = $derived(app.settings.meaningLang && card && app.settings.meaningLang !== card.lang ? app.settings.meaningLang : null);
+  const meaning = $derived(card ? ((mlang && card.meanings?.[mlang]) || (mlang ? undefined : Object.values(card.meanings ?? {})[0])) : undefined);
+  // The dictionary form on the card ("brengen" for "gebracht", "de ochtend"), the word as it was seen beside it.
+  const head = $derived(card && meaning?.lemma && meaning.lemma.toLocaleLowerCase() !== card.w ? meaning.lemma : card?.w ?? '');
+  const article = $derived(meaning?.article ? `${meaning.article} ` : '');
+  // Which way the card asks (word -> meaning first; later also meaning -> word, and the word missing from its sentence).
+  const mode = $derived<CardMode>(card ? cardMode(card, !!meaning) : 'word');
+
+  // A card without a meaning in the learner's meaning language (or with an old one) gets it now, quietly.
+  let fetching = '';
+  $effect(() => {
+    const c = card, l = mlang;
+    if (!c || !l || fetching === `${c.id}:${l}`) return;
+    const have = c.meanings?.[l];
+    if (have && !staleMeaning(have)) return;
+    fetching = `${c.id}:${l}`;
+    defineWord({ word: c.w, lang: c.lang, to: l, ctx: c.ctx, ref: { wordId: c.id }, flush: () => sync.flush() })
+      .then((m) => { if (m && !m.temporary) app.setMeaning(c.id, l, m); })
+      .catch(() => {});
+  });
 
   function preview(g: Grade): string {
     if (!card) return '';
@@ -57,12 +79,24 @@
   {#if card}
     <p class="muted left" aria-live="polite">{t('review.left', { n: queue.length })}</p>
     <div class="face">
-      <div class="word" lang={card.lang}>{card.w}{#if speech.canRead(card.lang)} <button class="say" onclick={() => card && speech.say(card.lang, card.w)} aria-label={t('speak.word')} title={t('speak.word')}><Icon name="speaker" size={20} /></button>{/if}</div>
+      {#if mode === 'meaning' && meaning}
+        <p class="label muted">{t('review.mode.meaning')}</p>
+        <div class="word ask-m" lang={mlang ?? undefined}>{meaning.inContext}</div>
+      {:else if mode === 'cloze'}
+        <p class="label muted">{t('review.mode.cloze')}</p>
+        <p class="sentence cloze" lang={card.lang}>{#each parts as p}{#if p.isWord && p.key === card.w}<span class="gap">{#if shown}{p.text}{:else}＿＿＿{/if}</span>{:else}{p.text}{/if}{/each}</p>
+        {#if meaning}<p class="muted">{t('review.cloze.hint', { m: meaning.inContext })}</p>{/if}
+      {:else}
+        <div class="word" lang={card.lang}>{#if article}<span class="art">{article}</span>{/if}{head}{#if head !== card.w}<span class="form"> ({card.w})</span>{/if}{#if speech.canRead(card.lang)} <button class="say" onclick={() => card && speech.say(card.lang, card.w)} aria-label={t('speak.word')} title={t('speak.word')}><Icon name="speaker" size={20} /></button>{/if}</div>
+        {#if !shown}<p class="sentence hint" lang={card.lang}>{#each parts as p}{#if p.isWord && p.key === card.w}<mark>{p.text}</mark>{:else}{p.text}{/if}{/each}</p>{/if}
+      {/if}
       {#if !shown}
-        <p class="muted">{t('review.hint')}</p>
+        <p class="muted">{t(mode === 'meaning' ? 'review.hint.meaning' : mode === 'cloze' ? 'review.hint.cloze' : 'review.hint')}</p>
         <button class="primary big" onclick={() => (shown = true)}>{t('review.show')}</button>
       {:else}
         <div class="back" aria-live="polite">
+          {#if mode !== 'word'}<div class="word small-w" lang={card.lang}>{#if article}<span class="art">{article}</span>{/if}{head}{#if head !== card.w}<span class="form"> ({card.w})</span>{/if}</div>{/if}
+          {#if meaning?.forms?.length}<p class="muted forms" lang={card.lang}>{[meaning.lemma, ...meaning.forms].join(' · ')}</p>{/if}
           <div class="label muted">{t('review.context')}</div>
           <p class="sentence" lang={card.lang}>{#each parts as p}{#if p.isWord && p.key === card.w}<mark>{p.text}</mark>{:else}{p.text}{/if}{/each}{#if speech.canRead(card.lang)} <button class="say" onclick={() => card && speech.say(card.lang, card.ctx, { src: { wordId: card.id } })} aria-label={t('speak.sentence')} title={t('speak.sentence')}><Icon name="speaker" size={18} /></button>{/if}</p>
           {#each [...card.trans].sort((a, b) => Number(b.lang === app.settings.meaningLang) - Number(a.lang === app.settings.meaningLang)) as tr}<p class="trans" lang={tr.lang}>{tr.text}</p>{/each}
@@ -100,6 +134,14 @@
   .left { margin: 0; text-align: center; font-size: 0.9rem; }
   .face { display: grid; justify-items: center; gap: var(--space-4); text-align: center; padding: var(--space-4) 0; }
   .word { font: 800 clamp(2rem, 8vw, 3.2rem) var(--font-display); color: var(--accent); overflow-wrap: anywhere; }
+  .word .art { color: var(--muted); font-weight: 700; }
+  .word .form { font-size: 0.45em; color: var(--muted); font-weight: 700; }
+  .word.small-w { font-size: clamp(1.5rem, 6vw, 2.2rem); }
+  .ask-m { font-size: clamp(1.6rem, 6vw, 2.4rem); }
+  .hint { color: var(--muted); max-width: 36rem; }
+  .cloze { max-width: 36rem; font-size: 1.3rem; }
+  .gap { font-weight: 800; color: var(--accent); }
+  .forms { margin: 0; font-weight: 700; }
   .big { min-height: 52px; padding: 0 var(--space-6); font-size: 1.05rem; }
   .back { display: grid; gap: var(--space-2); max-width: 36rem; }
   .label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }

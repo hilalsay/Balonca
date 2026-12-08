@@ -266,6 +266,12 @@ export const en: Record<MessageKey, string> = {
   'words.none': 'No matching words.',
   'words.bag': '{lang} bag',
 
+  'review.mode.meaning': 'Which word has this meaning?',
+  'review.mode.cloze': 'Which word fills the gap?',
+  'review.hint.meaning': 'Try to recall the word, then look at the answer.',
+  'review.hint.cloze': 'Think of the missing word, then look at the answer.',
+  'review.cloze.hint': 'Hint: {m}',
+  'words.learned.rule': 'A word counts as “learned” once its next review is 7 or more days away (usually after 3 “Got it”s).',
   'review.title': 'Flashcard review',
   'review.show': 'Show answer',
   'review.again': 'Didn’t know',

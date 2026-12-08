@@ -10,7 +10,7 @@ describe('defineWord', () => {
   it('returns the meaning with a timestamp', async () => {
     const m = await ask(reply(200, { lemma: 'graven', inContext: 'kazmak', senses: [{ head: 'graven', pos: 'verb', meaning: 'kazmak', best: true }], source: 'dictionary' }));
     expect(m).toMatchObject({ lemma: 'graven', inContext: 'kazmak', source: 'dictionary' });
-    expect(m.at).toBeGreaterThan(0);
+    expect(m?.at).toBeGreaterThan(0);
   });
   it('reads sentence meanings with their extras, and a pending fast answer as null', async () => {
     const m = await ask(reply(200, { lemma: 'fietsen', inContext: 'bisiklete binmek', senses: [{ head: 'fietsen', pos: 'verb', meaning: 'bisiklete binmek', best: true }],
