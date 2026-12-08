@@ -7,6 +7,8 @@
   import { parseVideoId } from '../lib/player/youtube';
   import { tour } from '../lib/tour.svelte';
   import { account } from '../lib/account.svelte';
+  import TodayCard from '../components/TodayCard.svelte';
+  import LearnAsk from '../components/LearnAsk.svelte';
 
   let url = $state('');
   let bad = $state(false);
@@ -20,8 +22,10 @@
     if (id) { app.setSetting('mode', 'video'); location.hash = watchUrl(id); }
   }
 
-  // The way chosen last comes first; before any choice, the video way (the one with the tour).
-  const order = $derived(app.settings.mode === 'text' ? (['text', 'video'] as const) : (['video', 'text'] as const));
+  // Always in the same order: the boxes do not move around between visits.
+  const order = ['video', 'text'] as const;
+  // Someone who has used Balonca before: today's cards and "continue" first, the introduction folded away.
+  const returning = $derived(app.words.length > 0 || !!app.vid || app.texts.length > 0);
   const lastText = $derived(app.texts[0]);
   const steps: Record<'video' | 'text', [MessageKey, MessageKey][]> = {
     video: [['home.s1.t', 'home.s1.d'], ['home.s2.t', 'home.s2.d'], ['home.s3.t', 'home.s3.d']],
@@ -30,11 +34,15 @@
   const shown = $derived(app.settings.mode === 'text' ? 'text' : 'video');
 </script>
 
-<section class="hero" class:back={!!app.settings.mode}>
+{#if !returning}
+<section class="hero">
   <Mascot size={96} float />
   <h1>{t('home.title2')}</h1>
   <p class="muted">{t('home.lead2')}</p>
 </section>
+{/if}
+
+{#if !app.settings.learnLang}<LearnAsk />{:else if returning}<TodayCard />{/if}
 
 <section aria-labelledby="choose">
   <h2 id="choose" class="choose">{t('home.choose')}</h2>
@@ -42,7 +50,6 @@
     {#each order as m}
       {#if m === 'video'}
         <article class="card mode video" class:last={app.settings.mode === 'video'}>
-          {#if app.settings.mode === 'video'}<span class="badge">{t('home.lastUsed')}</span>{/if}
           <div class="mhead"><span class="ic" aria-hidden="true">🎬</span><h3>{t('home.video.t')}</h3></div>
           <p class="muted">{t('home.video.d')}</p>
           <ul class="feats"><li>{t('home.video.f1')}</li><li>{t('home.video.f2')}</li><li>{t('home.video.f3')}</li></ul>
@@ -61,7 +68,6 @@
         </article>
       {:else}
         <article class="card mode text" class:last={app.settings.mode === 'text'}>
-          {#if app.settings.mode === 'text'}<span class="badge">{t('home.lastUsed')}</span>{/if}
           <div class="mhead"><span class="ic" aria-hidden="true">🎧</span><h3>{t('home.text.t')}</h3></div>
           <p class="muted">{t('home.text.d')}</p>
           <ul class="feats"><li>{t('home.text.f1')}</li><li>{t('home.text.f2')}</li><li>{t('home.text.f3')}</li></ul>
@@ -78,6 +84,7 @@
   </div>
 </section>
 
+{#if !returning}
 <section aria-labelledby="how">
   <h2 id="how" class="how">{t('home.how')} <span class="muted">· {t(shown === 'text' ? 'home.text.t' : 'home.video.t')}</span></h2>
   <ol class="steps">
@@ -91,6 +98,8 @@
   </ol>
 </section>
 
+{/if}
+
 <div class="tour-row">
   <button class="tour" onclick={() => tour.start(shown === 'text' ? 'text' : 'video')}>✨ {t('tour.button')}</button>
 </div>
@@ -98,8 +107,6 @@
 <p class="muted private">{t(account.status === 'in' ? 'home.private.account' : 'home.private')}</p>
 
 <style>
-  /* Phones, someone who has been here: the two ways (and their buttons) come first. */
-  @media (max-width: 640px) { .hero.back p { display: none; } .hero.back :global(svg) { width: 48px; } .hero.back { padding: var(--space-2) 0; } }
   .hero { display: grid; justify-items: center; text-align: center; gap: var(--space-2); padding: var(--space-5) 0 var(--space-4); }
   h1 { font-size: clamp(2rem, 7vw, 3rem); margin: 0; }
   .hero p { max-width: 38rem; margin: 0; font-size: 1.1rem; }
@@ -107,7 +114,6 @@
   .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
   .mode { min-width: 0; grid-template-columns: minmax(0, 1fr); position: relative; display: grid; gap: var(--space-2); align-content: start; padding: var(--space-4) var(--space-4) var(--space-4); border: 2px solid transparent; }
   .mode.last { border-color: var(--accent); box-shadow: var(--shadow-lg); }
-  .badge { position: absolute; top: -12px; right: 16px; background: var(--accent); color: var(--accent-ink); font: 800 0.75rem var(--font-display); padding: 4px 12px; border-radius: 99px; }
   .mhead { display: flex; align-items: center; gap: var(--space-2); }
   .ic { font-size: 2rem; line-height: 1; }
   h3 { margin: 0; font-size: 1.3rem; }

@@ -75,17 +75,6 @@
             <input type="checkbox" checked={app.settings.autoTranslate === 'ask'} onchange={(e) => app.setSetting('autoTranslate', e.currentTarget.checked ? 'ask' : ((lang || 'tr') as AutoLang))} />
             <span>{t('settings.askEach')}</span>
           </label>
-          <label class="toggle">
-            <input type="checkbox" checked={app.settings.separateMeaning} onchange={(e) => { app.setSetting('separateMeaning', e.currentTarget.checked); if (!e.currentTarget.checked && lang) app.setSetting('meaningLang', lang as AutoLang); }} />
-            <span>{t('settings.split')}</span>
-          </label>
-          {#if app.settings.separateMeaning}
-            <div class="chips" role="radiogroup" aria-label={t('settings.meaningLang')}>
-              {#each AUTO_LANGS.filter((l) => l !== own) as l}
-                <button role="radio" class="chip" aria-checked={app.settings.meaningLang === l} class:on={app.settings.meaningLang === l} onclick={() => app.setSetting('meaningLang', l)}>{langName(l, i18n.locale)}</button>
-              {/each}
-            </div>
-          {/if}
         </section>
       {/if}
 
