@@ -37,6 +37,8 @@
   let overview = $state<Overview | null>(null), users = $state<User[]>([]), invites = $state<Invite[]>([]);
   let error = $state(false), fresh = $state<string | null>(null), resetLink = $state<string | null>(null), copied = $state<string | null>(null);
   let inviteDays = $state(14);
+  interface Report { at: number; user: number; word: string; lang: string; to: string; shown?: string; v?: string }
+  let reports = $state<Report[]>([]);
 
   async function api<T>(path: string, body?: unknown): Promise<T> {
     const r = await fetch(`${BASE}/admin/${path}`, body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -49,6 +51,7 @@
         api<Overview>('overview'), api<{ users: User[] }>('users').then((x) => x.users), api<{ invites: Invite[] }>('invites').then((x) => x.invites),
       ]);
       error = false;
+      reports = await api<{ reports: Report[] }>('reports').then((x) => x.reports).catch(() => []);
     } catch { error = true; }
   }
   $effect(() => { if (account.me?.isAdmin) void load(); });
@@ -160,6 +163,23 @@
         {/each}
       </ul>
     </section>
+
+    {#if reports.length}
+      <section class="card">
+        <h2>Yanlış anlam bildirimleri ({reports.length})</h2>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Tarih</th><th>Kelime</th><th>Gösterilen anlam</th><th>Video</th></tr></thead>
+            <tbody>
+              {#each reports as r}
+                <tr><td>{date(r.at)}</td><td><b>{r.word}</b> <span class="tag">{r.lang}→{r.to}</span></td><td>{r.shown ?? ''}</td>
+                  <td>{#if r.v}<a href={`#/watch?v=${r.v}`}>{r.v}</a>{/if}</td></tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {/if}
 
     <section class="card">
       <h2>{L.accounts}</h2>
