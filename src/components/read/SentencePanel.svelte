@@ -12,6 +12,7 @@
   import { analyze, type Analysis } from '../../lib/read/grammar';
   import { toAnalysis } from '../../lib/read/grammar-model';
   import { translateOne, viaEnglish, PIVOT, SentenceError } from '../../lib/read/translate.svelte';
+  import { wordForWord, type WordForWord } from '../../lib/words/sentence';
   import type { Sentence } from '../../lib/read/text';
   import type { TextDoc } from '../../lib/types';
 
@@ -39,6 +40,22 @@
       .finally(() => { if (!ctl.signal.aborted) trBusy = false; });
     return () => ctl.abort();
   });
+
+  // Word for word, on request: each word with its meaning in this sentence (woon = yaşıyorum).
+  let wfw = $state<WordForWord | null>(null), wfwBusy = $state(false), wfwErr = $state(false), wfwOpen = $state(false);
+  let wfwCtl: AbortController | null = null;
+  $effect(() => { void i; void to; wfw = null; wfwErr = false; wfwOpen = false; wfwCtl?.abort(); });
+  function showWfw() {
+    if (!s || !to) return;
+    wfwOpen = true;
+    if (wfw || wfwBusy) return;
+    const c = (wfwCtl = new AbortController());
+    wfwBusy = true; wfwErr = false;
+    wordForWord({ source: { libraryId: doc.id, text: s.text }, to, signal: c.signal })
+      .then((x) => { if (!c.signal.aborted) wfw = x; })
+      .catch(() => { if (!c.signal.aborted) wfwErr = true; })
+      .finally(() => { if (!c.signal.aborted) wfwBusy = false; });
+  }
 
   // Grammar (parsed on the server, explained here)
   let gram = $state<Analysis | null>(null), grBusy = $state(false), grErr = $state<string | null>(null), grRetry = $state(0);
@@ -84,7 +101,11 @@
 
     {#if readable}
       <div class="listen">
-        <button onclick={() => s && speech.say(doc.lang, s.text, { src: { lib: doc.id, text: s.text } })}><Icon name="speaker" size={18} /> {t('read.listen')}</button>
+        {#if s && speech.saying === s.text}
+          <button class="saying" onclick={() => speech.pause()} aria-pressed="true"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> {t('read.listen.stop')}</button>
+        {:else}
+          <button onclick={() => s && speech.say(doc.lang, s.text, { src: { lib: doc.id, text: s.text } })}><Icon name="speaker" size={18} /> {t('read.listen')}</button>
+        {/if}
         <button onclick={() => s && speech.say(doc.lang, s.text, { slow: true, src: { lib: doc.id, text: s.text } })}>🐢 {t('read.slow')}</button>
         <button onclick={() => onplay(i)}>▶ {t('read.fromHere')}</button>
       </div>
@@ -102,6 +123,20 @@
         {#if en}<p class="en muted"><span>{t('read.viaEnglish')}</span> <span lang="en">{en}</span></p>{/if}
       {:else if trErr}
         <p class="err" role="alert">{t(trErr as 'trans.err')} <button class="link" onclick={() => trRetry++}>{t('trans.retry')}</button></p>
+      {/if}
+      {#if to}
+        {#if !wfwOpen}
+          <button class="link" onclick={showWfw}>🔤 {t('read.wfw')}</button>
+        {:else if wfwBusy}
+          <p class="muted loading" role="status"><span class="spin" aria-hidden="true"></span>{t('read.wfw.loading')}</p>
+        {:else if wfwErr}
+          <p class="err" role="alert">{t('trans.err')} <button class="link" onclick={() => { wfwOpen = false; showWfw(); }}>{t('trans.retry')}</button></p>
+        {:else if wfw}
+          <div class="wfw" aria-label={t('read.wfw')}>
+            {#each wfw.words as [w, m]}<span class="pair"><b lang={doc.lang}>{w}</b><small lang={to}>{m}</small></span>{/each}
+          </div>
+          {#each wfw.groups as g}<p class="grp"><span class="muted">{t('pop.group')}</span> <b lang={doc.lang}>{g.l}</b> = <span lang={to}>{g.m}</span></p>{/each}
+        {/if}
       {/if}
     </section>
 
@@ -145,4 +180,15 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   .nuance { margin: var(--space-2) 0 0; font-size: 0.92rem; }
   .nuance .ai { font: 800 0.7rem var(--font-display); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); border: 1.5px solid var(--line); border-radius: 8px; padding: 1px 6px; margin-right: 4px; }
+  .saying { border-color: var(--accent); color: var(--accent); }
+  .eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
+  .eq i { width: 3px; background: currentColor; border-radius: 2px; animation: eq 0.9s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: -0.3s; } .eq i:nth-child(3) { animation-delay: -0.6s; }
+  @keyframes eq { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+  @media (prefers-reduced-motion: reduce) { .eq i { animation: none; height: 10px; } }
+  .wfw { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; }
+  .pair { display: inline-grid; justify-items: center; padding: 4px 8px; border-radius: 10px; background: var(--surface-2); }
+  .pair b { font-weight: 800; }
+  .pair small { color: var(--accent); font-weight: 700; font-size: 0.8rem; }
+  .grp { margin: 6px 0 0; font-size: 0.9rem; }
 </style>

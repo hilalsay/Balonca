@@ -356,7 +356,8 @@ export const tr = {
 
   'notfound': 'Burada bir şey yok.',
   'notfound.back': 'Ana sayfaya dön',
-  'footer.note': 'Kişisel dil öğrenimi için. Video YouTube’un resmi oynatıcısıyla gösterilir.',
+  'footer.note': 'Kişisel dil öğrenimi için.',
+  'footer.yt': 'Videolar YouTube’un resmi oynatıcısıyla gösterilir.',
 
   // Reading mode (Listen · Read · Learn)
   'nav.read': 'Oku',
@@ -506,6 +507,9 @@ export const tr = {
   'read.panel.empty.d': 'Bir cümlenin sonundaki 💬 baloncuğuna dokun: çevirisi ve gramer açıklaması burada açılır.',
   'read.panel.viaEnglish': 'Türkçe çeviriler önce İngilizceye çevrilerek yapılır; İngilizcesi de gösterilir.',
   'read.sentence.n': 'Cümle {n} / {total}',
+  'read.listen.stop': 'Durdur',
+  'read.wfw': 'Kelimesi kelimesine',
+  'read.wfw.loading': 'Kelimeler eşleştiriliyor…',
   'read.listen': 'Dinle',
   'read.slow': 'Yavaş',
   'read.fromHere': 'Buradan oku',

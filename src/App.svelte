@@ -83,7 +83,7 @@
     <WordPopover where="page" />
   {/if}
 </main>
-<footer class:on-watch={router.route === 'watch'}><small class="muted">{t('footer.note')}</small></footer>
+<footer class:on-watch={router.route === 'watch'}><small class="muted">{t('footer.note')}{#if router.route === 'watch' || router.route === 'library'} {t('footer.yt')}{/if}</small></footer>
 <BottomNav />
 <Tour />
 <Toasts />

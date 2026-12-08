@@ -358,7 +358,8 @@ export const en: Record<MessageKey, string> = {
 
   'notfound': 'Nothing here.',
   'notfound.back': 'Back to home',
-  'footer.note': 'For personal language learning. Video is shown with YouTube’s official player.',
+  'footer.note': 'For personal language learning.',
+  'footer.yt': 'Videos are shown with YouTube’s official player.',
 
   // Reading mode (Listen · Read · Learn)
   'nav.read': 'Read',
@@ -508,6 +509,9 @@ export const en: Record<MessageKey, string> = {
   'read.panel.empty.d': 'Tap the 💬 bubble after a sentence: its translation and grammar open here.',
   'read.panel.viaEnglish': 'Turkish translations are made via English; the English is shown too.',
   'read.sentence.n': 'Sentence {n} / {total}',
+  'read.listen.stop': 'Stop',
+  'read.wfw': 'Word for word',
+  'read.wfw.loading': 'Matching the words…',
   'read.listen': 'Listen',
   'read.slow': 'Slowly',
   'read.fromHere': 'Read on from here',

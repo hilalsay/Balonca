@@ -23,7 +23,8 @@
   let pdfPage = $state<{ done: number; total: number } | null>(null); // reading a PDF: its progress
 
   const guess = $derived(guessLang(body));
-  const lastLang = $derived(app.texts[0]?.lang ?? 'nl');
+  // Without a guess: the language being learned (never the learner's own), then the last text's.
+  const lastLang = $derived(app.settings.learnLang || app.texts.find((d) => d.lang !== app.settings.meaningLang)?.lang || 'nl');
   const lang = $derived(picked ?? (guess || lastLang));
   const COMMON = ['nl', 'en', 'de', 'fr', 'es', 'tr'];
   const others = $derived(Object.keys(LANGUAGES).filter((c) => !COMMON.includes(c)).sort((a, b) => langName(a, i18n.locale).localeCompare(langName(b, i18n.locale), i18n.locale)));
@@ -75,7 +76,7 @@
     for (const tok of tokenize(d.body.slice(0, 20000), d.lang)) if (tok.isWord && /\p{L}/u.test(tok.key)) keys.add(tok.key);
     let kn = 0;
     for (const k of keys) if (app.wordStatus(d.lang, k) === 'known') kn++;
-    return [d.id, { n, done: n ? Math.min(1, Math.max(d.done, d.pos + 1) / n) : 0, known: keys.size ? Math.round((kn / keys.size) * 100) : 0, words: keys.size }];
+    return [d.id, { n, done: n ? Math.min(1, Math.max(d.done, d.pos) / n) : 0, known: keys.size ? Math.round((kn / keys.size) * 100) : 0, words: keys.size }];
   })));
   const fmtDate = (ms: number) => new Date(ms).toLocaleDateString(i18n.locale === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'short' });
 </script>
