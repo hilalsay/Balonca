@@ -13,6 +13,7 @@
   import { toAnalysis } from '../../lib/read/grammar-model';
   import { translateOne, viaEnglish, PIVOT, SentenceError } from '../../lib/read/translate.svelte';
   import { wordForWord, type WordForWord } from '../../lib/words/sentence';
+  import RecordCompare from './RecordCompare.svelte';
   import type { Sentence } from '../../lib/read/text';
   import type { TextDoc } from '../../lib/types';
 
@@ -108,6 +109,7 @@
         {/if}
         <button onclick={() => s && speech.say(doc.lang, s.text, { slow: true, src: { lib: doc.id, text: s.text } })}>🐢 {t('read.slow')}</button>
         <button onclick={() => onplay(i)}>▶ {t('read.fromHere')}</button>
+        {#if s && speech.canRead(doc.lang)}<RecordCompare lang={doc.lang} text={s.text} src={{ lib: doc.id, text: s.text }} />{/if}
       </div>
     {/if}
 
