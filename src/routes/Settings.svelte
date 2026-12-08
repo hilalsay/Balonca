@@ -3,7 +3,7 @@
   import { app } from '../lib/state.svelte';
   import { t, i18n } from '../lib/i18n/index.svelte';
   import type { MessageKey } from '../lib/i18n/tr';
-  import { AUTO_LANGS, translationLang, type AutoLang, type Settings } from '../lib/settings';
+  import { AUTO_LANGS, LEARN_LANGS, LEVELS, translationLang, type AutoLang, type Settings } from '../lib/settings';
   import { langName } from '../lib/languages';
   import { tour } from '../lib/tour.svelte';
 
@@ -34,6 +34,33 @@
         <button role="radio" aria-checked={app.settings.fontScale === s} class:on={app.settings.fontScale === s} onclick={() => { app.setSetting('fontScale', s); app.setSetting('fontAsked', true); }}>
           <span class="aa {s}" aria-hidden="true">A</span> {t(`settings.font.${s}` as MessageKey)}
         </button>
+      {/each}
+    </div>
+  </div>
+
+  <div class="row">
+    <h3>{t('settings.learn')}</h3>
+    <div class="chips" role="radiogroup" aria-label={t('settings.learn')}>
+      {#each LEARN_LANGS as l}
+        <button role="radio" aria-checked={app.settings.learnLang === l} class:on={app.settings.learnLang === l} onclick={() => app.setSetting('learnLang', l)}>{langName(l, i18n.locale)}</button>
+      {/each}
+    </div>
+  </div>
+
+  <div class="row">
+    <h3>{t('settings.level')}</h3>
+    <div class="chips" role="radiogroup" aria-label={t('settings.level')}>
+      {#each LEVELS as l}
+        <button role="radio" aria-checked={app.settings.level === l} class:on={app.settings.level === l} onclick={() => app.setSetting('level', l)}>{l.toUpperCase()} · {t(`learn.level.${l}`)}</button>
+      {/each}
+    </div>
+  </div>
+
+  <div class="row">
+    <h3>{t('settings.goal')}</h3>
+    <div class="chips" role="radiogroup" aria-label={t('settings.goal')}>
+      {#each [5, 10, 20, 30] as n}
+        <button role="radio" aria-checked={app.settings.dailyGoal === n} class:on={app.settings.dailyGoal === n} onclick={() => app.setSetting('dailyGoal', n)}>{n}</button>
       {/each}
     </div>
   </div>

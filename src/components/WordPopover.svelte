@@ -7,7 +7,8 @@
   import { langName } from '../lib/languages';
   import { AUTO_LANGS, type AutoLang } from '../lib/settings';
   import { sync } from '../lib/sync.svelte';
-  import { defineWord, posKey, DefineError, DEFINE_ENABLED } from '../lib/words/define';
+  import { defineWord, posKey, DefineError, DEFINE_ENABLED, staleMeaning } from '../lib/words/define';
+  import { report } from '../lib/events';
   import { wordId } from '../lib/words/bags';
   import type { WordMeaning } from '../lib/types';
   import type { MessageKey } from '../lib/i18n/tr';
@@ -41,32 +42,52 @@
 
   const memoKey = (x: { lang: string; key: string; ctx: string }, lang: string) => `${x.lang}:${x.key}:${lang}:${x.ctx}`;
 
-  // Look the word up whenever another word opens or the meaning language changes.
+  let refining = $state(false); // a dictionary meaning is shown; the meaning in this sentence is still coming
+  let reported = $state(false);
+
+  // Look the word up whenever another word opens or the meaning language changes. A saved meaning is used only for
+  // the sentence it was made for: the same word in another sentence may mean something else.
   $effect(() => {
-    const cur = w, lang = to, have = saved?.meanings?.[lang ?? ''];
+    const cur = w, lang = to;
+    const have = cur && lang && saved && saved.ctx === cur.ctx ? saved.meanings?.[lang] : undefined;
     void retry;
     ctl?.abort();
-    error = null;
-    const ready = have ?? (cur && lang ? memo.get(memoKey(cur, lang)) ?? null : null);
+    error = null; refining = false; reported = false;
+    const ready = (have && !staleMeaning(have) ? have : null) ?? (cur && lang ? memo.get(memoKey(cur, lang)) ?? null : null);
     meaning = ready;
     if (!cur || !lang || ready || !DEFINE_ENABLED) { loading = false; return; }
     const c = (ctl = new AbortController());
     loading = true;
-    defineWord({ word: cur.key, lang: cur.lang, to: lang, ctx: cur.ctx, ref: cur.doc ? { libraryId: cur.doc } : { v: app.vid ?? '' }, signal: c.signal, flush: () => sync.flush() })
-      .then((m) => {
-        if (!m.temporary) memo.set(memoKey(cur, lang), m);
-        if (c.signal.aborted) return;
-        meaning = m;
-        const s = app.wordById.get(wordId(cur.lang, cur.key));
-        if (s && !s.meanings?.[lang]) app.setMeaning(s.id, lang, m);
-      })
+    const ask = { word: cur.key, lang: cur.lang, to: lang, ctx: cur.ctx, ref: cur.doc ? { libraryId: cur.doc } : { v: app.vid ?? '' }, signal: c.signal, flush: () => sync.flush() };
+    const finish = (m: WordMeaning | null) => {
+      if (!m || c.signal.aborted) return;
+      if (!m.temporary) memo.set(memoKey(cur, lang), m);
+      meaning = m;
+      const s = app.wordById.get(wordId(cur.lang, cur.key));
+      const old = s?.meanings?.[lang];
+      if (s && (!old || (s.ctx === cur.ctx && staleMeaning(old)))) app.setMeaning(s.id, lang, m);
+    };
+    (async () => {
+      // First what the server knows at once (a meaning made for this sentence, or the dictionary's), then the rest.
+      const quick = await defineWord({ ...ask, fast: true }).catch(() => null);
+      if (c.signal.aborted) return;
+      if (quick && !quick.quick) return finish(quick);
+      if (quick) { meaning = quick; loading = false; refining = true; }
+      finish(await defineWord(ask));
+    })()
       .catch((e) => {
-        if (c.signal.aborted) return;
+        if (c.signal.aborted || meaning) return; // the dictionary's meaning stays when the sentence one fails
         error = t(`meaning.err.${e instanceof DefineError ? e.code : 'failed'}` as MessageKey);
       })
-      .finally(() => { if (!c.signal.aborted) loading = false; });
+      .finally(() => { if (!c.signal.aborted) { loading = false; refining = false; } });
     return () => c.abort();
   });
+
+  function reportWrong() {
+    if (!w || !meaning || !to) return;
+    report('meaning_report', { lang: w.lang, to, word: w.key, shown: meaning.inContext, ...(!w.doc && app.vid ? { v: app.vid } : {}) });
+    reported = true;
+  }
 
   // Keyboard users land in the card; Escape or a click outside closes it.
   $effect(() => { if (w) void tick().then(() => card?.querySelector<HTMLElement>('.actions button')?.focus({ preventScroll: true })); });
@@ -101,6 +122,22 @@
     const left = Math.min(Math.max(8, r.left + r.width / 2 - W / 2), vw - W - 8);
     return r.top > 300 ? `left:${left}px;bottom:${vh - r.top + 10}px;` : `left:${left}px;top:${r.bottom + 10}px;`;
   });
+
+  // Phones: the card is a sheet at the bottom; if it would hide the tapped word, the word's list scrolls it up.
+  $effect(() => {
+    const cur = w;
+    if (!cur || !place.startsWith('left:0')) return;
+    void tick().then(() => {
+      const h = card?.offsetHeight ?? 0, a = cur.anchor;
+      if (!a || !h) return;
+      const r = a.getBoundingClientRect(), over = r.bottom - (innerHeight - h - 12);
+      if (over <= 0) return;
+      let el: HTMLElement | null = a.parentElement;
+      while (el && !(el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement;
+      (el ?? document.scrollingElement)?.scrollBy({ top: over, behavior: 'smooth' });
+    });
+  });
+
 </script>
 
 <svelte:window onkeydown={onkey} onpointerdown={onpointer} onresize={() => wordPop.close({ keepPaused: true })} />
@@ -110,7 +147,7 @@
     <div class="hd">
       <strong class="word" lang={w.lang}>{w.surface}</strong>
       {#if speech.canRead(w.lang)}<button class="say" onclick={() => w && speech.say(w.lang, w.surface)} aria-label={t('speak.word')} title={t('speak.word')}><Icon name="speaker" size={18} /></button>{/if}
-      {#if meaning?.lemma && meaning.lemma !== w.key}<span class="lemma" lang={w.lang}>→ {meaning.lemma}</span>{/if}
+      {#if meaning?.lemma && (meaning.lemma.toLocaleLowerCase() !== w.key || meaning.article)}<span class="lemma" lang={w.lang}>{meaning.lemma.toLocaleLowerCase() !== w.key ? '→ ' : ''}{#if meaning.article}<b class="art">{meaning.article}</b> {/if}{meaning.lemma}</span>{/if}
       <span class="st {status}">{t(`pop.status.${status}` as MessageKey)}</span>
       <button class="x" onclick={() => wordPop.close()} aria-label={t('common.close')}>✕</button>
     </div>
@@ -122,18 +159,27 @@
           {#each langs as l}<button onclick={() => app.setSetting('meaningLang', l as AutoLang)}>{langName(l, i18n.locale)}</button>{/each}
         </div>
       {:else if loading}
-        <p class="muted loading" role="status"><span class="spin" aria-hidden="true"></span>{t('meaning.loading')}</p>
+        <div class="body"><p class="muted loading" role="status"><span class="spin" aria-hidden="true"></span>{t('meaning.loading')}</p></div>
       {:else if error}
-        <p class="error" role="alert">{error}</p>
+        <div class="body"><p class="error" role="alert">{error}</p></div>
       {:else if meaning && best}
+        <div class="body">
         <p class="ans" lang={to}>{meaning.inContext}</p>
         <p class="meta">
           {#if best.pos}<span class="pos">{pos(best.pos)}</span>{/if}
+          {#if meaning.forms?.length}<span class="forms" lang={w.lang}>{[meaning.lemma, ...meaning.forms].join(' · ')}</span>{/if}
           {#if best.en && best.en !== meaning.inContext}<span class="en"><span class="dl">{t('dict.line')}</span> <span lang="en">{best.en}</span></span>{/if}
         </p>
+        {#if meaning.group}<p class="group"><span class="muted">{t('pop.group')}</span> <b lang={w.lang}>{meaning.group.l}</b> = <span lang={to}>{meaning.group.m}</span></p>{/if}
+        {#if refining}<p class="muted small loading" role="status"><span class="spin" aria-hidden="true"></span>{t('pop.refining')}</p>{/if}
         {#if others.length}<p class="others"><span class="muted">{t('pop.also')}</span> <span lang={to}>{others.map((s) => s.meaning).join(' · ')}</span></p>{/if}
         {#if meaning.temporary}<p class="warn">{t('pop.temporary')} <button class="link" onclick={() => { if (w && to) memo.delete(memoKey(w, to)); retry++; }}>{t('meaning.retry')}</button></p>
         {:else if meaning.source === 'ai'}<p class="warn">{t('pop.ai')}</p>{/if}
+        {#if !refining}
+          {#if reported}<p class="muted small">{t('pop.reported')}</p>
+          {:else}<button class="link wrong" onclick={reportWrong}>{t('pop.wrong')}</button>{/if}
+        {/if}
+        </div>
       {/if}
       {#if to && langs.length > 1}
         <div class="switch">
@@ -198,6 +244,12 @@
   .en { font-style: italic; color: var(--muted); }
   .dl { font-style: normal; }
   .others { margin: 0; font-size: 0.88rem; }
+  .body { display: grid; gap: 6px; min-height: 92px; align-content: start; }
+  .group { margin: 0; font-size: 0.9rem; padding: 4px 8px; border-radius: 8px; background: var(--surface-2); }
+  .forms { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+  .art { color: var(--accent); }
+  .small { font-size: 0.8rem; margin: 0; }
+  .wrong { justify-self: start; font-size: 0.78rem; color: var(--muted); min-height: 32px; }
   .warn { margin: 0; font-size: 0.8rem; color: var(--danger); }
   .link { all: unset; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-size: 0.82rem; color: var(--accent); text-decoration: underline; }
   .link:focus-visible { outline: 2px solid var(--focus); }

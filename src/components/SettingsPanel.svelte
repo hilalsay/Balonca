@@ -75,17 +75,6 @@
             <input type="checkbox" checked={app.settings.autoTranslate === 'ask'} onchange={(e) => app.setSetting('autoTranslate', e.currentTarget.checked ? 'ask' : ((lang || 'tr') as AutoLang))} />
             <span>{t('settings.askEach')}</span>
           </label>
-          <label class="toggle">
-            <input type="checkbox" checked={app.settings.separateMeaning} onchange={(e) => { app.setSetting('separateMeaning', e.currentTarget.checked); if (!e.currentTarget.checked && lang) app.setSetting('meaningLang', lang as AutoLang); }} />
-            <span>{t('settings.split')}</span>
-          </label>
-          {#if app.settings.separateMeaning}
-            <div class="chips" role="radiogroup" aria-label={t('settings.meaningLang')}>
-              {#each AUTO_LANGS.filter((l) => l !== own) as l}
-                <button role="radio" class="chip" aria-checked={app.settings.meaningLang === l} class:on={app.settings.meaningLang === l} onclick={() => app.setSetting('meaningLang', l)}>{langName(l, i18n.locale)}</button>
-              {/each}
-            </div>
-          {/if}
         </section>
       {/if}
 
@@ -145,7 +134,8 @@
 <style>
   .adj { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin-top: var(--space-2); font-weight: 700; justify-content: flex-start; }
   .aa-ic { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font: 800 0.8rem var(--font-display); }
-  .panel { display: grid; gap: var(--space-4); }
+  .panel { display: grid; gap: var(--space-4); min-width: 0; overflow-x: clip; }
+  .panel > * { min-width: 0; }
   .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .more { border-top: 1px solid var(--line); padding-top: var(--space-2); }
   .more summary { cursor: pointer; font-weight: 800; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
@@ -166,7 +156,7 @@
   .field span { display: flex; justify-content: space-between; font-weight: 700; }
   .field output { color: var(--muted); font-weight: 400; }
   input[type='range'] { width: 100%; accent-color: var(--accent); min-height: 32px; }
-  .chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4); border: 1.5px solid var(--line); border-radius: 99px; cursor: pointer; font-weight: 700; background: var(--surface); }
+  .chip { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4); border: 1.5px solid var(--line); border-radius: 99px; cursor: pointer; font-weight: 700; background: var(--surface); }
   .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .chip input { position: absolute; opacity: 0; pointer-events: none; }
   .chip:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }

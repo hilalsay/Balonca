@@ -117,7 +117,7 @@ describe('parseDefineRequest', () => {
   const ref = { v: 'abcdefghijk' };
   it('accepts a word, where it was seen and the sentence on screen', () => {
     expect(parseDefineRequest(JSON.stringify({ word: ' Schat ', lang: 'NL', to: 'tr', ref, ctx: ' Een  schat. ' })))
-      .toEqual({ word: 'Schat', lang: 'nl', to: 'tr', ref, ctx: 'Een schat.' });
+      .toEqual({ word: 'Schat', lang: 'nl', to: 'tr', ref, fast: false, ctx: 'Een schat.' });
     expect(parseDefineRequest(JSON.stringify({ word: "zo'n", lang: 'nl', to: 'tr', ref: { wordId: 'nl:zo\'n' } })).word).toBe("zo'n");
   });
   it.each([

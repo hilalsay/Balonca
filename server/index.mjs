@@ -12,6 +12,7 @@ import { checkYtDlp, createHandler, runYtDlp } from './lib.mjs';
 import { baseLang, chatStream, createTranslateHandler, ollamaStatus, parseModels } from './translate.mjs';
 import { createLlm, TINKER_DEFAULT_URL } from './llm/index.mjs';
 import { createDefineHandler } from './define.mjs';
+import { libraryFilter, levelOf } from './library-levels.mjs';
 import { createSentenceHandler } from './sentence.mjs';
 import { createYouTube } from './youtube.mjs';
 import { openDb } from './db.mjs';
@@ -135,8 +136,8 @@ const sources = createSources({ yt: youtube, db, madeFor: (v) => translateHandle
 const reuseModels = String(process.env.TRANSLATE_REUSE_MODELS ?? '').split(',').map((x) => x.trim()).filter(Boolean);
 // The library learns of every finished video translation; title and channel come from the saved video info.
 const toLibrary = async ({ v, code, to }) => {
-  const { title, channel } = await youtube.cachedInfo(v);
-  db.putTranslatedVideo({ vid: v, lang: to, sourceLang: baseLang(code), title, channel, at: Date.now() });
+  const { title, channel, duration } = await youtube.cachedInfo(v);
+  db.putTranslatedVideo({ vid: v, lang: to, sourceLang: baseLang(code), title, channel, duration, at: Date.now() });
 };
 if (llmOn) translateHandler = createTranslateHandler({ ...named, cacheDir, chat, sources, pivot, reuseModels, onFinished: toLibrary, jobsPerHour: Number(process.env.TRANSLATE_JOBS_PER_HOUR ?? 12),
   retranslatePerDay: Number(process.env.RETRANSLATE_PER_DAY ?? 3),
@@ -153,7 +154,10 @@ const handler = createHandler({
   sync: accounts ? createSync({ db }) : null,
   admin: accounts ? createAdmin({ db, auth: accounts, publicOrigin: env.PUBLIC_ORIGIN ?? '', llmStatus: async () => ({ ...llmLayer.status(), grammar: await grammar.status() }) }) : null,
   youtube,
-  library: (o) => db.translatedVideos(o),
+  library: ({ query, offset, lang, level, len }) => {
+    const page = db.translatedVideos({ query, offset, ...libraryFilter({ lang, level, len }) });
+    return { ...page, items: page.items.map((x) => ({ ...x, level: levelOf(x.channel) })) };
+  },
   // The phase 3b dictionary adds verb lemmas the parser gets wrong (doe -> doen) and confirms separable verbs whose
   // particle is not a preposition (terugkomen, dichtdoen).
   parse: parseWorker ? createParseHandler({ worker: parseWorker, info, sources, dictionary: (lang, form) => db.dict(lang, form), grammar }) : null,
@@ -168,7 +172,7 @@ const handler = createHandler({
   parsePerMinute: Number(process.env.PARSE_PER_MINUTE ?? 60),
   nlpStatus: info,
   translate: translateHandler,
-  define: llmOn ? createDefineHandler({ llm: named, cacheDir: defineCacheDir, chat, sources,
+  define: llmOn ? createDefineHandler({ llm: named, cacheDir: defineCacheDir, chat, sources, glossDir: cacheDir, liveGloss: env.LIVE_GLOSS !== '0',
     dictionary: (lang, form) => db.dict(lang, form), dictionaryFirst: () => !llmLayer.status().provider.startsWith('tinker') }) : null,
   sentence: llmOn ? createSentenceHandler({ llm: named, cacheDir: defineCacheDir, chat, sources, pivot }) : null,
   llmStatus: llmOn ? async () => { const local = await ollamaStatus(llm); return { ok: llmLayer.useTinker || local.ok, ...llmLayer.status(), local }; } : null,

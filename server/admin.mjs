@@ -6,12 +6,14 @@
 //   POST /api/admin/users/:id/disable {disabled}   switch an account off (its sessions end) or on again
 //   POST /api/admin/users/:id/reset          a one-hour password link for that account
 //   GET  /api/admin/invites   POST /api/admin/invites {days?}   invite links
+//   GET  /api/admin/reports                  the last 100 "this meaning is wrong" reports
 import { ApiError } from './lib.mjs';
 import { readBody } from './translate.mjs';
 import { windowCounter } from './limits.mjs';
 
 /** Event types the browser may report, with the meta fields kept for each (short values only). */
-export const CLIENT_EVENTS = { heartbeat: [], video_open: [], text_open: [], word_save: ['lang'], review: ['grade'] };
+export const CLIENT_EVENTS = { heartbeat: [], video_open: [], text_open: [], word_save: ['lang'], review: ['grade'], meaning_report: ['lang', 'to'] };
+const WORD = /^[\p{L}\p{M}][\p{L}\p{M}\p{N}'’ -]{0,39}$/u;
 export const EVENT_DAYS = 180;
 const DAY = 86_400_000;
 
@@ -21,6 +23,14 @@ export function cleanEvent(b) {
   for (const k of CLIENT_EVENTS[b.type]) {
     const v = b.meta?.[k];
     if ((typeof v === 'string' && /^[a-z0-9-]{1,12}$/i.test(v)) || (typeof v === 'number' && Number.isInteger(v) && Math.abs(v) < 100)) meta[k] = v;
+  }
+  // "This meaning is wrong": the word, the meaning shown and the video it was seen in (public text, never a
+  // sentence of the learner's own texts), so the admin can see what goes wrong.
+  if (b.type === 'meaning_report') {
+    const word = String(b.meta?.word ?? '').trim(), shown = String(b.meta?.shown ?? '').replace(/[<>]/g, '').trim().slice(0, 80);
+    const v = String(b.meta?.v ?? '');
+    if (!WORD.test(word) || !meta.lang || !meta.to) return null;
+    Object.assign(meta, { word, ...(shown ? { shown } : {}), ...(/^[A-Za-z0-9_-]{11}$/.test(v) ? { v } : {}) });
   }
   return { type: b.type, meta: Object.keys(meta).length ? meta : null };
 }
@@ -83,6 +93,9 @@ export function createAdmin({ db, auth, llmStatus = () => null, publicOrigin = '
         return json(res, 200, { ok: true, disabled: off });
       }
       if (p[2] === 'reset' && req.method === 'POST') return json(res, 200, { link: link(`sifre/${auth.createReset(id)}`) });
+    }
+    if (p[0] === 'reports' && p.length === 1 && req.method === 'GET') {
+      return json(res, 200, { reports: db.recentEvents('meaning_report', 100).map((r) => ({ at: r.at, user: r.user_id, ...(r.meta ? JSON.parse(r.meta) : {}) })) });
     }
     if (p[0] === 'invites' && p.length === 1) {
       if (req.method === 'GET') return json(res, 200, { invites: db.invites().map((i) => ({ code: i.code, link: link(`davet/${i.code}`), created: i.created_at, expires: i.expires_at, used: i.used_at, usedBy: i.used_email ?? null })) });

@@ -14,14 +14,16 @@
   import { BackupError } from '../lib/storage';
   import type { MessageKey } from '../lib/i18n/tr';
   import type { SavedWord } from '../lib/types';
+  import { router } from '../lib/router.svelte';
 
   const PAGE = 60;
   type Sort = 'new' | 'az' | 'due';
-  let picked = $state<string | null>(null);
+  // "#/words?review=1&lang=nl" (the home page's "Start the cards") opens the review at once.
+  let picked = $state<string | null>(router.params.get('lang'));
   let query = $state('');
   let sort = $state<Sort>('new');
   let limit = $state(PAGE);
-  let reviewing = $state(false);
+  let reviewing = $state(router.params.get('review') === '1');
   let pendingBackup = $state<string | null>(null);
   let importInput: HTMLInputElement;
 
@@ -60,10 +62,6 @@
       toast(t(`backup.err.${code}` as MessageKey), 'error', 7000);
     }
   }
-  // One line instead of chips: the language meanings are shown in (not the words' own language).
-  const ownLangs = $derived(new Set(app.words.map((w) => w.lang)));
-  const meaningChoices = $derived(AUTO_LANGS.filter((l) => !(ownLangs.size === 1 && ownLangs.has(l))));
-  function pickMeaning(l: AutoLang) { if (app.settings.separateMeaning) app.setSetting('meaningLang', l); else app.setTranslationLang(l); }
 </script>
 
 <div class="page">
@@ -80,13 +78,8 @@
     {/if}
   </div>
 
-  {#if app.words.length && meaningChoices.length}
-    <label class="meanings"><span>{t('words.meaningsIn')}:</span>
-      <select value={app.settings.meaningLang} onchange={(e) => pickMeaning(e.currentTarget.value as AutoLang)}>
-        {#if !app.settings.meaningLang}<option value="">{t('common.choose')}…</option>{/if}
-        {#each meaningChoices as l}<option value={l}>{langName(l, i18n.locale)}</option>{/each}
-      </select>
-    </label>
+  {#if app.words.length && app.settings.meaningLang}
+    <p class="meanings muted">{t('words.meaningsIn')}: <b>{langName(app.settings.meaningLang, i18n.locale)}</b> · <a href="#/ayarlar">{t('words.meaningsChange')}</a></p>
   {/if}
 
   {#if reviewing && lang}
@@ -116,6 +109,7 @@
           </div>
           <span class="muted small">{t('words.hero.stats', { learned: stats.learned, total: stats.total })}</span>
         </div>
+        <p class="muted small rule">ⓘ {t('words.learned.rule')}</p>
       </div>
       {#if dueCount}
         <button class="primary big" onclick={() => (reviewing = true)}>{t('words.hero.start')}</button>
@@ -186,7 +180,6 @@
 
 <style>
   .meanings { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: var(--space-3); }
-  .meanings select { min-height: 44px; border-radius: 99px; padding: 0 12px; }
   .page { display: grid; gap: var(--space-4); }
   .title { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
   h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
@@ -202,6 +195,7 @@
   .hero-text { flex: 1 1 260px; display: grid; gap: var(--space-1); }
   .hero h2 { font-size: clamp(1.2rem, 4vw, 1.5rem); margin: 0; }
   .hero p { margin: 0; }
+  .rule { font-size: 0.8rem; }
   .progress { display: grid; gap: 4px; margin-top: var(--space-2); }
   .bar { height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; max-width: 360px; }
   .bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--pink)); border-radius: 99px; transition: width 0.4s ease; }

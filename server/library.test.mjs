@@ -67,10 +67,34 @@ describe('library (translated_videos)', () => {
     const r = await fetch(`${base}/api/kutuphane?q=klok&offset=24`, { headers: { 'sec-fetch-site': 'same-origin' } });
     expect(r.status).toBe(200);
     expect(await r.json()).toEqual({ items: [], more: false });
-    expect(seen).toEqual([{ query: 'klok', offset: 24 }]);
+    expect(seen).toEqual([{ query: 'klok', offset: 24, lang: '', level: '', len: '' }]);
     await fetch(`${base}/api/kutuphane?offset=-5`, { headers: { 'sec-fetch-site': 'same-origin' } });
     expect(seen[1].offset).toBe(0);
     expect((await fetch(`${base}/api/kutuphane`, { method: 'POST', headers: { 'sec-fetch-site': 'same-origin', origin: base } })).status).toBe(405);
     srv.close();
+  });
+});
+
+import { libraryFilter, levelOf } from './library-levels.mjs';
+import { openDb } from './db.mjs';
+describe('library filters', () => {
+  it('turns language, level and length into a query', () => {
+    expect(libraryFilter({ lang: 'nl', level: 'a1', len: 'short' })).toMatchObject({ lang: 'nl', maxSec: 300 });
+    expect(libraryFilter({ level: 'a1' }).channels).toContain('Easy Dutch');
+    expect(libraryFilter({ level: 'a1' }).channels).not.toContain('NOS');
+    expect(libraryFilter({ lang: 'x;drop', level: 'z9', len: '??' })).toEqual({});
+    expect(levelOf('NOS Jeugdjournaal')).toBe('A2–B1');
+    expect(levelOf('unknown')).toBeNull();
+  });
+  it('filters by spoken language, channels and length', () => {
+    const db = openDb(':memory:');
+    db.putTranslatedVideo({ vid: 'aaaaaaaaaaa', lang: 'tr', sourceLang: 'nl', title: 'A', channel: 'Easy Dutch', at: 1, duration: 200 });
+    db.putTranslatedVideo({ vid: 'bbbbbbbbbbb', lang: 'tr', sourceLang: 'en', title: 'B', channel: 'TED-Ed', at: 2, duration: 400 });
+    db.putTranslatedVideo({ vid: 'ccccccccccc', lang: 'tr', sourceLang: 'nl', title: 'C', channel: 'NOS', at: 3, duration: 1200 });
+    const vids = (o) => db.translatedVideos(o).items.map((x) => x.vid);
+    expect(vids({ lang: 'nl' })).toEqual(['ccccccccccc', 'aaaaaaaaaaa']);
+    expect(vids(libraryFilter({ lang: 'nl', level: 'a2' }))).toEqual(['aaaaaaaaaaa']);
+    expect(vids(libraryFilter({ len: 'long' }))).toEqual(['ccccccccccc']);
+    expect(db.translatedVideos({}).items[0].duration).toBe(1200);
   });
 });

@@ -34,3 +34,23 @@ describe('one translation language', () => {
     expect(sanitizeSettings({ fontScale: 'huge', transLang: 'xx' })).toMatchObject({ fontScale: 'normal', transLang: '' });
   });
 });
+
+import { addReview, today, dayKey } from './settings';
+describe('daily activity', () => {
+  const D = new Date(2026, 11, 8, 12).getTime(), DAY = 86_400_000;
+  it('counts today and grows the streak day by day', () => {
+    let a = sanitizeSettings({}).activity;
+    a = addReview(a, D - DAY);
+    a = addReview(a, D);
+    a = addReview(a, D + 1000);
+    expect(a).toEqual({ day: dayKey(D), n: 2, streak: 2, last: dayKey(D) });
+    expect(today(a, D)).toEqual({ done: 2, streak: 2 });
+    expect(today(a, D + DAY)).toEqual({ done: 0, streak: 2 }); // still alive the next day
+    expect(today(a, D + 2 * DAY).streak).toBe(0);
+    expect(addReview(a, D + 3 * DAY).streak).toBe(1);
+  });
+  it('cleans what comes from elsewhere', () => {
+    expect(sanitizeSettings({ activity: { day: 'x', n: -4, streak: 'a' }, dailyGoal: 1000, learnLang: 'de', level: 'b1' }))
+      .toMatchObject({ activity: { day: '', n: 0, streak: 0, last: '' }, dailyGoal: 100, learnLang: '', level: 'b1' });
+  });
+});

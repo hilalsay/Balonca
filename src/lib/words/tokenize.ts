@@ -33,8 +33,14 @@ export function tokenize(text: string, lang: string): Token[] {
   const raw: { text: string; isWord: boolean }[] = seg
     ? [...seg.segment(text)].map((s) => ({ text: s.segment, isWord: !!s.isWordLike }))
     : (text.match(FALLBACK) ?? []).map((m) => ({ text: m, isWord: /^[\p{L}\p{N}]/u.test(m) }));
+  // Sound notes in subtitles ("[gelach]", "[Music]") are not words to learn.
+  let inside = 0;
   return raw.map((r) => {
-    const key = r.isWord ? normalizeWord(r.text, lang) : '';
-    return { text: r.text, isWord: r.isWord && key !== '', key };
+    if (!r.isWord) {
+      for (const ch of r.text) { if (ch === '[') inside++; else if (ch === ']') inside = Math.max(0, inside - 1); }
+      return { text: r.text, isWord: false, key: '' };
+    }
+    const key = inside ? '' : normalizeWord(r.text, lang);
+    return { text: r.text, isWord: key !== '', key };
   });
 }

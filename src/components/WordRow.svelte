@@ -64,7 +64,8 @@
   }
   .w:hover { background: var(--accent); color: var(--accent-ink); }
   .w:focus-visible { outline: 3px solid var(--pink); outline-offset: 1px; }
-  .w.sv { text-decoration: underline wavy var(--pink); text-decoration-thickness: 1.5px; text-underline-offset: 0.22em; }
+  /* Saved words: a soft highlight with a solid line (a wavy red line looks like a spelling mistake). */
+  .w.sv { background: color-mix(in srgb, var(--accent) 12%, transparent); text-decoration: underline solid color-mix(in srgb, var(--accent) 70%, transparent); text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
   .w.kn { opacity: 0.62; }
   .w.open { background: var(--accent); color: var(--accent-ink); opacity: 1; }
   .w.heard { background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: 0 2px 0 var(--accent); opacity: 1; }

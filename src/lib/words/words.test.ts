@@ -23,6 +23,11 @@ describe('tokenize', () => {
     const t = tokenize('2 + 2 = ?', 'en');
     expect(t.filter((x) => x.isWord).map((x) => x.key)).toEqual(['2', '2']);
   });
+  it('does not offer sound notes in brackets as words', () => {
+    const t = tokenize('[gelach] Ja! [Music playing] ok', 'nl');
+    expect(t.filter((x) => x.isWord).map((x) => x.key)).toEqual(['ja', 'ok']);
+    expect(t.map((x) => x.text).join('')).toBe('[gelach] Ja! [Music playing] ok');
+  });
   it('returns nothing for empty text', () => {
     expect(tokenize('', 'nl')).toEqual([]);
   });

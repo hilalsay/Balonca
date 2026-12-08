@@ -3,10 +3,17 @@
   import { t, i18n } from '../lib/i18n/index.svelte';
   import { langName } from '../lib/languages';
   import { watchUrl } from '../lib/router.svelte';
-  import { fetchLibrary, LibraryError, thumbUrl, youtubeUrl, type LibraryVideo } from '../lib/library';
+  import { fetchLibrary, fmtLength, LibraryError, thumbUrl, youtubeUrl, type LibraryFilter, type LibraryVideo } from '../lib/library';
+  import { app } from '../lib/state.svelte';
+  import { router } from '../lib/router.svelte';
+  import { LEARN_LANGS } from '../lib/settings';
 
   // Every video the server has translated, newest first: search by title or channel, 24 at a time.
   let query = $state('');
+  // Filters: the language being learned and the learner's level by default (the home page links with ?lang=).
+  let fLang = $state<string>(router.params.get('lang') ?? app.settings.learnLang ?? '');
+  let fLevel = $state<string>(app.settings.level ?? '');
+  let fLen = $state<LibraryFilter['len']>('');
   let items = $state<LibraryVideo[]>([]);
   let more = $state(false);
   let busy = $state(false);
@@ -19,7 +26,7 @@
     busy = true;
     error = null;
     try {
-      const page = await fetchLibrary(query, reset ? 0 : items.length, mine.signal);
+      const page = await fetchLibrary(query, reset ? 0 : items.length, mine.signal, { lang: fLang, level: fLevel, len: fLen });
       if (mine.signal.aborted) return;
       // a video already on the list (the list moved meanwhile) is not shown twice
       const seen = new Set(reset ? [] : items.map((x) => x.vid));
@@ -37,7 +44,7 @@
   let timer: ReturnType<typeof setTimeout> | undefined;
   let first = true;
   $effect(() => {
-    void query;
+    void query; void fLang; void fLevel; void fLen;
     clearTimeout(timer);
     timer = setTimeout(() => void load(true), first ? 0 : 300);
     first = false;
@@ -59,6 +66,22 @@
     <input type="search" bind:value={query} placeholder={t('library.search')} maxlength="100" autocomplete="off" enterkeyhint="search" />
   </label>
 
+  <div class="filters">
+    <div class="chips" role="radiogroup" aria-label={t('library.f.lang')}>
+      <button role="radio" aria-checked={!fLang} class:on={!fLang} onclick={() => (fLang = '')}>{t('library.f.all')}</button>
+      {#each LEARN_LANGS as l}<button role="radio" aria-checked={fLang === l} class:on={fLang === l} onclick={() => (fLang = l)}>{langName(l, i18n.locale)}</button>{/each}
+    </div>
+    <div class="chips" role="radiogroup" aria-label={t('library.f.level')}>
+      <button role="radio" aria-checked={!fLevel} class:on={!fLevel} onclick={() => (fLevel = '')}>{t('library.f.anyLevel')}</button>
+      {#each ['a1', 'a2', 'b1', 'b2', 'c1'] as l}<button role="radio" aria-checked={fLevel === l} class:on={fLevel === l} onclick={() => (fLevel = l)}>{l.toUpperCase()}</button>{/each}
+    </div>
+    <div class="chips" role="radiogroup" aria-label={t('library.f.len')}>
+      {#each [['', 'library.f.anyLen'], ['short', 'library.f.short'], ['mid', 'library.f.mid'], ['long', 'library.f.long']] as [v, k]}
+        <button role="radio" aria-checked={fLen === v} class:on={fLen === v} onclick={() => (fLen = v as LibraryFilter['len'])}>{t(k as 'library.f.short')}</button>
+      {/each}
+    </div>
+  </div>
+
   {#if error}<p class="error" role="alert">{error} <button type="button" class="link" onclick={() => load(items.length === 0)}>{t('library.retry')}</button></p>{/if}
 
   {#if items.length}
@@ -72,6 +95,9 @@
             <h2 class="title"><a href={watchUrl(v.vid)}>{v.title ?? t('library.untitled')}</a></h2>
             {#if v.channel}<p class="channel muted">{v.channel}</p>{/if}
             <p class="meta muted">
+              {#if v.sourceLang}<span class="chip spoken">🗣 {langName(v.sourceLang, i18n.locale)}</span>{/if}
+              {#if v.level}<span class="chip lvl">{v.level}</span>{/if}
+              {#if v.duration}<span>⏱ {fmtLength(v.duration, i18n.locale)}</span>{/if}
               {#each v.langs as l}<span class="chip">{langName(l, i18n.locale)}</span>{/each}
               <span>{fmtDate(v.at)}</span>
             </p>
@@ -108,6 +134,12 @@
   .channel, .meta { margin: 0; font-size: 0.9rem; }
   .channel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .filters { display: grid; gap: var(--space-2); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips button { min-height: 40px; padding: 0 14px; border-radius: 99px; font-weight: 700; }
+  .chips button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .chip.spoken { background: color-mix(in srgb, var(--pink) 18%, transparent); color: var(--text); }
+  .chip.lvl { background: var(--surface-2); color: var(--text); }
   .chip { padding: 1px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 0.8rem; }
   .actions { display: flex; gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); }
   .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 var(--space-3);

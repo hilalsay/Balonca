@@ -32,7 +32,8 @@
   let narrow = $state(false); // phones and small tablets: the sentence panel is a sheet over the text
   let finished = $state(false);
 
-  const progress = $derived(total ? Math.min(1, Math.max(doc.done, doc.pos + 1) / total) : 0);
+  // Sentences read: those before the current one (nothing read yet is 0 %, not "1 of 5").
+  const progress = $derived(total ? Math.min(1, Math.max(doc.done, doc.pos) / total) : 0);
   const transLang = $derived(app.settings.meaningLang && app.settings.meaningLang !== doc.lang ? app.settings.meaningLang : null);
   const showTrans = $derived(app.settings.readTrans);
   const trans = $derived(transLang ? doc.trans?.[transLang] ?? [] : []);

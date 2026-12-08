@@ -30,7 +30,18 @@ export interface Settings {
   readTrans: boolean; // show the translation under every sentence
   readLoop: boolean; // repeat the current sentence instead of going on
   readHint: boolean; // the "how it works" card above a text
+  // What the learner is learning (asked once on the first visit): library, defaults and the home page follow it.
+  learnLang: '' | LearnLang;
+  level: '' | Level;
+  dailyGoal: number; // cards a day
+  activity: Activity; // today's reviews and the streak of days with reviews
 }
+
+export const LEARN_LANGS = ['nl', 'en'] as const;
+export type LearnLang = (typeof LEARN_LANGS)[number];
+export const LEVELS = ['a1', 'a2', 'b1', 'b2', 'c1'] as const;
+export type Level = (typeof LEVELS)[number];
+export interface Activity { day: string; n: number; streak: number; last: string }
 
 /** Languages offered for translation and word meanings. */
 export const AUTO_LANGS = ['tr', 'en', 'nl'] as const;
@@ -64,6 +75,10 @@ export const DEFAULT_SETTINGS: Settings = {
   readTrans: false,
   readLoop: false,
   readHint: true,
+  learnLang: '',
+  level: '',
+  dailyGoal: 10,
+  activity: { day: '', n: 0, streak: 0, last: '' },
 };
 
 const clamp = (n: unknown, lo: number, hi: number, d: number) =>
@@ -104,7 +119,35 @@ export function sanitizeSettings(raw: unknown): Settings {
     readTrans: bool(r.readTrans, d.readTrans),
     readLoop: bool(r.readLoop, d.readLoop),
     readHint: bool(r.readHint, d.readHint),
+    learnLang: oneOf(r.learnLang, ['', ...LEARN_LANGS] as const, d.learnLang),
+    level: oneOf(r.level, ['', ...LEVELS] as const, d.level),
+    dailyGoal: Math.round(clamp(r.dailyGoal, 5, 100, d.dailyGoal)),
+    activity: activity(r.activity),
   };
+}
+
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+function activity(v: unknown): Activity {
+  const a = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  const day = (x: unknown) => (typeof x === 'string' && DAY_RE.test(x) ? x : '');
+  return { day: day(a.day), n: Math.round(clamp(a.n, 0, 10_000, 0)), streak: Math.round(clamp(a.streak, 0, 100_000, 0)), last: day(a.last) };
+}
+
+/** The learner's local calendar day, "2026-12-08". */
+export const dayKey = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+/** One more card reviewed: today's count, and the streak (days in a row with at least one review). */
+export function addReview(a: Activity, now = Date.now()): Activity {
+  const today = dayKey(now), yesterday = dayKey(now - 86_400_000);
+  const n = a.day === today ? a.n + 1 : 1;
+  const streak = a.last === today ? a.streak : a.last === yesterday ? a.streak + 1 : 1;
+  return { day: today, n, streak, last: today };
+}
+
+/** What to show today: cards done today and the streak (0 once a day has been missed). */
+export function today(a: Activity, now = Date.now()) {
+  const t = dayKey(now), y = dayKey(now - 86_400_000);
+  return { done: a.day === t ? a.n : 0, streak: a.last === t || a.last === y ? a.streak : 0 };
 }
 
 function voices(v: unknown): Record<string, string> {

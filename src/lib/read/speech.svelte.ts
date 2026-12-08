@@ -46,6 +46,8 @@ function voiceScore(v: SpeechSynthesisVoice, lang: string): number {
 
 class Speech {
   playing = $state(false);
+  /** The word or sentence `say()` is reading now ('' when none): its button shows "stop" meanwhile. */
+  saying = $state('');
   loading = $state(false);
   /** Sentence being read (or last read) in the loaded text. */
   index = $state(-1);
@@ -129,6 +131,7 @@ class Speech {
   }
   pause() {
     this.run++;
+    this.saying = '';
     this.playing = false;
     this.loading = false;
     this.word = null;
@@ -156,7 +159,9 @@ class Speech {
     const engine = this.engineFor(lang);
     if (!engine) { this.problem = 'no-voice'; return; }
     const run = ++this.run;
+    this.saying = text;
     await this.speak(engine, lang, text, run, { rate: app.settings.readRate * (opts.slow ? 0.7 : 1), track: false, src: opts.src ?? { word: text } });
+    if (run === this.run) this.saying = '';
   }
 
   private async speakCurrent() {

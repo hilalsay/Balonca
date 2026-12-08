@@ -51,3 +51,23 @@ export async function translateSentence(opts: { source: SentenceSource; to: stri
   }
   return { text: body.text, ...(typeof body.en === 'string' ? { en: body.en } : {}) };
 }
+
+/** A sentence word for word: each word with its meaning in the sentence, and the groups that mean something together. */
+export interface WordForWord { words: [string, string][]; groups: { words: string[]; l: string; m: string }[]; lit: string }
+
+export async function wordForWord(opts: { source: { libraryId: string; text: string }; to: string; signal?: AbortSignal; fetchImpl?: typeof fetch }): Promise<WordForWord> {
+  const doFetch = opts.fetchImpl ?? fetch.bind(globalThis);
+  let res: Response;
+  try {
+    res = await doFetch(`${BASE}/sentence`, { method: 'POST', signal: opts.signal, headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...opts.source, to: opts.to, lit: true }) });
+  } catch { throw new SentenceError(opts.signal?.aborted ? 'cancelled' : 'network'); }
+  const body = (await res.json().catch(() => null)) as (Partial<WordForWord> & { error?: string }) | null;
+  if (!res.ok || !Array.isArray(body?.words)) throw new SentenceError(body?.error === 'rate-limit' ? 'rate-limit' : 'failed');
+  const str = (x: unknown) => (typeof x === 'string' ? x : '');
+  return {
+    words: body.words.filter((w) => Array.isArray(w)).map((w) => [str(w[0]), str(w[1])] as [string, string]),
+    groups: (Array.isArray(body.groups) ? body.groups : []).map((g) => ({ words: Array.isArray(g?.words) ? g.words.map(str) : [], l: str(g?.l), m: str(g?.m) })),
+    lit: str(body.lit),
+  };
+}

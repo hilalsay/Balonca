@@ -6,7 +6,8 @@ import { createHash } from 'node:crypto';
 import { llmContext, fellBack } from './llm/index.mjs';
 import { ApiError, LANG_RE } from './lib.mjs';
 import { norm, parseRef } from './sources.mjs';
-import { diskCache, modelFor, ollamaTranslator, readBody } from './translate.mjs';
+import { chatStream, diskCache, modelFor, ollamaTranslator, readBody } from './translate.mjs';
+import { glossSentences, sentenceHash } from './gloss.mjs';
 
 /** Validates the POST body. */
 export function parseSentenceRequest(raw) {
@@ -18,7 +19,7 @@ export function parseSentenceRequest(raw) {
   if (ref.v) throw new ApiError(400, 'bad-request');
   const text = ref.libraryId ? norm(b.text) : '';
   if (ref.libraryId && (!text || text.length > 600)) throw new ApiError(400, 'bad-request');
-  return { ref, text, to };
+  return { ref, text, to, lit: b?.lit === true };
 }
 
 /** Results are cached on disk per sentence, languages and model (per user: these are the user's own texts). */
@@ -42,6 +43,22 @@ export function createSentenceHandler({ llm, cacheDir = '', chat, sources, pivot
     if (!LANG_RE.test(from) || from === q.to) throw new ApiError(400, 'bad-request');
     const ctl = new AbortController();
     res.on('close', () => { if (!res.writableFinished) ctl.abort(); });
+    const send = (body) => {
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+      res.end(JSON.stringify(body));
+    };
+    // Word for word: every word with its meaning in this sentence (the same gloss word taps use, per user).
+    if (q.lit) {
+      const key = `u${user?.id ?? 0}-g1-${sentenceHash(from, q.to, text)}`;
+      let g = await cache.get(key);
+      if (!g?.w) {
+        const url = `${llm.baseUrl.replace(/\/+$/, '')}/api/chat`, headers = llm.hostHeader ? { host: llm.hostHeader } : {};
+        [g] = await glossSentences([{ text }], from, q.to, { chat: (body, o) => (chat ?? chatStream)(url, body, { ...o, headers }), model: modelFor(llm, q.to), signal: ctl.signal });
+        if (!g) throw new ApiError(502, 'llm-bad-response');
+        if (!fellBack()) await cache.set(key, g);
+      }
+      return send({ words: g.w.map((x) => [x[0], x[3]]), groups: g.g.map((x) => ({ words: x.w.map((i) => g.w[i]?.[0]).filter(Boolean), l: x.l, m: x.m })), lit: g.lit });
+    }
     const one = async (src, a, b) => {
       const key = `s2-${user?.id ?? 0}-` + createHash('sha256').update(JSON.stringify([modelFor(llm, b), a, b, src])).digest('hex').slice(0, 32);
       const hit = await cache.get(key);
@@ -57,7 +74,6 @@ export function createSentenceHandler({ llm, cacheDir = '', chat, sources, pivot
       const en = await one(text, from, 'en');
       out = { text: await one(en, 'en', q.to), en };
     } else out = { text: await one(text, from, q.to) };
-    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
-    res.end(JSON.stringify(out));
+    send(out);
   }
 }

@@ -23,8 +23,8 @@ function world() {
 }
 
 test('parseSentenceRequest takes a saved word or a sentence of a library text, never free text', () => {
-  expect(parseSentenceRequest('{"wordId":"nl:gaat","to":"EN"}')).toEqual({ ref: { wordId: 'nl:gaat' }, text: '', to: 'en' });
-  expect(parseSentenceRequest('{"libraryId":"doc1","text":" Hoi  Charlie. ","to":"en"}')).toEqual({ ref: { libraryId: 'doc1' }, text: 'Hoi Charlie.', to: 'en' });
+  expect(parseSentenceRequest('{"wordId":"nl:gaat","to":"EN"}')).toEqual({ ref: { wordId: 'nl:gaat' }, text: '', to: 'en', lit: false });
+  expect(parseSentenceRequest('{"libraryId":"doc1","text":" Hoi  Charlie. ","to":"en"}')).toEqual({ ref: { libraryId: 'doc1' }, text: 'Hoi Charlie.', to: 'en', lit: false });
   expect(() => parseSentenceRequest('{"text":"Hoi","from":"nl","to":"en"}')).toThrow();
   expect(() => parseSentenceRequest('{"libraryId":"doc1","text":"","to":"en"}')).toThrow();
   expect(() => parseSentenceRequest('{"v":"abcdefghijk","to":"en"}')).toThrow();

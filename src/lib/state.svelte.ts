@@ -2,7 +2,7 @@ import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { TRACK_COLORS, uid, type SavedWord, type StoredTrack, type TextDoc, type WordMeaning } from './types';
 import { openBalonca, loadSettings, saveSettings, loadWords, loadKnown, saveKnown, type KnownWords, putWord, deleteWord, deleteLanguage, loadTracks, saveTracks,
   getLastVideo, setLastVideo, exportBackup, parseBackup, importBackup, loadTexts, putText, deleteText, TEXT_LIMIT, cleanWord, cleanText, type Db } from './storage';
-import { sanitizeSettings, FONT_SCALES, withTranslationLang, type AutoLang } from './settings';
+import { sanitizeSettings, FONT_SCALES, withTranslationLang, addReview, type AutoLang } from './settings';
 import { parseSubtitles } from './subtitles';
 import { detectLangFromFilename } from './languages';
 import { makeWord, toggleWord, wordId } from './words/bags';
@@ -313,6 +313,7 @@ class AppState {
     if (!w) return;
     Object.assign(w, schedule(w, grade));
     report('review', { grade });
+    this.setSetting('activity', addReview(this.settings.activity));
     if (this.db) void putWord(this.db, $state.snapshot(w) as SavedWord);
     this.mark('words', w.id);
   }
