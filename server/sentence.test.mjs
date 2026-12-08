@@ -74,3 +74,21 @@ test('makes Turkish from English when the pivot is on, and answers both', async 
   const r = res(); await h(req({ wordId: 'nl:gaat', to: 'tr' }), r, '?', user);
   expect(r.body).toEqual({ text: 'Nasılsın?', en: 'How are you?' });
 });
+
+test('answers a sentence word for word, once per sentence', async () => {
+  const { user, sources } = world();
+  let calls = 0;
+  const chat = async (_u, body) => {
+    calls++;
+    expect(JSON.parse(body.messages.at(-1).content)['1'].words).toEqual({ 1: 'Hoe', 2: 'gaat', 3: 'het', 4: 'met', 5: 'je' });
+    return { status: 200, content: JSON.stringify({ 1: { w: { 1: 'nasıl | hoe | adverb', 2: 'gitmek | gaan | verb', 3: 'o | het | pronoun', 4: 'ile | met | preposition', 5: 'sen | je | pronoun' },
+      g: [{ w: ['gaat', 'het'], l: 'hoe gaat het', m: 'nasılsın' }], lit: 'Nasıl gidiyor o ile sen?' } }) };
+  };
+  const h = createSentenceHandler({ llm, cacheDir: await mkdtemp(path.join(tmpdir(), 'sent-')), chat, sources });
+  const a = res(); await h(req({ libraryId: 'doc1', text: 'Hoe gaat het met je?', to: 'tr', lit: true }), a, '?', user);
+  const b = res(); await h(req({ libraryId: 'doc1', text: 'Hoe gaat het met je?', to: 'tr', lit: true }), b, '?', user);
+  expect(a.body.words[1]).toEqual(['gaat', 'gitmek']);
+  expect(a.body.groups).toEqual([{ words: ['gaat', 'het'], l: 'hoe gaat het', m: 'nasılsın' }]);
+  expect(b.body).toEqual(a.body);
+  expect(calls).toBe(1);
+});

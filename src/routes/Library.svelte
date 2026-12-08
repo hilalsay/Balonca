@@ -154,6 +154,10 @@
   .link { border: 0; background: none; padding: 0; min-height: 0; color: var(--accent); text-decoration: underline; font: inherit; cursor: pointer; }
   @media (max-width: 760px) {
     .page { gap: var(--space-3); }
+    /* one row per filter, scrolled sideways, so the videos stay near the top */
+    .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--space-3)); padding: 0 var(--space-3); }
+    .chips::-webkit-scrollbar { display: none; }
+    .chips button { flex: none; min-height: 38px; }
     .grid { grid-template-columns: 1fr; }
   }
 </style>
