@@ -27,7 +27,16 @@
   const head = $derived(card && meaning?.lemma && meaning.lemma.toLocaleLowerCase() !== card.w ? meaning.lemma : card?.w ?? '');
   const article = $derived(meaning?.article ? `${meaning.article} ` : '');
   // Which way the card asks (word -> meaning first; later also meaning -> word, and the word missing from its sentence).
-  const mode = $derived<CardMode>(card ? cardMode(card, !!meaning) : 'word');
+  const mode = $derived<CardMode>(card ? cardMode(card, !!meaning, undefined, speech.canRead(card.lang)) : 'word');
+  // Listening cards: what the learner wrote, and whether it was right (accents and capitals forgiven).
+  let typed = $state('');
+  const plain = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().trim();
+  const right = $derived(!!card && plain(typed) === plain(card.w));
+  let heardFor = '';
+  $effect(() => {
+    const c = card;
+    if (c && mode === 'listen' && !shown && heardFor !== c.id) { heardFor = c.id; typed = ''; void speech.say(c.lang, c.w); }
+  });
 
   // A card without a meaning in the learner's meaning language (or with an old one) gets it now, quietly.
   let fetching = '';
@@ -60,6 +69,7 @@
 
   function onkey(e: KeyboardEvent) {
     if (e.ctrlKey || e.metaKey || e.altKey || !card) return;
+    if ((e.target as HTMLElement)?.closest?.('input, textarea')) return; // typing a listening answer
     if (!shown && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); shown = true; }
     else if (shown && e.key === '1') answer('again');
     else if (shown && e.key === '2') answer('good');
@@ -82,6 +92,12 @@
       {#if mode === 'meaning' && meaning}
         <p class="label muted">{t('review.mode.meaning')}</p>
         <div class="word ask-m" lang={mlang ?? undefined}>{meaning.inContext}</div>
+      {:else if mode === 'listen'}
+        <p class="label muted">{t('review.mode.listen')}</p>
+        <button class="big hear" onclick={() => card && speech.say(card.lang, card.w)} aria-label={t('speak.word')}><Icon name="speaker" size={28} /></button>
+        <input class="typed" lang={card.lang} bind:value={typed} placeholder={t('review.listen.ph')} autocomplete="off" autocapitalize="off" spellcheck="false"
+          onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); shown = true; } }} disabled={shown} />
+        {#if shown}<p class="verdict" class:ok={right}>{right ? `✓ ${t('review.listen.ok')}` : `✗ ${t('review.listen.no')}`}</p>{/if}
       {:else if mode === 'cloze'}
         <p class="label muted">{t('review.mode.cloze')}</p>
         <p class="sentence cloze" lang={card.lang}>{#each parts as p}{#if p.isWord && p.key === card.w}<span class="gap">{#if shown}{p.text}{:else}＿＿＿{/if}</span>{:else}{p.text}{/if}{/each}</p>
@@ -91,7 +107,7 @@
         {#if !shown}<p class="sentence hint" lang={card.lang}>{#each parts as p}{#if p.isWord && p.key === card.w}<mark>{p.text}</mark>{:else}{p.text}{/if}{/each}</p>{/if}
       {/if}
       {#if !shown}
-        <p class="muted">{t(mode === 'meaning' ? 'review.hint.meaning' : mode === 'cloze' ? 'review.hint.cloze' : 'review.hint')}</p>
+        <p class="muted">{t(mode === 'meaning' ? 'review.hint.meaning' : mode === 'cloze' ? 'review.hint.cloze' : mode === 'listen' ? 'review.hint.listen' : 'review.hint')}</p>
         <button class="primary big" onclick={() => (shown = true)}>{t('review.show')}</button>
       {:else}
         <div class="back" aria-live="polite">
@@ -139,6 +155,10 @@
   .word.small-w { font-size: clamp(1.5rem, 6vw, 2.2rem); }
   .ask-m { font-size: clamp(1.6rem, 6vw, 2.4rem); }
   .hint { color: var(--muted); max-width: 36rem; }
+  .hear { border-radius: 50%; width: 84px; height: 84px; padding: 0; display: grid; place-items: center; color: var(--accent); }
+  .typed { font-size: 1.4rem; text-align: center; max-width: 18rem; min-height: 52px; }
+  .verdict { margin: 0; font-weight: 800; color: var(--danger); }
+  .verdict.ok { color: var(--good); }
   .cloze { max-width: 36rem; font-size: 1.3rem; }
   .gap { font-weight: 800; color: var(--accent); }
   .forms { margin: 0; font-weight: 700; }
