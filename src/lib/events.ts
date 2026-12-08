@@ -6,7 +6,7 @@
 import { account } from './account.svelte';
 
 const BASE = (import.meta.env.VITE_SUBS_API as string | undefined) ?? '/api';
-export type EventType = 'heartbeat' | 'video_open' | 'text_open' | 'word_save' | 'review';
+export type EventType = 'heartbeat' | 'video_open' | 'text_open' | 'word_save' | 'review' | 'meaning_report';
 
 export function report(type: EventType, meta?: Record<string, string | number>) {
   if (account.status !== 'in' || typeof fetch === 'undefined') return;

@@ -168,7 +168,7 @@ const handler = createHandler({
   parsePerMinute: Number(process.env.PARSE_PER_MINUTE ?? 60),
   nlpStatus: info,
   translate: translateHandler,
-  define: llmOn ? createDefineHandler({ llm: named, cacheDir: defineCacheDir, chat, sources,
+  define: llmOn ? createDefineHandler({ llm: named, cacheDir: defineCacheDir, chat, sources, glossDir: cacheDir, liveGloss: env.LIVE_GLOSS !== '0',
     dictionary: (lang, form) => db.dict(lang, form), dictionaryFirst: () => !llmLayer.status().provider.startsWith('tinker') }) : null,
   sentence: llmOn ? createSentenceHandler({ llm: named, cacheDir: defineCacheDir, chat, sources, pivot }) : null,
   llmStatus: llmOn ? async () => { const local = await ollamaStatus(llm); return { ok: llmLayer.useTinker || local.ok, ...llmLayer.status(), local }; } : null,

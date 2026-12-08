@@ -7,6 +7,7 @@ import { logError } from './redact.mjs';
 import { safeOutput } from './llm/guard.mjs';
 import { norm, parseRef } from './sources.mjs';
 import { chatStream, diskCache, languageName, modelFor, readBody } from './translate.mjs';
+import { glossSentences, glossStore, sentenceHash, wordInGloss } from './gloss.mjs';
 
 const UA = 'Balonca/0.1 (subtitle language-learning app)';
 const MAX_SENSES = 10;
@@ -247,7 +248,7 @@ export function parseDefineRequest(raw) {
   const word = String(b?.word ?? '').trim(), lang = String(b?.lang ?? '').toLowerCase(), to = String(b?.to ?? '').toLowerCase();
   if (!WORD_RE.test(word)) throw new ApiError(400, 'bad-request');
   if (!LANG_RE.test(lang) || !LANG_RE.test(to) || lang === to) throw new ApiError(400, 'bad-request');
-  return { word, lang, to, ref: parseRef(b?.ref), ctx: norm(String(b?.ctx ?? '').slice(0, 600)) };
+  return { word, lang, to, ref: parseRef(b?.ref), ctx: norm(String(b?.ctx ?? '').slice(0, 600)), fast: b?.fast === true };
 }
 
 /** POST /api/define handler. Results are cached on disk per word, language, sentence and model. */
@@ -269,12 +270,36 @@ export function fromDictionary(entry, word, to) {
 }
 
 /**
+ * The answer for a word whose meaning in its sentence is known from a sentence gloss (gloss.mjs): that meaning first,
+ * the dictionary's other meanings after it. `entry`: the phase-3b dictionary entry of the word form, if any.
+ */
+export function fromGloss(hit, word, to, entry, lemmaEntry) {
+  const dict = fromDictionary(entry, word, to);
+  const lemma = hit.lemma || dict?.lemma || word;
+  const others = (dict?.senses ?? []).filter((x) => x.meaning.toLocaleLowerCase(to) !== hit.meaning.toLocaleLowerCase(to))
+    .map(({ best: _b, example: _e, ...x }) => ({ ...x, pos: x.pos || '' }));
+  const article = (lemmaEntry ?? entry)?.article;
+  return {
+    word, lemma, inContext: hit.meaning, source: 'context',
+    senses: [{ head: lemma, pos: hit.pos || dict?.senses[0]?.pos || '', meaning: hit.meaning, best: true }, ...others.slice(0, 4)],
+    ...(hit.group ? { group: hit.group } : {}), ...(hit.lit ? { lit: hit.lit } : {}),
+    ...(article && (hit.pos === 'noun' || !hit.pos) ? { article } : {}),
+    ...(lemmaEntry?.forms ?? entry?.forms ? { forms: lemmaEntry?.forms ?? entry?.forms } : {}),
+  };
+}
+
+/**
  * `dictionary(lang, form)`: the phase-3b dictionary (db.dict). `dictionaryFirst()`: true when the model cannot pick
  * the sense for the sentence (no Tinker): then every word with an entry is answered from it. With Tinker, only
  * words with a single meaning are (the sentence cannot change their meaning).
  */
-export function createDefineHandler({ llm, cacheDir = '', chat, fetchImpl, dictionary = null, dictionaryFirst = () => false, sources } = {}) {
+export function createDefineHandler({ llm, cacheDir = '', chat, fetchImpl, dictionary = null, dictionaryFirst = () => false, sources, glossDir = '', liveGloss = false } = {}) {
   const cache = diskCache(cacheDir);
+  const glosses = glossStore(diskCache(glossDir));
+  const send = (res, body) => {
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+    res.end(JSON.stringify(body));
+  };
   return (req, res, ip, user) => llmContext.run({}, () => defineRoute(req, res, user));
   async function defineRoute(req, res, user) {
     if (!sources) throw new ApiError(404, 'not-found-route');
@@ -283,14 +308,40 @@ export function createDefineHandler({ llm, cacheDir = '', chat, fetchImpl, dicti
     if (q.ref.wordId) q.ctx = (await sources.savedWord(user, q.ref.wordId)).ctx;
     else if (q.ctx && !(await sources.contains(q.ref, user, q.ctx))) q.ctx = '';
     if (q.ctx && !q.ctx.toLocaleLowerCase(q.lang).includes(q.word.toLocaleLowerCase(q.lang))) q.ctx = '';
-    // A user's own text is not mixed into the shared cache.
-    const own = q.ctx && !q.ref.v ? `u${user?.id ?? 0}` : '';
+    // A user's own text is not mixed into the shared cache (`own`, above).
     const entry = dictionary ? dictionary(q.lang, q.word.toLocaleLowerCase(q.lang)) : null;
-    const quick = entry && (dictionaryFirst() || (entry[q.to]?.length === 1)) ? fromDictionary(entry, q.word, q.to) : null;
-    if (quick) {
-      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
-      return res.end(JSON.stringify(quick));
+    const lemmaOf = (l) => (dictionary && l && l.toLocaleLowerCase(q.lang) !== q.word.toLocaleLowerCase(q.lang) ? dictionary(q.lang, l.toLocaleLowerCase(q.lang)) : null);
+    // 1. The meaning in this very sentence, made ahead of time for the library's videos: no model call.
+    if (q.ctx && q.ref.v && glossDir) {
+      const g = await glosses.find(q.ref.v, q.lang, q.to, q.ctx, q.word);
+      const hit = g && wordInGloss(g.gloss, q.word, q.lang);
+      if (hit) return send(res, fromGloss(hit, q.word, q.to, entry, lemmaOf(hit.lemma)));
     }
+    // 2. A sentence glossed live before (or now, while the large model is there).
+    const own = q.ctx && !q.ref.v ? `u${user?.id ?? 0}` : '';
+    const glossKey = q.ctx ? (own ? `${own}-` : '') + 'g1-' + sentenceHash(q.lang, q.to, q.ctx) : '';
+    if (glossKey) {
+      const hit = wordInGloss(await cache.get(glossKey), q.word, q.lang);
+      if (hit) return send(res, fromGloss(hit, q.word, q.to, entry, lemmaOf(hit.lemma)));
+    }
+    const quick = entry && (dictionaryFirst() || (entry[q.to]?.length === 1) || q.fast) ? fromDictionary(entry, q.word, q.to) : null;
+    if (q.fast) return quick ? send(res, { ...quick, quick: true }) : send(res, { pending: true });
+    if (glossKey && liveGloss && !dictionaryFirst() && (q.to === 'tr' || q.to === 'en' || q.to === 'nl')) {
+      const ctl = new AbortController();
+      res.on('close', () => { if (!res.writableFinished) ctl.abort(); });
+      try {
+        const [gl] = await glossSentences([{ text: q.ctx }], q.lang, q.to, {
+          chat: (body, o) => (chat ?? chatStream)(`${llm.baseUrl.replace(/\/+$/, '')}/api/chat`, { ...body, keep_alive: '15m' }, { ...o, headers: llm.hostHeader ? { host: llm.hostHeader } : {} }),
+          model: modelFor(llm, q.to), signal: ctl.signal });
+        if (gl && !fellBack()) await cache.set(glossKey, gl);
+        const hit = gl && wordInGloss(gl, q.word, q.lang);
+        if (hit) return send(res, fromGloss(hit, q.word, q.to, entry, lemmaOf(hit.lemma)));
+      } catch (e) {
+        if (ctl.signal.aborted) return;
+        logError(`define gloss -> ${e?.message ?? 'error'}`);
+      }
+    }
+    if (quick) return send(res, quick);
     // Two halves (phase 4b): the word's meanings, shared by everyone who looks it up (no sentence in them), and which
     // of them this sentence uses (a small call, cached per sentence; a user's own sentence under that user only).
     const models = [llm.model, ...(llm.models?.[q.to] ? [llm.models[q.to]] : [])];

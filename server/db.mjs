@@ -127,6 +127,7 @@ function repo(db) {
       WHERE excluded.updated_at > library.updated_at`),
     libraryItem: q('SELECT * FROM library WHERE user_id = ? AND id = ? AND deleted = 0'),
     insertEvent: q('INSERT INTO events (user_id, type, at, meta) VALUES (?, ?, ?, ?)'),
+    recentEvents: q('SELECT user_id, at, meta FROM events WHERE type = ? ORDER BY at DESC LIMIT ?'),
     // measurements and the admin panel (phase 5)
     pruneEvents: q('DELETE FROM events WHERE at < ?'),
     activeSince: q('SELECT COUNT(DISTINCT user_id) n FROM events WHERE at >= ? AND user_id IS NOT NULL'),
@@ -220,5 +221,6 @@ function repo(db) {
     adminUsers: (minutesSince) => s.adminUsers.all(minutesSince),
     userEventTypes: (id, t) => s.userEventTypes.all(id, t),
     event: (userId, type, at, meta) => s.insertEvent.run(userId ?? null, type, at, meta ? JSON.stringify(meta) : null),
+    recentEvents: (type, n) => s.recentEvents.all(type, n),
   };
 }

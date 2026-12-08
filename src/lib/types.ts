@@ -42,7 +42,13 @@ export interface WordMeaning {
   lemma: string; // dictionary form ("graven" for "graaf")
   inContext: string; // what it means in the saved sentence
   senses: { head: string; pos: string; meaning: string; en?: string; example?: string; best?: boolean }[];
-  source: 'dictionary' | 'ai'; // 'ai': no dictionary entry, the model guessed
+  source: 'dictionary' | 'ai' | 'context'; // 'ai': no dictionary entry, the model guessed; 'context': read from the sentence
+  ctx?: string; // the sentence this meaning was worked out for
+  quick?: boolean; // the dictionary's first answer; the meaning in the sentence is still being looked up
+  article?: string; // Dutch nouns: de / het
+  forms?: string[]; // verbs: principal parts (fietste, gefietst)
+  group?: { l: string; m: string; words: string[] }; // the word is part of an expression (in kaart brengen)
+  lit?: string; // the sentence word for word
   temporary?: boolean; // the dictionary could not be reached: a stopgap guess, never stored
   edited?: boolean; // inContext was corrected by the learner
   at: number;

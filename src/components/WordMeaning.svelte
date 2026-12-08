@@ -5,7 +5,7 @@
   import { langName } from '../lib/languages';
   import { AUTO_LANGS } from '../lib/settings';
   import { sync } from '../lib/sync.svelte';
-  import { defineWord, posKey, DefineError } from '../lib/words/define';
+  import { defineWord, posKey, DefineError, staleMeaning } from '../lib/words/define';
   import type { SavedWord } from '../lib/types';
   import type { MessageKey } from '../lib/i18n/tr';
 
@@ -16,7 +16,7 @@
   // Open on a meaning already saved, else on the language picked last time (loads right away), else ask.
   const initial = () => {
     const pref = app.settings.meaningLang;
-    if (pref && word.meanings?.[pref]) return pref;
+    if (pref && pref !== word.lang) return pref; // the learner's meaning language, fetched if missing
     const saved = langs.find((l) => word.meanings?.[l]);
     if (saved) return saved;
     return pref && pref !== word.lang ? pref : null;
@@ -37,6 +37,7 @@
     loading = true; error = null;
     try {
       const res = await defineWord({ word: word.w, lang: word.lang, to, ctx: word.ctx, ref: { wordId: word.id }, signal: ctl.signal, flush: () => sync.flush() });
+      if (!res) return;
       if (res.temporary) error = t('pop.temporary'); // dictionary unreachable: do not keep a stopgap guess
       else app.setMeaning(word.id, to, res);
     } catch (e) {
@@ -56,7 +57,8 @@
   // Whenever the chosen language has no saved meaning yet (also when opening on the remembered one): fetch it.
   $effect(() => {
     const l = lang;
-    if (l && !word.meanings?.[l]) untrack(() => { if (!loading && !error) void load(l); });
+    const have = l ? word.meanings?.[l] : undefined;
+    if (l && (!have || staleMeaning(have))) untrack(() => { if (!loading && !error) void load(l); });
   });
   $effect(() => () => ctl?.abort());
 </script>
