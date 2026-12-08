@@ -261,11 +261,15 @@ export function fromDictionary(entry, word, to) {
   const list = entry[to];
   if (!Array.isArray(list) || !list.length) return null;
   const lemma = entry.lemma || word;
+  // Other words this form also belongs to (enrich-dictionary.mjs): "fiets" is a bicycle, and also "(I) cycle".
+  const alt = (Array.isArray(entry.alt) ? entry.alt : []).filter((a) => Array.isArray(a?.[to]) && a[to].length)
+    .map((a) => ({ head: a.lemma, pos: a.pos ?? '', meaning: a[to][0], ...(to !== 'en' && a.en?.[0] ? { en: a.en[0] } : {}) }));
   return {
     word, lemma, inContext: list[0], source: 'dictionary',
-    senses: list.map((meaning, i) => ({ head: lemma, pos: entry.pos ?? '', meaning, ...(to !== 'en' && entry.en?.[i] ? { en: entry.en[i] } : {}),
-      ...(i === 0 && entry.example ? { example: entry.example } : {}), ...(i === 0 ? { best: true } : {}) })),
-    ...(entry.article ? { article: entry.article } : {}),
+    senses: [...list.map((meaning, i) => ({ head: lemma, pos: entry.pos ?? '', meaning, ...(to !== 'en' && entry.en?.[i] ? { en: entry.en[i] } : {}),
+      ...(i === 0 && entry.example ? { example: entry.example } : {}), ...(i === 0 ? { best: true } : {}) })), ...alt],
+    ...(entry.article && entry.pos === 'noun' ? { article: entry.article } : {}),
+    ...(Array.isArray(entry.forms) && entry.pos === 'verb' ? { forms: entry.forms } : {}),
   };
 }
 
@@ -284,7 +288,7 @@ export function fromGloss(hit, word, to, entry, lemmaEntry) {
     senses: [{ head: lemma, pos: hit.pos || dict?.senses[0]?.pos || '', meaning: hit.meaning, best: true }, ...others.slice(0, 4)],
     ...(hit.group ? { group: hit.group } : {}), ...(hit.lit ? { lit: hit.lit } : {}),
     ...(article && (hit.pos === 'noun' || !hit.pos) ? { article } : {}),
-    ...(lemmaEntry?.forms ?? entry?.forms ? { forms: lemmaEntry?.forms ?? entry?.forms } : {}),
+    ...((hit.pos === 'verb' || !hit.pos) && (lemmaEntry?.forms ?? entry?.forms) ? { forms: lemmaEntry?.forms ?? entry?.forms } : {}),
   };
 }
 
@@ -324,7 +328,7 @@ export function createDefineHandler({ llm, cacheDir = '', chat, fetchImpl, dicti
       const hit = wordInGloss(await cache.get(glossKey), q.word, q.lang);
       if (hit) return send(res, fromGloss(hit, q.word, q.to, entry, lemmaOf(hit.lemma)));
     }
-    const quick = entry && (dictionaryFirst() || (entry[q.to]?.length === 1) || q.fast) ? fromDictionary(entry, q.word, q.to) : null;
+    const quick = entry && (dictionaryFirst() || (entry[q.to]?.length === 1 && !entry.alt?.length) || q.fast) ? fromDictionary(entry, q.word, q.to) : null;
     if (q.fast) return quick ? send(res, { ...quick, quick: true }) : send(res, { pending: true });
     if (glossKey && liveGloss && !dictionaryFirst() && (q.to === 'tr' || q.to === 'en' || q.to === 'nl')) {
       const ctl = new AbortController();
