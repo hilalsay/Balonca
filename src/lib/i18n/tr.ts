@@ -449,6 +449,7 @@ export const tr = {
   'pop.refining': 'Bu cümledeki anlamına bakılıyor…',
   'pop.wrong': 'Bu anlam yanlış',
   'pop.reported': 'Teşekkürler, bildirildi. Bu anlamı düzelteceğiz.',
+  'pop.lit': 'Cümle kelimesi kelimesine',
   'pop.explain': 'Bu cümlenin çevirisi ve grameri',
   'words.toText': 'Metne git',
   'words.toText.short': 'Metin',

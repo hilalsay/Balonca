@@ -44,6 +44,7 @@
 
   let refining = $state(false); // a dictionary meaning is shown; the meaning in this sentence is still coming
   let reported = $state(false);
+  let showLit = $state(false);
 
   // Look the word up whenever another word opens or the meaning language changes. A saved meaning is used only for
   // the sentence it was made for: the same word in another sentence may mean something else.
@@ -52,7 +53,7 @@
     const have = cur && lang && saved && saved.ctx === cur.ctx ? saved.meanings?.[lang] : undefined;
     void retry;
     ctl?.abort();
-    error = null; refining = false; reported = false;
+    error = null; refining = false; reported = false; showLit = false;
     const ready = (have && !staleMeaning(have) ? have : null) ?? (cur && lang ? memo.get(memoKey(cur, lang)) ?? null : null);
     meaning = ready;
     if (!cur || !lang || ready || !DEFINE_ENABLED) { loading = false; return; }
@@ -171,6 +172,10 @@
           {#if best.en && best.en !== meaning.inContext}<span class="en"><span class="dl">{t('dict.line')}</span> <span lang="en">{best.en}</span></span>{/if}
         </p>
         {#if meaning.group}<p class="group"><span class="muted">{t('pop.group')}</span> <b lang={w.lang}>{meaning.group.l}</b> = <span lang={to}>{meaning.group.m}</span></p>{/if}
+        {#if meaning.lit}
+          {#if showLit}<p class="lit"><span class="muted">{t('read.wfw')}:</span> <span lang={to}>{meaning.lit}</span></p>
+          {:else}<button class="link lit-btn" onclick={() => (showLit = true)}>🔤 {t('pop.lit')}</button>{/if}
+        {/if}
         {#if refining}<p class="muted small loading" role="status"><span class="spin" aria-hidden="true"></span>{t('pop.refining')}</p>{/if}
         {#if others.length}<p class="others"><span class="muted">{t('pop.also')}</span> <span lang={to}>{others.map((s) => s.meaning).join(' · ')}</span></p>{/if}
         {#if meaning.temporary}<p class="warn">{t('pop.temporary')} <button class="link" onclick={() => { if (w && to) memo.delete(memoKey(w, to)); retry++; }}>{t('meaning.retry')}</button></p>
@@ -249,6 +254,8 @@
   .forms { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
   .art { color: var(--accent); }
   .small { font-size: 0.8rem; margin: 0; }
+  .lit { margin: 0; font-size: 0.85rem; padding: 4px 8px; border-left: 3px solid var(--accent-soft); }
+  .lit-btn { justify-self: start; min-height: 32px; }
   .wrong { justify-self: start; font-size: 0.78rem; color: var(--muted); min-height: 32px; }
   .warn { margin: 0; font-size: 0.8rem; color: var(--danger); }
   .link { all: unset; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-size: 0.82rem; color: var(--accent); text-decoration: underline; }

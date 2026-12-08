@@ -451,6 +451,7 @@ export const en: Record<MessageKey, string> = {
   'pop.refining': 'Checking its meaning in this sentence…',
   'pop.wrong': 'This meaning is wrong',
   'pop.reported': 'Thanks, reported. We will fix this meaning.',
+  'pop.lit': 'The sentence word for word',
   'pop.explain': 'Translation and grammar of this sentence',
   'words.toText': 'Go to the text',
   'words.toText.short': 'Text',
