@@ -67,7 +67,7 @@ describe('library (translated_videos)', () => {
     const r = await fetch(`${base}/api/kutuphane?q=klok&offset=24`, { headers: { 'sec-fetch-site': 'same-origin' } });
     expect(r.status).toBe(200);
     expect(await r.json()).toEqual({ items: [], more: false });
-    expect(seen).toEqual([{ query: 'klok', offset: 24, lang: '', level: '', len: '' }]);
+    expect(seen).toEqual([{ query: 'klok', offset: 24, lang: '', level: '', len: '', words: false }]);
     await fetch(`${base}/api/kutuphane?offset=-5`, { headers: { 'sec-fetch-site': 'same-origin' } });
     expect(seen[1].offset).toBe(0);
     expect((await fetch(`${base}/api/kutuphane`, { method: 'POST', headers: { 'sec-fetch-site': 'same-origin', origin: base } })).status).toBe(405);

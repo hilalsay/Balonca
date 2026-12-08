@@ -382,6 +382,7 @@ export const en: Record<MessageKey, string> = {
   'library.f.short': 'Short (up to 5 min)',
   'library.f.mid': 'Medium (5–15 min)',
   'library.f.long': 'Long (15 min+)',
+  'library.knows': 'you know {n}%',
   'library.title': 'Library',
   'library.lead': 'Videos translated on Balonca. Open one and its translation is there at once.',
   'library.search': 'Search titles and channels',

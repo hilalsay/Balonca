@@ -380,6 +380,7 @@ export const tr = {
   'library.f.short': 'Kısa · 5 dk’ya kadar',
   'library.f.mid': 'Orta · 5–15 dk',
   'library.f.long': 'Uzun · 15 dk+',
+  'library.knows': '%{n} biliyorsun',
   'library.title': 'Kütüphane',
   'library.lead': 'Balonca\'da çevrilmiş videolar. Birini açınca çevirisi beklemeden gelir.',
   'library.search': 'Başlıkta ya da kanalda ara',

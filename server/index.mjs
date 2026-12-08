@@ -9,10 +9,11 @@ import net from 'node:net';
 // needs a little longer, which made about 1 in 10 lookups fail with ETIMEDOUT. Give a connection a fair chance.
 net.setDefaultAutoSelectFamilyAttemptTimeout(2500);
 import { checkYtDlp, createHandler, runYtDlp } from './lib.mjs';
-import { baseLang, chatStream, createTranslateHandler, ollamaStatus, parseModels } from './translate.mjs';
+import { baseLang, chatStream, createTranslateHandler, diskCache, ollamaStatus, parseModels } from './translate.mjs';
 import { createLlm, TINKER_DEFAULT_URL } from './llm/index.mjs';
 import { createDefineHandler } from './define.mjs';
 import { libraryFilter, levelOf } from './library-levels.mjs';
+import { glossStore, wordKey } from './gloss.mjs';
 import { createSentenceHandler } from './sentence.mjs';
 import { createYouTube } from './youtube.mjs';
 import { openDb } from './db.mjs';
@@ -84,6 +85,7 @@ console.log(`model calls: ${llmLayer.status().provider} (${llmLayer.status().mod
 const pivot = env.PIVOT ?? (llmLayer.useTinker ? 'off' : 'en');
 
 const cacheDir = process.env.TRANSLATE_CACHE_DIR ?? new URL('../.cache/translations', import.meta.url).pathname;
+const videoGlosses = glossStore(diskCache(process.env.TRANSLATE_CACHE_DIR ?? new URL('../.cache/translations', import.meta.url).pathname));
 const defineCacheDir = process.env.DEFINE_CACHE_DIR ?? new URL('../.cache/definitions', import.meta.url).pathname;
 const grammarCacheDir = env.GRAMMAR_CACHE_DIR ?? fileURLToPath(new URL('../.cache/grammar', import.meta.url));
 
@@ -154,9 +156,18 @@ const handler = createHandler({
   sync: accounts ? createSync({ db }) : null,
   admin: accounts ? createAdmin({ db, auth: accounts, publicOrigin: env.PUBLIC_ORIGIN ?? '', llmStatus: async () => ({ ...llmLayer.status(), grammar: await grammar.status() }) }) : null,
   youtube,
-  library: ({ query, offset, lang, level, len }) => {
+  library: async ({ query, offset, lang, level, len, words }) => {
     const page = db.translatedVideos({ query, offset, ...libraryFilter({ lang, level, len }) });
-    return { ...page, items: page.items.map((x) => ({ ...x, level: levelOf(x.channel) })) };
+    const items = await Promise.all(page.items.map(async (x) => {
+      const out = { ...x, level: levelOf(x.channel) };
+      // The video's distinct words (from its sentence glosses), so the browser can say how many the learner knows.
+      if (words && x.sourceLang) {
+        const g = await videoGlosses.load(x.vid, x.sourceLang, 'tr');
+        if (g?.g) out.words = [...new Set(g.g.flatMap((y) => (y?.w ?? []).map((w) => wordKey(w[0], x.sourceLang))))].slice(0, 800).join(' ');
+      }
+      return out;
+    }));
+    return { ...page, items };
   },
   // The phase 3b dictionary adds verb lemmas the parser gets wrong (doe -> doen) and confirms separable verbs whose
   // particle is not a preposition (terugkomen, dichtdoen).

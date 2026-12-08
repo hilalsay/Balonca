@@ -14,6 +14,15 @@
   let fLang = $state<string>(router.params.get('lang') ?? app.settings.learnLang ?? '');
   let fLevel = $state<string>(app.settings.level ?? '');
   let fLen = $state<LibraryFilter['len']>('');
+  // "You know X %": only for someone who has marked words as known.
+  const knowsSome = $derived(Object.values(app.known).some((k) => k.length > 0));
+  function knownPct(v: LibraryVideo) {
+    if (!v.words || !v.sourceLang) return null;
+    const keys = v.words.split(' ').filter(Boolean);
+    if (keys.length < 20) return null;
+    const n = keys.filter((k) => app.wordStatus(v.sourceLang!, k) === 'known').length;
+    return Math.round((n / keys.length) * 100);
+  }
   let items = $state<LibraryVideo[]>([]);
   let more = $state(false);
   let busy = $state(false);
@@ -26,7 +35,7 @@
     busy = true;
     error = null;
     try {
-      const page = await fetchLibrary(query, reset ? 0 : items.length, mine.signal, { lang: fLang, level: fLevel, len: fLen });
+      const page = await fetchLibrary(query, reset ? 0 : items.length, mine.signal, { lang: fLang, level: fLevel, len: fLen, words: knowsSome ? '1' : '' });
       if (mine.signal.aborted) return;
       // a video already on the list (the list moved meanwhile) is not shown twice
       const seen = new Set(reset ? [] : items.map((x) => x.vid));
@@ -98,6 +107,7 @@
               {#if v.sourceLang}<span class="chip spoken">🗣 {langName(v.sourceLang, i18n.locale)}</span>{/if}
               {#if v.level}<span class="chip lvl">{v.level}</span>{/if}
               {#if v.duration}<span>⏱ {fmtLength(v.duration, i18n.locale)}</span>{/if}
+              {#if knownPct(v) !== null}<span class="chip knows">{t('library.knows', { n: knownPct(v) ?? 0 })}</span>{/if}
               {#each v.langs as l}<span class="chip">{langName(l, i18n.locale)}</span>{/each}
               <span>{fmtDate(v.at)}</span>
             </p>
@@ -140,6 +150,7 @@
   .chips button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .chip.spoken { background: color-mix(in srgb, var(--pink) 18%, transparent); color: var(--text); }
   .chip.lvl { background: var(--surface-2); color: var(--text); }
+  .chip.knows { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
   .chip { padding: 1px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 0.8rem; }
   .actions { display: flex; gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); }
   .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 var(--space-3);

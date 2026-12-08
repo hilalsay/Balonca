@@ -195,7 +195,7 @@ export function createHandler({
         const query = (url.searchParams.get('q') ?? '').slice(0, 100);
         const offset = Math.min(Math.max(0, Number.parseInt(url.searchParams.get('offset') ?? '0', 10) || 0), 100_000);
         const f = (k) => (url.searchParams.get(k) ?? '').slice(0, 8);
-        return send(200, library({ query, offset, lang: f('lang'), level: f('level'), len: f('len') }));
+        return send(200, await library({ query, offset, lang: f('lang'), level: f('level'), len: f('len'), words: url.searchParams.get('words') === '1' }));
       }
       if (url.pathname === '/api/translations') { // languages a video is already translated into (phase 4b)
         if (!translate?.available) throw new ApiError(404, 'not-found-route');

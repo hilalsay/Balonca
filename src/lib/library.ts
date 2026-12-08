@@ -1,8 +1,8 @@
 import { BASE } from './account.svelte';
 
 /** A video the server has translated (the library, /api/kutuphane). */
-export interface LibraryVideo { vid: string; title: string | null; channel: string | null; at: number; langs: string[]; sourceLang: string | null; duration?: number; level?: string | null }
-export interface LibraryFilter { lang?: string; level?: string; len?: '' | 'short' | 'mid' | 'long' }
+export interface LibraryVideo { vid: string; title: string | null; channel: string | null; at: number; langs: string[]; sourceLang: string | null; duration?: number; level?: string | null; words?: string }
+export interface LibraryFilter { lang?: string; level?: string; len?: '' | 'short' | 'mid' | 'long'; words?: '1' | '' }
 export interface LibraryPage { items: LibraryVideo[]; more: boolean }
 
 export class LibraryError extends Error {}
