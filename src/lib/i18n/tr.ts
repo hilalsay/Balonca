@@ -58,6 +58,10 @@ export const tr = {
   'tab.transcript': 'Transkript',
   'tab.words': 'Kelimeler',
   'tab.settings': 'Ayarlar',
+  'panel.expand.short': 'Listeyi büyüt',
+  'panel.collapse.short': 'Videoya dön',
+  'panel.miniVideo': 'Videoyu küçült',
+  'panel.bigVideo': 'Videoyu büyüt',
   'panel.expand': 'Paneli tam ekran aç',
   'panel.collapse': 'Paneli küçült, videoya dön',
 

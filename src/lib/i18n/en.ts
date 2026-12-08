@@ -60,6 +60,10 @@ export const en: Record<MessageKey, string> = {
   'tab.transcript': 'Transcript',
   'tab.words': 'Words',
   'tab.settings': 'Settings',
+  'panel.expand.short': 'Bigger list',
+  'panel.collapse.short': 'Back to video',
+  'panel.miniVideo': 'Smaller video',
+  'panel.bigVideo': 'Bigger video',
   'panel.expand': 'Open the panel full screen',
   'panel.collapse': 'Shrink the panel, back to the video',
 
