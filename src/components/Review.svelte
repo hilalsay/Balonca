@@ -16,6 +16,7 @@
   // The session queue is fixed when it starts; "again" cards go to the back of it.
   let queue = $state<string[]>(reviewQueue(app.words.filter((w) => w.lang === lang)).map((w) => w.id));
   let reviewed = $state(0);
+  const tally = $state({ again: 0, good: 0, easy: 0 });
   let shown = $state(false);
 
   const card = $derived(app.words.find((w) => w.id === queue[0]));
@@ -63,6 +64,7 @@
     const id = card.id;
     app.grade(id, g);
     reviewed++;
+    tally[g]++;
     queue = g === 'again' ? [...queue.slice(1), id] : queue.slice(1);
     shown = false;
   }
@@ -82,12 +84,15 @@
 
 <section class="review card" aria-label={t('review.title')}>
   <header>
-    <h2>{t('review.title')} · {langName(lang, i18n.locale)}</h2>
-    <button onclick={onclose}>{t('review.finish')}</button>
+    <button class="ghost icon close" onclick={onclose} aria-label={t('review.finish')} title={t('review.finish')}><Icon name="x" size={22} /></button>
+    <h2 class="sr-only">{t('review.title')} · {langName(lang, i18n.locale)}</h2>
+    {#if card}
+      <div class="track" aria-hidden="true"><span style:width="{(reviewed / Math.max(1, reviewed + queue.length)) * 100}%"></span></div>
+      <p class="left muted" aria-live="polite">{t('review.left', { n: queue.length })}</p>
+    {/if}
   </header>
 
   {#if card}
-    <p class="muted left" aria-live="polite">{t('review.left', { n: queue.length })}</p>
     <div class="face">
       {#if mode === 'meaning' && meaning}
         <p class="label muted">{t('review.mode.meaning')}</p>
@@ -133,10 +138,16 @@
     </div>
   {:else}
     <div class="done">
-      <Mascot size={96} float />
-      <h3>{t('review.done')}</h3>
-      <p class="muted">{t('review.done.desc', { n: reviewed })}</p>
-      <button class="primary" onclick={onclose}>{t('review.finish')}</button>
+      <Mascot size={104} float />
+      <h3>{reviewed ? t('review.done') : t('review.none')}</h3>
+      {#if reviewed}
+        <p class="muted">{t('review.done.desc', { n: reviewed })}</p>
+        <ul class="tally">
+          <li><strong>{tally.easy + tally.good}</strong><span>{t('review.tally.good')}</span></li>
+          <li><strong>{tally.again}</strong><span>{t('review.tally.again')}</span></li>
+        </ul>
+      {/if}
+      <button class="primary big" onclick={onclose}>{t('review.back')}</button>
     </div>
   {/if}
 </section>
@@ -144,10 +155,16 @@
 <style>
   @media (pointer: coarse) { .say { min-width: 44px; min-height: 44px; } }
   .say { display: inline-grid; place-items: center; color: var(--accent); min-width: 44px; min-height: 44px; padding: 0; border-radius: 50%; font-size: 0.95rem; line-height: 1; vertical-align: middle; }
-  .review { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
-  header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
-  h2 { font-size: 1.15rem; }
-  .left { margin: 0; text-align: center; font-size: 0.9rem; }
+  .review { display: grid; gap: var(--space-3); max-width: 44rem; margin: 0 auto var(--space-4); padding: var(--space-4) var(--space-5) var(--space-5); min-height: min(640px, 75dvh); align-content: start; }
+  header { display: flex; align-items: center; gap: var(--space-3); }
+  .close { color: var(--muted); border-radius: 50%; flex: none; }
+  .track { flex: 1; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .track span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.3s ease; }
+  .left { margin: 0; font-size: 0.85rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tally { list-style: none; margin: var(--space-2) 0; padding: 0; display: flex; gap: var(--space-5); }
+  .tally li { display: grid; justify-items: center; }
+  .tally strong { font: 800 1.8rem var(--font-display); color: var(--accent); }
+  .tally span { font-size: 0.85rem; color: var(--muted); }
   .face { display: grid; justify-items: center; gap: var(--space-4); text-align: center; padding: var(--space-4) 0; }
   .word { font: 800 clamp(2rem, 8vw, 3.2rem) var(--font-display); color: var(--accent); overflow-wrap: anywhere; }
   .word .art { color: var(--muted); font-weight: 700; }
@@ -172,17 +189,23 @@
   .grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); width: min(100%, 30rem); }
   .dict { margin: 0; font-size: 0.9rem; }
   .ask { margin: var(--space-2) 0 0; font-weight: 800; font-family: var(--font-display); }
-  .grades button { display: grid; gap: 2px; justify-items: center; padding: var(--space-3) var(--space-2); min-height: 72px; }
-  .grades small { opacity: 0.8; font-weight: 400; }
+  .grades button { display: grid; gap: 2px; justify-items: center; padding: var(--space-3) var(--space-2); min-height: 72px; border-radius: 16px; }
+  .grades small { font-weight: 400; font-size: 0.8rem; }
+  .grades button:not(.primary) small { color: var(--muted); }
   .grades kbd { font-size: 0.7rem; opacity: 0.6; }
-  .again { border-color: var(--danger); }
+  .again strong { color: var(--danger); }
   .done { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-5) 0; text-align: center; }
   /* Phones: review is a full-screen moment; the grade buttons sit at the bottom, under the thumb. */
   @media (max-width: 760px) {
-    .review { position: fixed; inset: 0; z-index: 250; margin: 0; border-radius: 0; border: 0;
+    .review { position: fixed; inset: 0; z-index: 250; margin: 0; border-radius: 0; border: 0; max-width: none; min-height: 0; box-shadow: none;
       display: flex; flex-direction: column; gap: var(--space-2); overflow-y: auto; background: var(--bg);
       padding: max(var(--space-3), env(safe-area-inset-top)) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom)); }
-    .face { flex: 1; align-content: center; padding: var(--space-2) 0; gap: var(--space-3); }
+    .face { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--space-2) 0 0; gap: var(--space-3); }
+    /* the answer buttons sit at the bottom, under the thumb */
+    .face > .big, .face > .grades { margin-top: auto; }
+    .face > .ask { margin-top: auto; }
+    .face > .ask + .grades { margin-top: 0; }
+    .face > :first-child { margin-top: auto; }
     .grades { position: sticky; bottom: 0; width: 100%; gap: var(--space-2); padding-top: var(--space-2); background: var(--bg); }
     .grades button { min-height: 68px; min-width: 0; padding: var(--space-2) 4px; }
     .grades strong { overflow-wrap: anywhere; }
