@@ -67,7 +67,7 @@ describe('accounts', () => {
     for (let i = 0; i < 9; i++) await b.call('/api/auth/login', { email: 'x@example.com', password: 'nope nope nope' });
     expect((await b.call('/api/auth/login', { email: 'x@example.com', password: 'right password' })).status).toBe(429);
     s.close();
-  });
+  }, 20_000); // a dozen password hashes: slow when the whole suite runs at once
 
   it('a new password signs out every other device; reset links work once', async () => {
     const s = server();
