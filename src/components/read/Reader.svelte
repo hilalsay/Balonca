@@ -244,6 +244,8 @@
   .sb { all: unset; cursor: pointer; display: inline-block; line-height: 0; vertical-align: -0.1em; padding: 6px 4px; margin: -6px -2px -6px 2px; border-radius: 99px; color: var(--accent); opacity: 0; transition: opacity 0.15s; touch-action: manipulation; }
   .s:hover .sb, .sb:focus-visible, .sb.on, .s.cur .sb, .s.at .sb, .s.sel .sb { opacity: 1; }
   @media (hover: none) { .sb { opacity: 0.35; } }
+  /* The first sentence keeps its button in view, so people (and the tour) find it. */
+  .para:first-child .s:first-child .sb { opacity: 0.7; }
   .sb:focus-visible { outline: 3px solid var(--focus); }
   .lines .s { display: block; margin-bottom: 0.7em; padding: 2px 4px; }
   .st { display: block; font-size: 0.8em; line-height: 1.5; color: var(--muted); font-style: italic; }
