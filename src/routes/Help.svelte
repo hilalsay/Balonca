@@ -65,5 +65,5 @@
   .tourcard { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; justify-content: space-between; background: linear-gradient(135deg, var(--accent-soft), var(--surface)); }
   .tourcard p { margin: 4px 0 0; }
   .tourbtns { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-  .tourcard button { min-height: 48px; padding: 0 22px; border-radius: 99px; font-weight: 800; }
+  .tourcard button { min-height: 48px; padding: 0 22px; border-radius: 99px; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
 </style>
