@@ -168,7 +168,7 @@
     .handle:focus-visible { outline: 2px solid var(--focus); border-radius: 8px; }
     .side.expanded { position: fixed; z-index: 45; left: 0; right: 0; top: 0; height: auto;
       bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-top: env(safe-area-inset-top);
-      border-radius: 0; box-shadow: none; animation: rise 0.2s ease-out; }
+      padding-left: var(--space-4); padding-right: var(--space-4); border-radius: 0; box-shadow: none; animation: rise 0.2s ease-out; }
     .side.expanded .handle { min-height: 34px; }
     .side.expanded .handle .chev { transform: rotate(180deg); }
   }

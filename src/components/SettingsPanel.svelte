@@ -8,6 +8,7 @@
   import { tour } from '../lib/tour.svelte';
   import { subAdjust } from '../lib/subadjust.svelte';
   import SubtitleList from './SubtitleList.svelte';
+  import Icon from './Icon.svelte';
   import { autoSubs } from '../lib/auto.svelte';
 
   // The one translation language; the video's own language is not offered. Choosing one also translates this video.
@@ -38,9 +39,9 @@
   {#if SUBS_API_ENABLED}
     <section>
       <h3>{t('settings.transLang')}</h3>
-      <div class="chips" role="radiogroup" aria-label={t('settings.transLang')}>
+      <div class="seg" role="radiogroup" aria-label={t('settings.transLang')}>
         {#each AUTO_LANGS.filter((l) => l !== own) as code}
-          <button role="radio" class="chip" aria-checked={lang === code} class:on={lang === code} onclick={() => pickLang(code)}>{langName(code, i18n.locale)}</button>
+          <button role="radio" aria-checked={lang === code} onclick={() => pickLang(code)}>{langName(code, i18n.locale)}</button>
         {/each}
       </div>
     </section>
@@ -62,7 +63,7 @@
   </section>
 
   <details class="more">
-    <summary>{t('settings.advancedVideo')}</summary>
+    <summary class="fold">{t('settings.advancedVideo')}</summary>
     <div class="more-body">
       <section>
         <h3>{t('subs.title')}</h3>
@@ -128,7 +129,7 @@
     </div>
   </details>
 
-  <button class="tour" onclick={() => tour.start()}>✨ {t('tour.replay')}</button>
+  <button class="tour ghost" onclick={() => tour.start()}><Icon name="sparkle" size={16} /> {t('tour.replay')}</button>
 </div>
 
 <style>
@@ -138,12 +139,9 @@
   .panel > * { min-width: 0; }
   .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .more { border-top: 1px solid var(--line); padding-top: var(--space-2); }
-  .more summary { cursor: pointer; font-weight: 800; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
-  .more summary::-webkit-details-marker { display: none; }
-  .more summary::before { content: '▸'; color: var(--accent); transition: transform 0.15s; }
-  .more[open] summary::before { transform: rotate(90deg); }
   .more-body { display: grid; gap: var(--space-4); padding-top: var(--space-2); }
-  .tour { justify-self: start; }
+  .tour { justify-self: start; display: inline-flex; align-items: center; gap: 8px; color: var(--muted); border-radius: 99px; }
+  .seg { justify-self: start; }
   h3 { font-size: 1rem; margin-bottom: var(--space-2); }
   section { display: grid; gap: var(--space-2); }
   .preview { background: #3a4a63 linear-gradient(135deg, #3a4a63, #7a5c8a); border-radius: var(--radius-sm); min-height: 84px; display: grid; place-items: end center; padding: var(--space-3); overflow: hidden; }
