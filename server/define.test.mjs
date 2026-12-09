@@ -220,7 +220,7 @@ describe('without Tinker', () => {
     const seen = [];
     const chat = async (_u, body) => { seen.push(JSON.parse(body.messages[1].content)); return { status: 200, content: '{"best":2}' }; };
     const out = await ask(chat, dir);
-    expect(seen[0].readings).toEqual({ 1: 'verb: place — koyar, yerleştirir', 2: 'noun: place — yer, meydan (An area)' });
+    expect(seen[0].readings).toEqual({ 1: 'verb (to place, a form of it): koyar, yerleştirir', 2: 'noun (the place, a form of it): yer, meydan' });
     expect(out).toMatchObject({ inContext: 'yer', lemma: 'place' });
     expect(out.senses.map((x) => [x.pos, x.meaning, !!x.best])).toEqual([['noun', 'yer', true], ['verb', 'koyar', false], ['verb', 'yerleştirir', false]]);
     expect(out.forms).toBeUndefined(); // a noun has no verb forms

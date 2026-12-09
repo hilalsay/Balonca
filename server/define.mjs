@@ -195,12 +195,20 @@ export const readingPrompt = (from) =>
   `You help a language learner. You get a ${from} word, the sentence it was found in, and numbered readings of the word (part of speech and meaning). ` +
   `Decide how the word is used in this sentence (for example as a noun or as a verb) and reply with JSON {"best": n}, the number of that reading.`;
 
-/** `readings`: [{ pos, head, meanings: [..], en? }]. Returns the index of the reading the sentence uses (0 if unsure). */
+/** `readings`: [{ pos, head, meanings: [..], article? }]. Returns the index of the reading the sentence uses (0 if unsure). */
 export async function pickReading({ word, lang, ctx, readings }, { llm, chat = chatStream, signal }) {
   if (!ctx || readings.length < 2) return 0;
   const ask = makeAsk(llm, chat, signal);
-  const numbered = Object.fromEntries(readings.map((r, i) => [String(i + 1),
-    `${r.pos}: ${r.head} — ${r.meanings.slice(0, 2).join(', ')}${r.en && r.en.toLocaleLowerCase() !== word.toLocaleLowerCase() ? ` (${r.en})` : ''}`]));
+  // "noun (the saw): testere" / "verb (to see, a form of it): gördü": the part of speech shown the way the word is used.
+  // (Wiktionary's own English sense lines mislead here: the first one of "saw" is "a musical saw".)
+  const label = (r) => {
+    const form = r.head.toLocaleLowerCase() !== word.toLocaleLowerCase() ? ', a form of it' : '';
+    if (lang === 'en' && r.pos === 'noun') return `noun (the ${r.head}${form})`;
+    if (lang === 'en' && r.pos === 'verb') return `verb (to ${r.head}${form})`;
+    if (lang === 'nl' && r.pos === 'noun') return `noun (${r.article ?? 'de/het'} ${r.head}${form})`;
+    return `${r.pos} (${r.head}${form})`;
+  };
+  const numbered = Object.fromEntries(readings.map((r, i) => [String(i + 1), `${label(r)}: ${r.meanings.slice(0, 2).join(', ')}`]));
   const n = readings.length;
   const p = await ask(readingPrompt(languageName(lang)), { word, sentence: ctx, readings: numbered },
     { type: 'object', properties: { best: { type: 'integer', enum: Array.from({ length: n }, (_, i) => i + 1) } }, required: ['best'] }, 24);
@@ -342,8 +350,8 @@ export function createDefineHandler({ llm, cacheDir = '', chat, fetchImpl, dicti
     const own = q.ctx && !q.ref.v ? `u${user?.id ?? 0}` : '';
     async function choose(quick, entry, q, own) {
       const mean = (list) => (Array.isArray(list) ? list : []).filter((x) => typeof x === 'string' && x);
-      const readings = [{ pos: entry.pos ?? '', head: entry.lemma || q.word, meanings: mean(entry[q.to]), en: mean(entry.en)[0] },
-        ...entry.alt.map((a) => ({ pos: a.pos ?? '', head: a.lemma, meanings: mean(a[q.to]), en: mean(a.en)[0], alt: a }))]
+      const readings = [{ pos: entry.pos ?? '', head: entry.lemma || q.word, meanings: mean(entry[q.to]), article: entry.article },
+        ...entry.alt.map((a) => ({ pos: a.pos ?? '', head: a.lemma, meanings: mean(a[q.to]), article: a.article, alt: a }))]
         .filter((r, i, all) => r.meanings.length && r.pos && all.findIndex((x) => x.pos === r.pos) === i);
       if (readings.length < 2 || readings[0].pos !== (entry.pos ?? '')) return null;
       const key = (own ? `${own}-` : '') + 'p2-' + createHash('sha256').update(JSON.stringify([q.word, q.lang, q.to, q.ctx, readings.map((x) => `${x.head}|${x.pos}`)])).digest('hex').slice(0, 32);
