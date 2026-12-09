@@ -14,36 +14,90 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button {
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface);
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 }
-button:hover { transform: translateY(-1px); border-color: var(--accent); }
-button:active { transform: translateY(0); }
+button:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+button:disabled { cursor: default; opacity: 0.5; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
+
+/* Links that look like buttons (navigation actions). Same sizes as <button>. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 44px; padding: 0 var(--space-4);
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text);
+  font-weight: 700; text-decoration: none; cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.btn:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
+.btn.big, button.big { min-height: 52px; padding: 0 var(--space-5); border-radius: 99px; font-size: 1.05rem; font-weight: 800; }
+/* Quiet buttons: no frame until hovered (toolbars, icon buttons). */
+button.ghost, .btn.ghost { border-color: transparent; background: transparent; }
+button.ghost:hover:not(:disabled), .btn.ghost:hover { background: var(--surface-2); border-color: transparent; }
+button.icon { min-width: 44px; padding: 0; display: inline-grid; place-items: center; }
+/* Text links that act as buttons. */
+.linkish { all: unset; cursor: pointer; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+  min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+.linkish:focus-visible { outline: 3px solid var(--focus); border-radius: 6px; }
+
+/* Segmented choice (2–4 options): one pill with the chosen part filled. */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 14px; background: var(--surface-2); }
+.seg button { border: 0; background: transparent; min-height: 40px; padding: 0 var(--space-3); border-radius: 10px; color: var(--muted); }
+.seg button:hover:not(:disabled) { color: var(--text); }
+.seg button[aria-checked='true'], .seg button[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(20 10 50 / 0.12); }
+@media (pointer: coarse) { .seg button { min-height: 44px; } }
+
+/* Small status pill (word status, badges). Always text, never colour alone. */
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 9px; border-radius: 99px; font: 700 0.75rem/1.6 var(--font-body);
+  background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.pill.learning { background: var(--st-learning-bg); color: var(--text); }
+.pill.known { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
+.pill.due { background: var(--accent-soft); color: var(--accent); }
 
 input[type='text'], input[type='url'], input[type='search'], input:not([type]), select, textarea {
   min-height: 44px;
   padding: 0 var(--space-3);
   background: var(--surface);
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
 }
+input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
 textarea { padding: var(--space-3); }
 
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 .card {
   background: var(--surface);
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   padding: var(--space-4);
   box-shadow: var(--shadow);
 }
 .muted { color: var(--muted); }
+.small { font-size: 0.86rem; }
+
+/* Shared spinner (role="status" goes on the text next to it). */
+.spinner { display: inline-block; flex: none; width: 1em; height: 1em; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent;
+  color: var(--accent); animation: spin 0.9s linear infinite; vertical-align: -0.15em; }
+@keyframes spin { to { transform: rotate(360deg); } }
+/* Loading placeholder lines (keep the card's height steady while content arrives). */
+.skel { display: block; height: 0.9em; border-radius: 6px; background: linear-gradient(90deg, var(--surface-2), var(--line-soft), var(--surface-2));
+  background-size: 200% 100%; animation: skel 1.4s ease-in-out infinite; }
+@keyframes skel { to { background-position: -200% 0; } }
+
+/* Disclosure summary with a turning arrow. */
+summary.fold { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 800; }
+summary.fold::-webkit-details-marker { display: none; }
+summary.fold::before { content: ''; width: 7px; height: 7px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform 0.15s; margin: 0 4px; }
+details[open] > summary.fold::before { transform: rotate(45deg); }
 .sr-only {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;

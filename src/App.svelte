@@ -13,6 +13,7 @@
   import { sync } from './lib/sync.svelte';
   import ImportAsk from './components/ImportAsk.svelte';
   import FontAsk from './components/FontAsk.svelte';
+  import Offline from './components/Offline.svelte';
   import { app } from './lib/state.svelte';
   import { t } from './lib/i18n/index.svelte';
   import type { Component } from 'svelte';
@@ -70,6 +71,7 @@
 
 <a class="skip" href="#main" onclick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>{t('skip')}</a>
 <Header />
+<Offline />
 <main id="main" tabindex="-1">
   {#if app.ready && account.status !== 'unknown'}
     {#if watchOpened && Watch && !gated}
@@ -83,7 +85,7 @@
     <WordPopover where="page" />
   {/if}
 </main>
-<footer class:on-watch={router.route === 'watch'}><small class="muted">{t('footer.note')}{#if router.route === 'watch' || router.route === 'library'} {t('footer.yt')}{/if}</small></footer>
+<footer class:on-watch={router.route === 'watch'}><small class="muted">{t('footer.note')}{#if router.route === 'watch' || router.route === 'library'}{' '}{t('footer.yt')}{/if}</small></footer>
 <BottomNav />
 <Tour />
 <Toasts />

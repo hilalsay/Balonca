@@ -766,6 +766,23 @@ export const tr = {
   'read.add.change': 'değiştir',
   'settings.advancedVideo': 'Gelişmiş',
   'common.choose': 'Seç',
+  'home.review.t': "{n} kelime tekrar zamanı",
+  'home.review.d': "Kısa bir tur, birkaç dakika sürer.",
+  'home.review.cta': "Tekrara başla",
+  'home.goal': "Bugün {done}/{goal} kart",
+  'home.allDone': "Bugünkü tekrarların bitti",
+  'home.allDone.d': "Yeni kelimeler için bir şey izle ya da oku.",
+  'home.continue.video': "Son izlediğin video",
+  'home.continue.text': "Son okuduğun metin",
+  'home.next': "Ne yapmak istersin?",
+  'home.watch.t': "Video izle",
+  'home.watch.d': "YouTube videosu, çevrili altyazılarla.",
+  'home.read.t': "Metin oku",
+  'home.read.d': "Bir metni ya da PDF’i cümle cümle dinle.",
+  'home.watch.library': "Kütüphaneden seç",
+  'home.watch.or': "ya da",
+  'state.offline.t': "İnternet yok.",
+  'state.offline.d': "Kelimelerin ve tekrarların yine çalışır; çeviri ve yeni altyazı bağlantı gelince devam eder.",
 } as const;
 
 export type MessageKey = keyof typeof tr;
