@@ -809,6 +809,22 @@ export const tr = {
   'review.tally.again': "yine sorulacak",
   'review.back': "Kelimelerime dön",
   'review.none': "Şu an tekrar edilecek kart yok",
+  'settings.g.you': "Sen",
+  'settings.g.subs': "Altyazılar",
+  'settings.g.reading': "Okuma",
+  'settings.g.look': "Görünüm",
+  'settings.g.account': "Hesap",
+  'settings.g.data': "Veri",
+  'settings.g.more': "Daha fazla",
+  'settings.noAccount': "Hesapla giriş yapmadın; her şey bu tarayıcıda kalır.",
+  'settings.subSize': "Altyazı boyutu",
+  'settings.subStyle': "Altyazı stili",
+  'settings.subMore': "Altyazının yerini videoda ⋯ → Aa ile, altyazı listesini ve gecikmeyi videonun Ayarlar sekmesinde değiştirebilirsin.",
+  'settings.readSize': "Metin boyutu",
+  'settings.readRate': "Okuma hızı",
+  'settings.readTrans': "Çeviriyi her cümlenin altında göster",
+  'settings.readHide': "Dinleme alıştırması: cümleler duyulana kadar gizli",
+  'settings.goal.d': "Günde kaç kart tekrar etmek istersin?",
 } as const;
 
 export type MessageKey = keyof typeof tr;

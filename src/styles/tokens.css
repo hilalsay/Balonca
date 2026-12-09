@@ -17,6 +17,7 @@
   --danger: #c0334f;
   --focus: color-mix(in srgb, var(--accent) 55%, transparent);
   --line-soft: #efe9fa; /* hairlines inside surfaces (list rows, section breaks) */
+  --knob: #ffffff; /* switch knob, on --muted (off) and --accent (on) */
 
   /* Word status: one system everywhere (transcript, reader, word card, list, legend). Never colour alone:
      new = dotted underline, learning = fill + solid underline, known = quieter ink, no line (+ ✓ in cards). */
@@ -61,6 +62,7 @@
   --good: #52d6a0;
   --danger: #ff7a93;
   --line-soft: #2a2640;
+  --knob: #1e1b2e;
   --st-new-line: #4f4a6c;
   --st-learning-bg: color-mix(in srgb, var(--accent) 18%, transparent);
   --st-learning-line: color-mix(in srgb, var(--accent) 80%, transparent);
