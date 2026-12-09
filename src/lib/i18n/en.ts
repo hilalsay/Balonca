@@ -383,8 +383,8 @@ export const en: Record<MessageKey, string> = {
   'library.f.mid': 'Medium (5–15 min)',
   'library.f.long': 'Long (15 min+)',
   'library.knows': 'you know {n}%',
-  'library.title': 'Library',
-  'library.lead': 'Videos translated on Balonca. Open one and its translation is there at once.',
+  'library.title': "Watch a video",
+  'library.lead': "Paste a YouTube link, or pick a video already translated on Balonca; its translation is there at once.",
   'library.search': 'Search titles and channels',
   'library.watch': 'Watch',
   'library.youtube': 'Open on YouTube',
@@ -827,4 +827,5 @@ export const en: Record<MessageKey, string> = {
   'settings.readTrans': "Show the translation under every sentence",
   'settings.readHide': "Listening practice: sentences stay hidden until heard",
   'settings.goal.d': "How many cards a day?",
+  'library.pick': "Or pick a translated video",
 };

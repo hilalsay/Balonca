@@ -5,6 +5,7 @@
   import SettingsPanel from '../components/SettingsPanel.svelte';
   import WordsMini from '../components/WordsMini.svelte';
   import Tabs from '../components/Tabs.svelte';
+  import Icon from '../components/Icon.svelte';
   import AutoStatus from '../components/AutoStatus.svelte';
   import { wordPop } from '../lib/wordpop.svelte';
   import { autoSubs } from '../lib/auto.svelte';
@@ -107,6 +108,7 @@
       <button class="primary" type="submit">{t('watch.load')}</button>
     </form>
     {#if urlError}<p class="error" role="alert">{t('watch.badlink')}</p>{/if}
+    {#if !app.vid}<a class="btn lib" href="#/kutuphane"><Icon name="library" size={18} /> {t('watch.fromLibrary')}</a>{/if}
     {#if !app.storageOk}<p class="notice" role="status">{t('watch.nostorage')}</p>{/if}
     <VideoStage bind:this={stage} onlink={toggleUrl} />
     <AutoStatus />
@@ -137,6 +139,7 @@
   .url input { flex: 1; min-width: 0; }
   .url.folded { display: none; } /* once a video plays; ⋯ → "another video" brings it back */
   .error { color: var(--danger); margin: 0; font-weight: 700; }
+  .lib { justify-self: start; border-radius: 99px; }
   .notice { margin: 0; padding: var(--space-3); border-radius: var(--radius-sm); background: var(--accent-soft); }
   .side { padding: var(--space-3); min-width: 0; }
   /* The tab bar of the side panel is its header: no frame inside the frame. */

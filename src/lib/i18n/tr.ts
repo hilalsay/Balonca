@@ -381,8 +381,8 @@ export const tr = {
   'library.f.mid': 'Orta · 5–15 dk',
   'library.f.long': 'Uzun · 15 dk+',
   'library.knows': '%{n} biliyorsun',
-  'library.title': 'Kütüphane',
-  'library.lead': 'Balonca\'da çevrilmiş videolar. Birini açınca çevirisi beklemeden gelir.',
+  'library.title': "Video izle",
+  'library.lead': "Bir YouTube linki yapıştır ya da Balonca’da çevrilmiş bir video seç; çevirisi beklemeden gelir.",
   'library.search': 'Başlıkta ya da kanalda ara',
   'library.watch': 'İzle',
   'library.youtube': 'YouTube\'da aç',
@@ -825,6 +825,7 @@ export const tr = {
   'settings.readTrans': "Çeviriyi her cümlenin altında göster",
   'settings.readHide': "Dinleme alıştırması: cümleler duyulana kadar gizli",
   'settings.goal.d': "Günde kaç kart tekrar etmek istersin?",
+  'library.pick': "Ya da çevrilmiş bir video seç",
 } as const;
 
 export type MessageKey = keyof typeof tr;

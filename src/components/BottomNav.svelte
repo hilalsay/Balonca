@@ -11,16 +11,16 @@
     ['home', 'nav.home', 'home'],
     ['watch', 'nav.watch', 'tv'],
     ['read', 'nav.read', 'book'],
-    ['kutuphane', 'nav.library', 'library'],
     ['words', 'nav.words.short', 'cards'],
-    ['ayarlar', 'nav.settings', 'gear'],
   ];
+  // The video library is where watching starts, so it counts as the Watch tab; Settings sit in the header.
+  const current = (route: string) => router.route === route || (route === 'watch' && router.route === 'library');
   const due = $derived(reviewQueue(app.words).length);
 </script>
 
 <nav class="bottom" aria-label={t('nav.main')}>
   {#each items as [route, key, icon]}
-    <a href={`#/${route === 'home' ? '' : route}`} aria-current={router.route === (route === 'ayarlar' ? 'settings' : route === 'kutuphane' ? 'library' : route) ? 'page' : undefined}>
+    <a href={`#/${route === 'home' ? '' : route}`} aria-current={current(route) ? 'page' : undefined}>
       <span class="ic">
         <Icon name={icon} size={24} />
         {#if route === 'words' && due}<span class="badge" aria-label={t('nav.due', { n: due })}>{due > 99 ? '99+' : due}</span>{/if}
@@ -35,18 +35,18 @@
   @media (max-width: 760px) and (orientation: portrait) {
     .bottom {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-      display: grid; grid-template-columns: repeat(6, 1fr);
+      display: grid; grid-template-columns: repeat(4, 1fr);
       height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
       background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--line); box-shadow: 0 -4px 20px rgb(30 20 60 / 0.06);
+      border-top: 1px solid var(--line-soft); 
     }
     a { display: grid; justify-items: center; align-content: center; gap: 2px; text-decoration: none; color: var(--muted);
-      font: 700 0.72rem var(--font-display); -webkit-tap-highlight-color: transparent; }
+      font: 700 0.78rem var(--font-display); -webkit-tap-highlight-color: transparent; }
     a[aria-current='page'] { color: var(--accent); }
     a[aria-current='page'] .ic { background: var(--accent-soft); }
     .lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
     .ic { position: relative; display: grid; place-items: center; width: 52px; height: 30px; border-radius: 99px; transition: background 0.15s; }
     .badge { position: absolute; top: -4px; right: 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px;
-      background: var(--pink); color: #1a1226; font: 800 0.68rem/18px var(--font-body); text-align: center; }
+      background: var(--accent); color: var(--accent-ink); font: 800 0.68rem/18px var(--font-body); text-align: center; }
   }
 </style>
