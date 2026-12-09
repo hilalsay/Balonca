@@ -13,7 +13,7 @@
   --accent-ink: #ffffff;
   --accent-soft: #ece6ff;
   --pink: #ff8fb8;
-  --good: #1f8a5f;
+  --good: #1b7a54; /* 5.3:1 on --bg, ≥ 4.5:1 on --surface-2 */
   --danger: #c0334f;
   --focus: color-mix(in srgb, var(--accent) 55%, transparent);
   --line-soft: #efe9fa; /* hairlines inside surfaces (list rows, section breaks) */

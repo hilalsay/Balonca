@@ -170,7 +170,7 @@
   .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .filters { display: grid; gap: var(--space-2); }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-  .chips button { min-height: 40px; padding: 0 14px; border-radius: 99px; font-weight: 700; }
+  .chips button { min-height: 44px; padding: 0 14px; border-radius: 99px; font-weight: 700; }
   .chips button.on { background: var(--text); border-color: var(--text); color: var(--bg); }
   .chip.spoken { background: color-mix(in srgb, var(--pink) 18%, transparent); color: var(--text); }
   .chip.lvl { background: var(--surface-2); color: var(--text); }
@@ -185,13 +185,13 @@
   .more { justify-self: center; min-height: 48px; min-width: 14rem; font-weight: 700; }
   .wait { text-align: center; margin: 0; }
   .error { color: var(--danger); font-weight: 700; margin: 0; }
-  .link { border: 0; background: none; padding: 0; min-height: 0; color: var(--accent); text-decoration: underline; font: inherit; cursor: pointer; }
+  .link { border: 0; background: none; padding: 0; min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); text-decoration: underline; font: inherit; cursor: pointer; }
   @media (max-width: 760px) {
     .page { gap: var(--space-3); }
     /* one row per filter, scrolled sideways, so the videos stay near the top */
     .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--space-3)); padding: 0 var(--space-3); }
     .chips::-webkit-scrollbar { display: none; }
-    .chips button { flex: none; min-height: 38px; }
+    .chips button { flex: none; }
     .grid { grid-template-columns: 1fr; }
   }
 </style>

@@ -209,7 +209,7 @@
   .adj-hint { margin: 0; padding: 3px 10px; border-radius: 99px; background: rgb(0 0 0 / 0.6); color: #fff; font-size: 0.82rem; pointer-events: none; }
   .controls { display: grid; gap: var(--space-2); }
   .seek { display: flex; align-items: center; gap: var(--space-2); }
-  .seek input { flex: 1; min-width: 0; accent-color: var(--accent); min-height: 32px; }
+  .seek input { flex: 1; min-width: 0; accent-color: var(--accent); min-height: 44px; }
   .time { font-family: var(--font-display); font-variant-numeric: tabular-nums; font-size: 0.85rem; color: var(--muted); min-width: 3.2rem; text-align: center; }
   .buttons { display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
   .buttons button { min-width: 48px; padding: 0 12px; display: inline-grid; place-items: center; border-radius: 99px; color: var(--text); }
@@ -221,7 +221,6 @@
   @media (max-width: 760px) {
     .wrap { gap: 4px; }
     .stage { border-radius: 14px; }
-    .seek input { min-height: 28px; }
     .time { min-width: 2.6rem; font-size: 0.78rem; }
     /* every control shares the row, so it fits any phone width (no fixed minimums that push the page wider) */
     .buttons { gap: 4px; justify-content: space-between; }

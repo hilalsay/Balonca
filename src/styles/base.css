@@ -50,10 +50,9 @@ button.icon { min-width: 44px; padding: 0; display: inline-grid; place-items: ce
 
 /* Segmented choice (2–4 options): one pill with the chosen part filled. */
 .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 14px; background: var(--surface-2); }
-.seg button { border: 0; background: transparent; min-height: 40px; padding: 0 var(--space-3); border-radius: 10px; color: var(--muted); }
+.seg button { border: 0; background: transparent; min-height: 44px; min-width: 44px; padding: 0 var(--space-3); border-radius: 10px; color: var(--muted); }
 .seg button:hover:not(:disabled) { color: var(--text); }
 .seg button[aria-checked='true'], .seg button[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(20 10 50 / 0.12); }
-@media (pointer: coarse) { .seg button { min-height: 44px; } }
 
 /* Small status pill (word status, badges). Always text, never colour alone. */
 .pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 9px; border-radius: 99px; font: 700 0.75rem/1.6 var(--font-body);
