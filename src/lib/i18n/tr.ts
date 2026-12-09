@@ -497,9 +497,9 @@ export const tr = {
   'read.settings.short': 'Ayarlar',
   'read.hint.title': 'Nasıl kullanılır?',
   'read.hint.word': 'Bir kelimeye dokun: anlamını gör, kelimelerine kaydet.',
-  'read.hint.sentence': 'Cümlenin sonundaki baloncuğa dokun: çevirisi ve gramer açıklaması açılır.',
+  'read.hint.sentence': "Cümleye dokunmak için kelimenin kartındaki “çevirisi ve grameri” bağlantısını ya da alttaki baloncuğu kullan; açıklama cümlenin hemen altında açılır.",
   'read.hint.play': 'Alttaki ▶ düğmesi metni sesli okur; okunan cümle ve kelime renklenir.',
-  'read.hint.settings': 'Ayarlar: hız, ses, yazı boyutu, çeviriyi her cümlenin altında göster, dinleme alıştırması.',
+  'read.hint.settings': "Aa: hız, ses, yazı boyutu, çeviriyi her cümlenin altında göster, dinleme alıştırması.",
   'read.hint.ok': 'Anladım',
   'read.hint.again': 'Nasıl kullanılır kartını yeniden göster',
   'read.noVoice': 'Bu dil için sesli okuma yok: ne Balonca’nın sunucusunda ne de bu cihazda bu dilde bir ses var.',
@@ -792,6 +792,8 @@ export const tr = {
   'words.notYet': "Öğreniliyor · henüz tekrar edilmedi",
   'words.details': "{word}: ayrıntılar",
   'words.less': "{word}: kapat",
+  'gr.show': "Gramerini göster",
+  'read.mine.empty.t': "Henüz metin yok",
 } as const;
 
 export type MessageKey = keyof typeof tr;

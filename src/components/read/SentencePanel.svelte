@@ -5,6 +5,7 @@
   import GrammarView from './GrammarView.svelte';
   import Icon from '../Icon.svelte';
   import { app } from '../../lib/state.svelte';
+  import { meaningTarget } from '../../lib/settings';
   import { t, i18n } from '../../lib/i18n/index.svelte';
   import { langName } from '../../lib/languages';
   import { speech } from '../../lib/read/speech.svelte';
@@ -17,13 +18,14 @@
   import type { Sentence } from '../../lib/read/text';
   import type { TextDoc } from '../../lib/types';
 
-  let { doc, sents, i, onclose, onmove, onplay }: {
-    doc: TextDoc; sents: Sentence[]; i: number;
+  /** `inline`: folded open under the sentence in the text (the sentence itself is not repeated). */
+  let { doc, sents, i, onclose, onmove, onplay, inline = false }: {
+    doc: TextDoc; sents: Sentence[]; i: number; inline?: boolean;
     onclose: () => void; onmove: (to: number) => void; onplay: (from: number) => void;
   } = $props();
 
   const s = $derived(sents[i]);
-  const to = $derived(app.settings.meaningLang && app.settings.meaningLang !== doc.lang ? app.settings.meaningLang : null);
+  const to = $derived(meaningTarget(app.settings, doc.lang, i18n.locale));
 
   // Translation (stored with the text once made)
   let trBusy = $state(false), trErr = $state<string | null>(null), trRetry = $state(0);
@@ -62,12 +64,14 @@
   let gram = $state<Analysis | null>(null), grBusy = $state(false), grErr = $state<string | null>(null), grRetry = $state(0);
   let nuance = $state(''); // the model's short note (only when the model labelled the sentence)
   let canParse = $state<boolean | null>(null);
+  let grOpen = $state(false); // grammar is folded until asked for
+  $effect(() => { void i; grOpen = false; });
   $effect(() => { const l = doc.lang; void nlpInfo().then((x) => { if (doc.lang === l) canParse = x.parse.includes(l); }); });
   $effect(() => {
-    const idx = i, text = s?.text, ok = canParse;
+    const idx = i, text = s?.text, ok = canParse, want = grOpen;
     void grRetry;
     gram = null; grErr = null; nuance = '';
-    if (!text || !ok) { grBusy = false; return; }
+    if (!text || !ok || !want) { grBusy = false; return; }
     const ctl = new AbortController();
     grBusy = true;
     // The next sentence too, so stepping on is instant.
@@ -87,16 +91,16 @@
   const readable = $derived(speech.canRead(doc.lang));
 </script>
 
-<div class="sp">
+<div class="sp" class:inline>
   <header>
-    <button class="nav" onclick={() => onmove(i - 1)} disabled={i <= 0} aria-label={t('read.prevSentence')}>‹</button>
+    <button class="ghost icon nav" onclick={() => onmove(i - 1)} disabled={i <= 0} aria-label={t('read.prevSentence')}><Icon name="left" size={20} /></button>
     <h3>{t('read.sentence.n', { n: i + 1, total: sents.length })}</h3>
-    <button class="nav" onclick={() => onmove(i + 1)} disabled={i >= sents.length - 1} aria-label={t('read.nextSentence')}>›</button>
-    <button class="x" onclick={onclose} aria-label={t('common.close')}>✕</button>
+    <button class="ghost icon nav" onclick={() => onmove(i + 1)} disabled={i >= sents.length - 1} aria-label={t('read.nextSentence')}><Icon name="right" size={20} /></button>
+    <button class="ghost icon x" onclick={onclose} aria-label={t('common.close')}><Icon name="x" size={20} /></button>
   </header>
 
   <div class="body">
-    {#if s}
+    {#if s && !inline}
       <p class="sentence" lang={doc.lang}><WordRow text={s.text} lang={doc.lang} doc={doc.id} at={() => i} hl={speech.index === i ? speech.word : null} /></p>
     {/if}
 
@@ -107,14 +111,14 @@
         {:else}
           <button onclick={() => s && speech.say(doc.lang, s.text, { src: { lib: doc.id, text: s.text } })}><Icon name="speaker" size={18} /> {t('read.listen')}</button>
         {/if}
-        <button onclick={() => s && speech.say(doc.lang, s.text, { slow: true, src: { lib: doc.id, text: s.text } })}>🐢 {t('read.slow')}</button>
-        <button onclick={() => onplay(i)}>▶ {t('read.fromHere')}</button>
+        <button onclick={() => s && speech.say(doc.lang, s.text, { slow: true, src: { lib: doc.id, text: s.text } })}><Icon name="turtle" size={18} /> {t('read.slow')}</button>
+        <button onclick={() => onplay(i)}><Icon name="play" size={16} fill /> {t('read.fromHere')}</button>
         {#if s && speech.canRead(doc.lang)}<RecordCompare lang={doc.lang} text={s.text} src={{ lib: doc.id, text: s.text }} />{/if}
       </div>
     {/if}
 
     <section aria-labelledby="sp-tr">
-      <h4 id="sp-tr">{t('read.translation')}{#if to} <span class="muted">· {langName(to, i18n.locale)}</span>{/if}</h4>
+      <h4 id="sp-tr">{t('read.translation')}{#if to}{' '}<span class="muted">· {langName(to, i18n.locale)}</span>{/if}</h4>
       {#if !to}
         <ShowLang compact exclude={doc.lang} />
       {:else if tr}
@@ -128,7 +132,7 @@
       {/if}
       {#if to}
         {#if !wfwOpen}
-          <button class="link" onclick={showWfw}>🔤 {t('read.wfw')}</button>
+          <button class="linkish" onclick={showWfw}>{t('read.wfw')}</button>
         {:else if wfwBusy}
           <p class="muted loading" role="status"><span class="spin" aria-hidden="true"></span>{t('read.wfw.loading')}</p>
         {:else if wfwErr}
@@ -145,7 +149,9 @@
 
     <section aria-labelledby="sp-gr">
       <h4 id="sp-gr">{t('read.grammar')}</h4>
-      {#if canParse === false}
+      {#if !grOpen && canParse !== false}
+        <button class="linkish" onclick={() => (grOpen = true)} aria-describedby="sp-gr">{t('gr.show')}</button>
+      {:else if canParse === false}
         <p class="muted">{t('gr.unsupported', { lang: langName(doc.lang, i18n.locale) })}</p>
       {:else if gram}
         <GrammarView a={gram} />
@@ -162,17 +168,19 @@
 
 <style>
   .sp { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
-  header { display: flex; align-items: center; gap: 6px; padding-bottom: var(--space-2); border-bottom: 1px solid var(--line); flex: none; }
-  h3 { margin: 0; font-size: 1rem; flex: 1; text-align: center; }
-  .nav, .x { min-width: 40px; min-height: 40px; padding: 0; border-radius: 50%; font-size: 1.2rem; line-height: 1; }
-  .x { font-size: 1rem; border: 0; background: none; color: var(--muted); }
+  header { display: flex; align-items: center; gap: 4px; padding-bottom: var(--space-2); border-bottom: 1px solid var(--line-soft); flex: none; }
+  h3 { margin: 0; font-size: 0.95rem; flex: 1; text-align: center; color: var(--muted); }
+  .nav, .x { border-radius: 50%; color: var(--muted); }
+  .inline .body { overflow: visible; }
   .body { overflow-y: auto; overscroll-behavior: contain; display: grid; gap: var(--space-3); padding-top: var(--space-3); min-height: 0; }
   .sentence { margin: 0; font-size: 1.2rem; line-height: 1.6; }
   .listen { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .listen button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; border-radius: 99px; padding: 0 14px; font-weight: 700; }
+  .listen button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border-radius: 99px; padding: 0 14px; font-weight: 700; }
   section { display: grid; gap: 6px; }
   h4 { margin: 0; font-size: 0.95rem; }
-  .tr { margin: 0; font-size: 1.08rem; font-weight: 700; color: var(--accent); }
+  .tr { margin: 0; font-size: 1.12rem; font-weight: 700; color: var(--accent); }
+  h4 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  section .linkish { justify-self: start; }
   .en { margin: 0; font-size: 0.88rem; }
   .en span:first-child { font-weight: 700; }
   .err { margin: 0; color: var(--danger); font-weight: 700; font-size: 0.9rem; }

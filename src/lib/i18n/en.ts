@@ -499,9 +499,9 @@ export const en: Record<MessageKey, string> = {
   'read.settings.short': 'Settings',
   'read.hint.title': 'How it works',
   'read.hint.word': 'Tap a word: see what it means and save it.',
-  'read.hint.sentence': 'Tap the bubble after a sentence: its translation and grammar open.',
+  'read.hint.sentence': "To open a sentence, use “translation and grammar” in a word’s card or the bubble below; it opens right under the sentence.",
   'read.hint.play': 'The ▶ button below reads the text aloud and lights up the sentence and word being read.',
-  'read.hint.settings': 'Settings: speed, voice, text size, translation under every sentence, listening practice.',
+  'read.hint.settings': "Aa: speed, voice, text size, translation under every sentence, listening practice.",
   'read.hint.ok': 'Got it',
   'read.hint.again': 'Show “How it works” again',
   'read.noVoice': 'No voice for this language: neither Balonca’s server nor this device has one.',
@@ -794,4 +794,6 @@ export const en: Record<MessageKey, string> = {
   'words.notYet': "Learning · not reviewed yet",
   'words.details': "{word}: details",
   'words.less': "{word}: close",
+  'gr.show': "Show the grammar",
+  'read.mine.empty.t': "No texts yet",
 };

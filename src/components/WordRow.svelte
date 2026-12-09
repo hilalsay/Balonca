@@ -45,6 +45,7 @@
         class="w"
         class:sv={status(tok.key) === 'learning'}
         class:nw={app.settings.colorWords && status(tok.key) === 'new'}
+        class:kn={status(tok.key) === 'known'}
         class:open={wordPop.cur?.key === tok.key && wordPop.cur?.lang === lang && wordPop.cur?.ctx === text}
         class:heard={heard(tok.from, tok.text.length)}
         tabindex="-1"
@@ -65,9 +66,10 @@
   .w:hover { background: var(--accent); color: var(--accent-ink); }
   .w:focus-visible { outline: 3px solid var(--pink); outline-offset: 1px; }
   /* Status (tokens.css): new = dotted line (only with "colour words"), learning = soft fill + solid line,
-     known = plain text. Never colour alone: the line style differs too. */
-  .w.nw { text-decoration: underline dotted var(--st-new-line); text-decoration-thickness: 1.5px; text-underline-offset: 0.26em; }
+     known = quieter ink (still ≥ 4.5:1), no line. Never colour alone: the line style differs too. */
+  .w.nw { text-decoration: underline dotted var(--st-new-line); text-decoration-thickness: 1px; text-underline-offset: 0.26em; }
   .w.sv { background: var(--st-learning-bg); text-decoration: underline solid var(--st-learning-line); text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
+  .w.kn { color: var(--st-known-ink); }
   .w.open { background: var(--accent); color: var(--accent-ink); text-decoration: none; }
   .w.heard { background: color-mix(in srgb, var(--accent) 24%, transparent); box-shadow: 0 2px 0 var(--accent); }
 </style>

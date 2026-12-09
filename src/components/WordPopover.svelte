@@ -5,7 +5,7 @@
   import { wordPop } from '../lib/wordpop.svelte';
   import { t, i18n } from '../lib/i18n/index.svelte';
   import { langName } from '../lib/languages';
-  import { AUTO_LANGS, translationLang, type AutoLang } from '../lib/settings';
+  import { AUTO_LANGS, meaningTarget, type AutoLang } from '../lib/settings';
   import WordHead from './WordHead.svelte';
   import { sync } from '../lib/sync.svelte';
   import { defineWord, posKey, DefineError, DEFINE_ENABLED, staleMeaning } from '../lib/words/define';
@@ -34,11 +34,7 @@
   const langs = $derived(w ? AUTO_LANGS.filter((l) => l !== w.lang) : []);
   // Meanings come in the learner's meaning language; without one yet, the translation language, then the app's own
   // language, so the first tap shows a meaning instead of a question.
-  const to = $derived.by(() => {
-    if (!w) return null;
-    const pick = [app.settings.meaningLang, translationLang(app.settings), i18n.locale].find((l) => !!l && l !== w.lang && (AUTO_LANGS as readonly string[]).includes(l));
-    return pick ?? null;
-  });
+  const to = $derived(w ? meaningTarget(app.settings, w.lang, i18n.locale) : null);
 
   let meaning = $state<WordMeaning | null>(null);
   let loading = $state(false);

@@ -70,7 +70,7 @@ export const DEFAULT_SETTINGS: Settings = {
   readRate: 1,
   readEngine: 'auto',
   readVoices: {},
-  readSize: 20,
+  readSize: 22,
   readHide: false,
   readTrans: false,
   readLoop: false,
@@ -175,4 +175,13 @@ export function withTranslationLang(s: Settings, lang: AutoLang): Partial<Settin
   // was chosen on purpose later.
   const auto = s.autoTranslate !== 'ask' || !s.transLang;
   return { transLang: lang, ...(auto ? { autoTranslate: lang } : {}), ...(s.separateMeaning ? {} : { meaningLang: lang }) };
+}
+
+/**
+ * The language meanings and sentence translations are shown in, for something written in `lang`: the meaning
+ * language, else the translation language, else the app's own language, never `lang` itself. Null: ask.
+ */
+export function meaningTarget(s: Settings, lang: string, locale: string): AutoLang | null {
+  const pick = [s.meaningLang, translationLang(s), locale].find((l) => !!l && l !== lang && (AUTO_LANGS as readonly string[]).includes(l));
+  return (pick as AutoLang | undefined) ?? null;
 }

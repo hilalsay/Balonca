@@ -53,6 +53,7 @@
   /* Samples of how words look in the text (tokens.css status system). */
   i { font-style: normal; font-weight: 700; color: var(--text); padding: 0 2px; }
   i::before { content: 'Aa'; }
+  i.know { color: var(--st-known-ink); }
   i.new { text-decoration: underline dotted var(--st-new-line); text-decoration-thickness: 2px; text-underline-offset: 0.26em; }
   i.learn { background: var(--st-learning-bg); text-decoration: underline solid var(--st-learning-line); text-decoration-thickness: 2px; text-underline-offset: 0.24em; border-radius: 3px; }
   .tip { flex-basis: 100%; }
