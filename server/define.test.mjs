@@ -202,6 +202,37 @@ describe('dictionary first', () => {
   });
 });
 
+describe('without Tinker', () => {
+  const places = { lemma: 'place', pos: 'verb', tr: ['koyar', 'yerleştirir'], en: ['places'], forms: ['placed', 'placed'],
+    alt: [{ lemma: 'place', pos: 'noun', tr: ['yer', 'meydan'], en: ['An area'] }] };
+  async function ask(chat, cacheDir) {
+    const { createDefineHandler } = await import('./define.mjs');
+    const h = createDefineHandler({ llm: { model: 'm', baseUrl: 'http://x' }, chat, cacheDir, dictionary: () => places, dictionaryFirst: () => true, sources: { contains: async () => true } });
+    const { PassThrough } = await import('node:stream');
+    const req = new PassThrough(); req.end(JSON.stringify({ word: 'places', lang: 'en', to: 'tr', ref: { v: 'abcdefghijk' }, ctx: 'A dog bit him in 14 places.' }));
+    let body = ''; const res = new PassThrough(); res.writeHead = () => {}; res.on('data', (d) => (body += d));
+    await h(req, res);
+    return JSON.parse(body);
+  }
+  it('lets the local model choose between a form\'s parts of speech, once per sentence', async () => {
+    const { mkdtemp } = await import('node:fs/promises'); const { tmpdir } = await import('node:os');
+    const dir = await mkdtemp(tmpdir() + '/pick-');
+    const seen = [];
+    const chat = async (_u, body) => { seen.push(JSON.parse(body.messages[1].content)); return { status: 200, content: '{"best":2}' }; };
+    const out = await ask(chat, dir);
+    expect(seen[0].readings).toEqual({ 1: 'verb: place — koyar, yerleştirir', 2: 'noun: place — yer, meydan (An area)' });
+    expect(out).toMatchObject({ inContext: 'yer', lemma: 'place' });
+    expect(out.senses.map((x) => [x.pos, x.meaning, !!x.best])).toEqual([['noun', 'yer', true], ['verb', 'koyar', false], ['verb', 'yerleştirir', false]]);
+    expect(out.forms).toBeUndefined(); // a noun has no verb forms
+    expect((await ask(chat, dir)).inContext).toBe('yer');
+    expect(seen).toHaveLength(1);
+  });
+  it('keeps the dictionary answer when the local model fails', async () => {
+    const out = await ask(async () => ({ status: 500 }), '');
+    expect(out).toMatchObject({ inContext: 'koyar', forms: ['placed', 'placed'] });
+  });
+});
+
 describe('balancedSenses', () => {
   it('keeps every part of speech when there are too many senses', async () => {
     const { balancedSenses } = await import('./define.mjs');

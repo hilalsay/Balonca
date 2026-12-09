@@ -190,6 +190,23 @@ export async function pickBest({ word, lang, ctx, senses }, { llm, chat = chatSt
   return Number.isInteger(p.best) && p.best >= 1 && p.best <= senses.length ? p.best - 1 : 0;
 }
 
+/** Without Tinker: which reading of a form (one per part of speech) a sentence uses; the local model gets this right. */
+export const readingPrompt = (from) =>
+  `You help a language learner. You get a ${from} word, the sentence it was found in, and numbered readings of the word (part of speech and meaning). ` +
+  `Decide how the word is used in this sentence (for example as a noun or as a verb) and reply with JSON {"best": n}, the number of that reading.`;
+
+/** `readings`: [{ pos, head, meanings: [..], en? }]. Returns the index of the reading the sentence uses (0 if unsure). */
+export async function pickReading({ word, lang, ctx, readings }, { llm, chat = chatStream, signal }) {
+  if (!ctx || readings.length < 2) return 0;
+  const ask = makeAsk(llm, chat, signal);
+  const numbered = Object.fromEntries(readings.map((r, i) => [String(i + 1),
+    `${r.pos}: ${r.head} — ${r.meanings.slice(0, 2).join(', ')}${r.en && r.en.toLocaleLowerCase() !== word.toLocaleLowerCase() ? ` (${r.en})` : ''}`]));
+  const n = readings.length;
+  const p = await ask(readingPrompt(languageName(lang)), { word, sentence: ctx, readings: numbered },
+    { type: 'object', properties: { best: { type: 'integer', enum: Array.from({ length: n }, (_, i) => i + 1) } }, required: ['best'] }, 24);
+  return Number.isInteger(p.best) && p.best >= 1 && p.best <= n ? p.best - 1 : 0;
+}
+
 export async function define({ word, lang, to, ctx }, { llm, chat = chatStream, fetchImpl = fetch, signal }) {
   const fromName = languageName(lang), toName = languageName(to);
   // Picking the sense happens in English (the base model); writing in the learner's language may use a stronger one.
@@ -323,6 +340,34 @@ export function createDefineHandler({ llm, cacheDir = '', chat, fetchImpl, dicti
     }
     // 2. A sentence glossed live before (or now, while the large model is there).
     const own = q.ctx && !q.ref.v ? `u${user?.id ?? 0}` : '';
+    async function choose(quick, entry, q, own) {
+      const mean = (list) => (Array.isArray(list) ? list : []).filter((x) => typeof x === 'string' && x);
+      const readings = [{ pos: entry.pos ?? '', head: entry.lemma || q.word, meanings: mean(entry[q.to]), en: mean(entry.en)[0] },
+        ...entry.alt.map((a) => ({ pos: a.pos ?? '', head: a.lemma, meanings: mean(a[q.to]), en: mean(a.en)[0], alt: a }))]
+        .filter((r, i, all) => r.meanings.length && r.pos && all.findIndex((x) => x.pos === r.pos) === i);
+      if (readings.length < 2 || readings[0].pos !== (entry.pos ?? '')) return null;
+      const key = (own ? `${own}-` : '') + 'p2-' + createHash('sha256').update(JSON.stringify([q.word, q.lang, q.to, q.ctx, readings.map((x) => `${x.head}|${x.pos}`)])).digest('hex').slice(0, 32);
+      let best = (await cache.get(key))?.best;
+      if (!Number.isInteger(best)) {
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), 20_000);
+        res.on('close', () => { if (!res.writableFinished) ctl.abort(); });
+        try {
+          best = await pickReading({ word: q.word, lang: q.lang, ctx: q.ctx, readings }, { llm, signal: ctl.signal, ...(chat ? { chat } : {}) });
+          await cache.set(key, { best });
+        } catch (e) { if (!ctl.signal.aborted) logError(`define pick -> ${e?.message ?? 'error'}`); return null; }
+        finally { clearTimeout(timer); }
+      }
+      if (!best || !readings[best]) return null;
+      const r = readings[best];
+      const first = quick.senses.filter((x) => x.head === r.head && x.pos === r.pos);
+      const senses = [...first, ...quick.senses.filter((x) => !first.includes(x))]
+        .map(({ best: _b, ...x }, i) => (i === 0 ? { ...x, best: true } : x));
+      const { article: _a, forms: _f, ...rest } = quick;
+      return { ...rest, lemma: r.head, inContext: r.meanings[0], senses,
+        ...(r.pos === 'verb' && Array.isArray(r.alt?.forms) ? { forms: r.alt.forms } : {}),
+        ...(r.pos === 'noun' && r.alt?.article ? { article: r.alt.article } : {}) };
+    }
     const glossKey = q.ctx ? (own ? `${own}-` : '') + 'g1-' + sentenceHash(q.lang, q.to, q.ctx) : '';
     if (glossKey) {
       const hit = wordInGloss(await cache.get(glossKey), q.word, q.lang);
@@ -344,6 +389,12 @@ export function createDefineHandler({ llm, cacheDir = '', chat, fetchImpl, dicti
         if (ctl.signal.aborted) return;
         logError(`define gloss -> ${e?.message ?? 'error'}`);
       }
+    }
+    // Without Tinker: a form with readings of more than one part of speech ("places": puts / the places) is settled
+    // by the local model choosing one number (a few seconds), not a whole sentence gloss (half a minute, and worse).
+    if (quick && dictionaryFirst() && q.ctx && entry.alt?.length) {
+      const picked = await choose(quick, entry, q, own);
+      if (picked) return send(res, picked);
     }
     if (quick) return send(res, quick);
     // Two halves (phase 4b): the word's meanings, shared by everyone who looks it up (no sentence in them), and which
