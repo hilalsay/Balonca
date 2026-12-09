@@ -61,7 +61,7 @@ button.icon { min-width: 44px; padding: 0; display: inline-grid; place-items: ce
 .pill.known { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
 .pill.due { background: var(--accent-soft); color: var(--accent); }
 
-input[type='text'], input[type='url'], input[type='search'], input:not([type]), select, textarea {
+input[type='text'], input[type='url'], input[type='search'], input[type='email'], input[type='password'], input:not([type]), select, textarea {
   min-height: 44px;
   padding: 0 var(--space-3);
   background: var(--surface);
