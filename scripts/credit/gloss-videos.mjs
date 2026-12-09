@@ -15,6 +15,7 @@ import { createYouTube } from '../../server/youtube.mjs';
 import { parseSubtitles } from '../../server/gen/shared.mjs';
 import { glossSentences, glossStore } from '../../server/gloss.mjs';
 import { ledger } from './ledger.mjs';
+import { DatabaseSync } from 'node:sqlite';
 
 try { process.loadEnvFile(process.env.BALONCA_ENV_FILE ?? '/etc/balonca.env'); } catch {}
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
@@ -38,10 +39,14 @@ const chat = (body, opts) => llm.chat('', body, opts, 'glosses');
 
 /** Finished direct Turkish translations in the cache: [{ vid, code, kind, lang, out }]. */
 async function videos() {
+  // Only the library's (curated) videos: users' own translations are not worked on.
+  const db = new DatabaseSync(process.env.BALONCA_DB ?? path.join(API, 'data/balonca.db'), { readOnly: true });
+  const inLibrary = new Set(db.prepare('SELECT vid FROM translated_videos').all().map((r) => r.vid));
+  db.close();
   const seen = new Map();
   for (const f of await readdir(tdir)) {
     const m = /^yt-([A-Za-z0-9_-]{11})-[0-9a-f]+\.json$/.exec(f);
-    if (!m) continue;
+    if (!m || !inLibrary.has(m[1])) continue;
     const x = await cache.get(f.slice(0, -5)), meta = x?.meta;
     if (!meta || meta.to !== TO || meta.via || !Array.isArray(x.out) || x.out.length < meta.total) continue;
     const lang = baseLang(meta.code);
