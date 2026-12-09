@@ -43,7 +43,7 @@
 <section class="login">
   <Mascot size={72} />
   <h1>{t(mode === 'invite' ? 'auth.invite.title' : mode === 'reset' ? 'auth.reset.title' : 'auth.login.title')}</h1>
-  <p class="muted">{t(mode === 'invite' ? 'auth.invite.lead' : mode === 'reset' ? 'auth.reset.lead' : 'auth.login.lead')}</p>
+  {#if mode !== 'login'}<p class="muted">{t(mode === 'invite' ? 'auth.invite.lead' : 'auth.reset.lead')}</p>{/if}
 
   {#if account.google && mode !== 'reset'}
     <!-- A plain link: the whole page goes to Google and comes back signed in. -->
@@ -77,13 +77,7 @@
     </button>
   </form>
 
-  {#if mode === 'login'}
-    {#if account.google}<p class="muted small">{t('auth.googleHint')}</p>{/if}
-    <p class="muted small">{t('auth.noAccount')}</p>
-    <p class="muted small">{t('auth.forgot')}</p>
-  {:else}
-    <a href="#/giris">{t('auth.toLogin')}</a>
-  {/if}
+  {#if mode !== 'login'}<a href="#/giris">{t('auth.toLogin')}</a>{/if}
 </section>
 
 <style>
@@ -104,5 +98,4 @@
   .google:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .or { font-weight: 700; }
   .error { color: var(--danger); font-weight: 700; }
-  .small { font-size: 0.92rem; max-width: 30rem; }
 </style>

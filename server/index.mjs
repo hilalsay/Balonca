@@ -137,12 +137,9 @@ let translateHandler = null;
 const sources = createSources({ yt: youtube, db, madeFor: (v) => translateHandler?.madeFor(v) ?? [] });
 // TRANSLATE_REUSE_MODELS: finished video translations of these models are shown too (Inkling's, after Tinker ends).
 const reuseModels = String(process.env.TRANSLATE_REUSE_MODELS ?? '').split(',').map((x) => x.trim()).filter(Boolean);
-// The library learns of every finished video translation; title and channel come from the saved video info.
-const toLibrary = async ({ v, code, to }) => {
-  const { title, channel, duration } = await youtube.cachedInfo(v);
-  db.putTranslatedVideo({ vid: v, lang: to, sourceLang: baseLang(code), title, channel, duration, at: Date.now() });
-};
-if (llmOn) translateHandler = createTranslateHandler({ ...named, cacheDir, chat, sources, pivot, reuseModels, onFinished: toLibrary, jobsPerHour: Number(process.env.TRANSLATE_JOBS_PER_HOUR ?? 12),
+// The library holds only the curated videos the credit jobs translate (scripts/credit/pretranslate.mjs):
+// what users translate for themselves stays theirs and is not listed for everyone.
+if (llmOn) translateHandler = createTranslateHandler({ ...named, cacheDir, chat, sources, pivot, reuseModels, jobsPerHour: Number(process.env.TRANSLATE_JOBS_PER_HOUR ?? 12),
   retranslatePerDay: Number(process.env.RETRANSLATE_PER_DAY ?? 3),
   ...(llmLayer.useTinker ? { jobs: 8, parallel: 4 } : {}) });
 
