@@ -7,7 +7,7 @@ import { llmContext, fellBack } from './llm/index.mjs';
 import { ApiError, LANG_RE } from './lib.mjs';
 import { norm, parseRef } from './sources.mjs';
 import { chatStream, diskCache, modelFor, ollamaTranslator, readBody } from './translate.mjs';
-import { glossSentences, sentenceHash } from './gloss.mjs';
+import { glossSentences, sentenceHash, sentenceWords } from './gloss.mjs';
 
 /** Validates the POST body. */
 export function parseSentenceRequest(raw) {
@@ -24,7 +24,8 @@ export function parseSentenceRequest(raw) {
 
 /** Results are cached on disk per sentence, languages and model (per user: these are the user's own texts). */
 /** pivot 'en': Turkish is made from the English translation, which is answered too ({ text, en }). */
-export function createSentenceHandler({ llm, cacheDir = '', chat, sources, pivot = 'off' } = {}) {
+/** `dictionary(lang, form)` / `dictionaryFirst()`: as in define.mjs; without Tinker, word for word comes from the dictionary. */
+export function createSentenceHandler({ llm, cacheDir = '', chat, sources, pivot = 'off', dictionary = null, dictionaryFirst = () => false } = {}) {
   const cache = diskCache(cacheDir);
   return (req, res, ip, user) => llmContext.run({}, () => sentenceRoute(req, res, user));
   async function sentenceRoute(req, res, user) {
@@ -51,6 +52,17 @@ export function createSentenceHandler({ llm, cacheDir = '', chat, sources, pivot
     if (q.lit) {
       const key = `u${user?.id ?? 0}-g1-${sentenceHash(from, q.to, text)}`;
       let g = await cache.get(key);
+      if (!g?.w && dictionary && dictionaryFirst() && (q.to === 'tr' || q.to === 'en')) {
+        // The local model needs half a minute for this and gets much wrong: the dictionary's first meaning of each
+        // word instead, said to be that (not chosen for the sentence).
+        const words = sentenceWords(text, from).map((w) => {
+          let e = null;
+          try { e = dictionary(from, w.toLocaleLowerCase(from)); } catch {}
+          const m = !e || e.skip ? '' : (Array.isArray(e[q.to]) ? e[q.to] : [])[0] ?? '';
+          return [w, typeof m === 'string' ? m : ''];
+        });
+        return send({ words, groups: [], lit: '', dict: true });
+      }
       if (!g?.w) {
         const url = `${llm.baseUrl.replace(/\/+$/, '')}/api/chat`, headers = llm.hostHeader ? { host: llm.hostHeader } : {};
         [g] = await glossSentences([{ text }], from, q.to, { chat: (body, o) => (chat ?? chatStream)(url, body, { ...o, headers }), model: modelFor(llm, q.to), signal: ctl.signal });

@@ -79,6 +79,7 @@ if (wantTinker && !tinkerEnd && env.TINKER_END) {
 }
 const chat = (url, body, opts) => llmLayer.chat(url, body, opts);
 // Caches are keyed by the model that writes, so a better model never gets the older model's answers.
+const noTinker = () => !llmLayer.status().provider.startsWith('tinker');
 const named = llmLayer.useTinker ? { ...llm, model: llmLayer.model(''), models: tinkerModels } : llm;
 console.log(`model calls: ${llmLayer.status().provider} (${llmLayer.status().model})${llmLayer.useTinker ? `, key ${env.TINKER_API_KEY ? 'set' : 'missing'}` : ''}`);
 // Turkish via English helps the small local model; a strong model translates directly (PIVOT=en|off).
@@ -184,8 +185,8 @@ const handler = createHandler({
   nlpStatus: info,
   translate: translateHandler,
   define: llmOn ? createDefineHandler({ llm: named, cacheDir: defineCacheDir, chat, sources, glossDir: cacheDir, liveGloss: env.LIVE_GLOSS !== '0',
-    dictionary: (lang, form) => db.dict(lang, form), dictionaryFirst: () => !llmLayer.status().provider.startsWith('tinker') }) : null,
-  sentence: llmOn ? createSentenceHandler({ llm: named, cacheDir: defineCacheDir, chat, sources, pivot }) : null,
+    dictionary: (lang, form) => db.dict(lang, form), dictionaryFirst: noTinker }) : null,
+  sentence: llmOn ? createSentenceHandler({ llm: named, cacheDir: defineCacheDir, chat, sources, pivot, dictionary: (lang, form) => db.dict(lang, form), dictionaryFirst: noTinker }) : null,
   llmStatus: llmOn ? async () => { const local = await ollamaStatus(llm); return { ok: llmLayer.useTinker || local.ok, ...llmLayer.status(), local }; } : null,
   appConfig: { pivot },
   run,

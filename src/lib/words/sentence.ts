@@ -53,7 +53,7 @@ export async function translateSentence(opts: { source: SentenceSource; to: stri
 }
 
 /** A sentence word for word: each word with its meaning in the sentence, and the groups that mean something together. */
-export interface WordForWord { words: [string, string][]; groups: { words: string[]; l: string; m: string }[]; lit: string }
+export interface WordForWord { words: [string, string][]; groups: { words: string[]; l: string; m: string }[]; lit: string; dict?: boolean }
 
 export async function wordForWord(opts: { source: { libraryId: string; text: string }; to: string; signal?: AbortSignal; fetchImpl?: typeof fetch }): Promise<WordForWord> {
   const doFetch = opts.fetchImpl ?? fetch.bind(globalThis);
@@ -69,5 +69,6 @@ export async function wordForWord(opts: { source: { libraryId: string; text: str
     words: body.words.filter((w) => Array.isArray(w)).map((w) => [str(w[0]), str(w[1])] as [string, string]),
     groups: (Array.isArray(body.groups) ? body.groups : []).map((g) => ({ words: Array.isArray(g?.words) ? g.words.map(str) : [], l: str(g?.l), m: str(g?.m) })),
     lit: str(body.lit),
+    dict: body.dict === true,
   };
 }

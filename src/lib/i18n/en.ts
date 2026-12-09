@@ -530,6 +530,7 @@ export const en: Record<MessageKey, string> = {
   'read.panel.viaEnglish': 'Turkish translations are made via English; the English is shown too.',
   'read.sentence.n': 'Sentence {n} / {total}',
   'read.listen.stop': 'Stop',
+  'read.wfw.dict': 'First dictionary meanings, not chosen for this sentence.',
   'read.wfw': 'Word for word',
   'read.wfw.loading': 'Matching the words…',
   'rec.start': 'Record yourself',

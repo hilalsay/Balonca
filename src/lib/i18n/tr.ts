@@ -528,6 +528,7 @@ export const tr = {
   'read.panel.viaEnglish': 'Türkçe çeviriler önce İngilizceye çevrilerek yapılır; İngilizcesi de gösterilir.',
   'read.sentence.n': 'Cümle {n} / {total}',
   'read.listen.stop': 'Durdur',
+  'read.wfw.dict': 'Sözlükteki ilk anlamlar; bu cümleye göre seçilmedi.',
   'read.wfw': 'Kelimesi kelimesine',
   'read.wfw.loading': 'Kelimeler eşleştiriliyor…',
   'rec.start': 'Sesini kaydet',

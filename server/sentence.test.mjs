@@ -92,3 +92,12 @@ test('answers a sentence word for word, once per sentence', async () => {
   expect(b.body).toEqual(a.body);
   expect(calls).toBe(1);
 });
+
+test('without Tinker, word for word comes from the dictionary at once, and says so', async () => {
+  const { user, sources } = world();
+  const chat = async () => { throw new Error('no model call expected'); };
+  const dict = { hoe: { tr: ['nasıl'] }, gaat: { tr: ['gider'] }, het: { tr: ['o'] } };
+  const h = createSentenceHandler({ llm, chat, sources, dictionary: (_l, w) => dict[w] ?? null, dictionaryFirst: () => true });
+  const r = res(); await h(req({ libraryId: 'doc1', text: 'Hoe gaat het met je?', to: 'tr', lit: true }), r, '?', user);
+  expect(r.body).toEqual({ words: [['Hoe', 'nasıl'], ['gaat', 'gider'], ['het', 'o'], ['met', ''], ['je', '']], groups: [], lit: '', dict: true });
+});

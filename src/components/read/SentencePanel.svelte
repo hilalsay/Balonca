@@ -137,6 +137,7 @@
           <div class="wfw" aria-label={t('read.wfw')}>
             {#each wfw.words as [w, m]}<span class="pair"><b lang={doc.lang}>{w}</b><small lang={to}>{m}</small></span>{/each}
           </div>
+          {#if wfw.dict}<p class="muted dictnote">{t('read.wfw.dict')}</p>{/if}
           {#each wfw.groups as g}<p class="grp"><span class="muted">{t('pop.group')}</span> <b lang={doc.lang}>{g.l}</b> = <span lang={to}>{g.m}</span></p>{/each}
         {/if}
       {/if}
@@ -188,6 +189,7 @@
   .eq i:nth-child(2) { animation-delay: -0.3s; } .eq i:nth-child(3) { animation-delay: -0.6s; }
   @keyframes eq { 0%, 100% { height: 4px; } 50% { height: 14px; } }
   @media (prefers-reduced-motion: reduce) { .eq i { animation: none; height: 10px; } }
+  .dictnote { font-size: 0.8rem; margin: 4px 0 0; }
   .wfw { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; }
   .pair { display: inline-grid; justify-items: center; padding: 4px 8px; border-radius: 10px; background: var(--surface-2); }
   .pair b { font-weight: 800; }
