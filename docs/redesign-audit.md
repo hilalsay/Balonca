@@ -145,3 +145,27 @@ every colour through tokens.
    - add `--st-new / --st-learning / --st-known` and `--line-soft`;
    - `--muted` stays;
    - no other colour values change unless a contrast check fails.
+
+## Decisions made while building (calmer option chosen; please review)
+8. **Known words in text** are shown in `--muted` ink (5.6:1, so still readable), not faded with opacity. The ✓ is
+   only in cards and lists. New words get a *faint* dotted line, and only while "colour words" is on.
+9. **Meaning language**: when none is chosen, the word card and the reader use the translation language, then the
+   app's language, instead of asking first. The question still appears if none of them fits.
+10. **Watch on phones**: the "smaller video" toggle and the "bigger list" handle were removed; the transcript now has
+    the room. The handle still appears (as "back to video") when the Settings tab opens full screen.
+11. **Speed** on the player is one button that cycles 0.5× → 2×; the ⋯ menu keeps the full speed grid.
+12. **Grammar** in the sentence fold loads only when "Gramerini göster" is tapped (it was loaded for every opened
+    sentence). The translation still loads at once.
+13. **The video library is renamed "Video izle"** and is the Watch tab's start screen, with a paste-a-link field.
+14. **Review** is a focus screen on desktop too (the word list hides while you review).
+15. **Backup** moved from the word list to Settings → Veri. The word list keeps CSV export and "empty this bag".
+16. **Reading text default** went from 20 px to 22 px (only for people who never changed it).
+17. **Green** (`--good`, light) is a little darker (`#1b7a54`) so green text is ≥ 4.5:1 on tinted surfaces too.
+
+## Verification (9 December 2026)
+- `npm test`: 411 / 411 passed; `npm run check`: 0 errors, 0 warnings.
+- axe-core (WCAG 2 A/AA + best practice) on Home, Watch, word card, Read library, Reader + sentence fold, Words,
+  Review, Settings, Library, Help, Not found, at 390 and 1440 px, light and dark: no violations.
+- Tap-target script: nothing under 44 px except inline words in text (by design), and checkboxes or switches whose
+  whole row is the 44 px label.
+- Lighthouse itself was not run (it is not installed here); axe-core is the engine behind its accessibility score.
