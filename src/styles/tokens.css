@@ -20,7 +20,7 @@
 
   /* Word status: one system everywhere (transcript, reader, word card, list, legend). Never colour alone:
      new = dotted underline, learning = fill + solid underline, known = plain text + ✓ in cards. */
-  --st-new-line: #a79fc2;
+  --st-new-line: #bdb5d6;
   --st-learning-bg: color-mix(in srgb, var(--accent) 13%, transparent);
   --st-learning-line: color-mix(in srgb, var(--accent) 75%, transparent);
   --st-known: var(--good);
@@ -60,7 +60,7 @@
   --good: #52d6a0;
   --danger: #ff7a93;
   --line-soft: #2a2640;
-  --st-new-line: #7f789c;
+  --st-new-line: #5f5980;
   --st-learning-bg: color-mix(in srgb, var(--accent) 18%, transparent);
   --st-learning-line: color-mix(in srgb, var(--accent) 80%, transparent);
   --now-bg: color-mix(in srgb, var(--accent) 20%, transparent);

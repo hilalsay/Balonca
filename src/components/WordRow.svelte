@@ -44,7 +44,7 @@
         type="button"
         class="w"
         class:sv={status(tok.key) === 'learning'}
-        class:kn={status(tok.key) === 'known'}
+        class:nw={app.settings.colorWords && status(tok.key) === 'new'}
         class:open={wordPop.cur?.key === tok.key && wordPop.cur?.lang === lang && wordPop.cur?.ctx === text}
         class:heard={heard(tok.from, tok.text.length)}
         tabindex="-1"
@@ -64,9 +64,10 @@
   }
   .w:hover { background: var(--accent); color: var(--accent-ink); }
   .w:focus-visible { outline: 3px solid var(--pink); outline-offset: 1px; }
-  /* Saved words: a soft highlight with a solid line (a wavy red line looks like a spelling mistake). */
-  .w.sv { background: color-mix(in srgb, var(--accent) 12%, transparent); text-decoration: underline solid color-mix(in srgb, var(--accent) 70%, transparent); text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
-  .w.kn { opacity: 0.62; }
-  .w.open { background: var(--accent); color: var(--accent-ink); opacity: 1; }
-  .w.heard { background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: 0 2px 0 var(--accent); opacity: 1; }
+  /* Status (tokens.css): new = dotted line (only with "colour words"), learning = soft fill + solid line,
+     known = plain text. Never colour alone: the line style differs too. */
+  .w.nw { text-decoration: underline dotted var(--st-new-line); text-decoration-thickness: 1.5px; text-underline-offset: 0.26em; }
+  .w.sv { background: var(--st-learning-bg); text-decoration: underline solid var(--st-learning-line); text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
+  .w.open { background: var(--accent); color: var(--accent-ink); text-decoration: none; }
+  .w.heard { background: color-mix(in srgb, var(--accent) 24%, transparent); box-shadow: 0 2px 0 var(--accent); }
 </style>

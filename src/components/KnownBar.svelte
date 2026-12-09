@@ -33,7 +33,7 @@
     </div>
     {#if app.settings.colorWords}
       <div class="legend muted">
-        <span><i class="new"></i>{t('known.new')}</span><span><i class="learn"></i>{t('known.learn')}</span><span><i class="know"></i>{t('known.know')}</span>
+        <span><i class="new" aria-hidden="true"></i>{t('known.new')}</span><span><i class="learn" aria-hidden="true"></i>{t('known.learn')}</span><span><i class="know" aria-hidden="true"></i>{t('known.know')}</span>
         {#if !counts.known && !counts.learning}<span class="tip">{t('known.tip')}</span>{/if}
       </div>
     {/if}
@@ -47,18 +47,20 @@
   .learning { color: var(--muted); }
   .bar { display: flex; height: 6px; border-radius: 99px; overflow: hidden; background: var(--surface-2); }
   .bar .k { background: var(--good); transition: width 0.3s; }
-  .bar .l { background: var(--pink); transition: width 0.3s; }
+  .bar .l { background: var(--st-learning-line); transition: width 0.3s; }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.78rem; align-items: center; }
   .legend span { display: inline-flex; align-items: center; gap: 5px; }
-  i { display: inline-block; width: 18px; height: 0.8em; border-radius: 3px; }
-  i.new { border-bottom: 2px solid var(--muted); opacity: 0.6; height: 0.4em; border-radius: 0; }
-  i.learn { border-bottom: 2px dashed var(--pink); height: 0.4em; border-radius: 0; }
-  i.know { background: var(--good); opacity: 0.45; }
+  /* Samples of how words look in the text (tokens.css status system). */
+  i { font-style: normal; font-weight: 700; color: var(--text); padding: 0 2px; }
+  i::before { content: 'Aa'; }
+  i.new { text-decoration: underline dotted var(--st-new-line); text-decoration-thickness: 2px; text-underline-offset: 0.26em; }
+  i.learn { background: var(--st-learning-bg); text-decoration: underline solid var(--st-learning-line); text-decoration-thickness: 2px; text-underline-offset: 0.24em; border-radius: 3px; }
   .tip { flex-basis: 100%; }
   @media (max-width: 760px) {
     .kb { font-size: 0.8rem; gap: 3px; }
     .legend { display: none; } /* phones: one line plus the bar; the colours explain themselves */
     .kb { padding-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .learning { display: none; } /* phones: one short line */
     .line { flex: 1 1 auto; min-width: 0; } /* wraps with very large text */
     .bar { flex: 1; min-width: 40px; }
   }
