@@ -22,6 +22,8 @@
   let more = $state(false);
 
   const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
+  /** One tap: the next speed (0.5 → … → 2 → 0.5). */
+  const cycleRate = () => player.setRate(RATES[(RATES.indexOf(player.rate) + 1) % RATES.length] ?? 1);
   const fmt = (s: number) => {
     s = Math.max(0, Math.floor(s));
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
@@ -136,20 +138,21 @@
       />
       <span class="time" aria-hidden="true">{fmt(player.duration)}</span>
     </div>
-    <div class="buttons">
-      <button onclick={() => player.jump(-1)} aria-label={t('ctl.prev')} title={t('ctl.prev')}><Icon name="prev" /></button>
+    <div class="buttons" role="toolbar" aria-label={t('ctl.bar')}>
+      <button class="ghost" onclick={() => player.jump(-1)} aria-label={t('ctl.prev')} title="{t('ctl.prev')} (←)"><Icon name="prev" /></button>
+      <button class="ghost toggle" aria-pressed={player.loop} onclick={() => (player.loop = !player.loop)} aria-label={t('ctl.loop')} title="{t('ctl.loop')} (R)"><Icon name="repeat" /></button>
       <button class="primary play" onclick={() => player.toggle()} aria-label={player.playing ? t('ctl.pause') : t('ctl.play')}>
         <Icon name={player.playing ? 'pause' : 'play'} fill />
       </button>
-      <button onclick={() => player.jump(1)} aria-label={t('ctl.next')} title={t('ctl.next')}><Icon name="next" /></button>
-      <button class="toggle" aria-pressed={player.loop} onclick={() => (player.loop = !player.loop)} aria-label={t('ctl.loop')} title="{t('ctl.loop')} (R)"><Icon name="repeat" /></button>
-      <button class="spacer" onclick={toggleFullscreen} aria-label={isFull ? t('ctl.exitFullscreen') : t('ctl.fullscreen')} title="{t('ctl.fullscreen')} (F)">
+      <button class="ghost" onclick={() => player.jump(1)} aria-label={t('ctl.next')} title="{t('ctl.next')} (→)"><Icon name="next" /></button>
+      <button class="ghost rate" onclick={cycleRate} aria-label={t('ctl.speedIs', { n: player.rate })} title={t('ctl.speed')}>{player.rate}×</button>
+      <button class="ghost wide-only" onclick={toggleFullscreen} aria-label={isFull ? t('ctl.exitFullscreen') : t('ctl.fullscreen')} title="{t('ctl.fullscreen')} (F)">
         <Icon name={isFull ? 'shrink' : 'expand'} />
       </button>
-      <!-- Less used: speed, subtitle place and size, another video -->
+      <!-- Less used: subtitle place and size, fullscreen on phones, another video -->
       <div class="more">
-        <button class="more-btn" class:on={more} aria-expanded={more} aria-haspopup="menu" onclick={() => (more = !more)} aria-label={t('more.menu')} title={t('more.menu')}>
-          ⋯{#if player.rate !== 1}<small class="rate-tag">{player.rate}×</small>{/if}
+        <button class="ghost more-btn" class:on={more} aria-expanded={more} aria-haspopup="menu" onclick={() => (more = !more)} aria-label={t('more.menu')} title={t('more.menu')}>
+          <Icon name="more" size={26} />
         </button>
         {#if more}
           <div class="menu" role="menu">
@@ -158,8 +161,10 @@
               {#each RATES as r}<button role="menuitemradio" aria-checked={player.rate === r} class:on={player.rate === r} onclick={() => { player.setRate(r); }}>{r}×</button>{/each}
             </div>
             <button role="menuitem" class="item" onclick={() => { more = false; player.pause(); subAdjust.on = true; }}><span class="aa-ic" aria-hidden="true">Aa</span> {t('subadj.open')}</button>
+            <button role="menuitem" class="item narrow-only" onclick={() => { more = false; toggleFullscreen(); }}><Icon name={isFull ? 'shrink' : 'expand'} /> {isFull ? t('ctl.exitFullscreen') : t('ctl.fullscreen')}</button>
             {#if onlink && !isFull}
               <button role="menuitem" class="item" onclick={() => { more = false; onlink?.(); }}><Icon name="link" /> {t('watch.change')}</button>
+              <a role="menuitem" class="item" href="#/kutuphane" onclick={() => (more = false)}><Icon name="library" /> {t('watch.fromLibrary')}</a>
             {/if}
           </div>
         {/if}
@@ -170,16 +175,16 @@
 
 <style>
   .more { position: relative; }
-  .more-btn { position: relative; font-size: 1.3rem; font-weight: 800; line-height: 1; }
-  .more-btn.on { border-color: var(--accent); color: var(--accent); }
-  .rate-tag { position: absolute; top: -8px; right: -6px; font: 800 0.65rem var(--font-body); background: var(--accent); color: var(--accent-ink); border-radius: 99px; padding: 1px 5px; }
+  .more-btn.on { background: var(--accent-soft); color: var(--accent); }
   .menu { position: absolute; z-index: 30; right: 0; bottom: calc(100% + 8px); width: min(300px, calc(100vw - 24px)); display: grid; gap: 8px; padding: 12px;
     background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-lg); }
   .menu-h { margin: 0; font-weight: 800; font-size: 0.9rem; }
   .rates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .rates button { min-height: 44px; padding: 0; font-weight: 700; }
   .rates .on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  .item { display: flex !important; align-items: center; gap: 10px; justify-content: flex-start !important; min-height: 48px; padding: 0 12px !important; font-weight: 700; text-align: left; }
+  .item { display: flex !important; align-items: center; gap: 10px; justify-content: flex-start !important; min-height: 48px; padding: 0 12px !important; font-weight: 700; text-align: left;
+    border: 0; border-radius: 10px; background: transparent; color: var(--text); text-decoration: none; }
+  .item:hover { background: var(--surface-2); }
   .aa-ic { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font: 800 0.75rem var(--font-display); }
   .wrap { display: grid; gap: var(--space-2); }
   .stage { position: relative; background: #000; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-lg); }
@@ -204,29 +209,38 @@
   .adj-hint { margin: 0; padding: 3px 10px; border-radius: 99px; background: rgb(0 0 0 / 0.6); color: #fff; font-size: 0.82rem; pointer-events: none; }
   .controls { display: grid; gap: var(--space-2); }
   .seek { display: flex; align-items: center; gap: var(--space-2); }
-  .seek input { flex: 1; min-width: 0; accent-color: var(--accent); min-height: 32px; }
+  .seek input { flex: 1; min-width: 0; accent-color: var(--accent); min-height: 44px; }
   .time { font-family: var(--font-display); font-variant-numeric: tabular-nums; font-size: 0.85rem; color: var(--muted); min-width: 3.2rem; text-align: center; }
-  .buttons { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
-  .buttons button { min-width: 44px; padding: 0 12px; display: inline-grid; place-items: center; }
-  .play { min-width: 56px !important; }
-  .toggle[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-  .spacer { margin-left: auto; }
+  .buttons { display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
+  .buttons button { min-width: 48px; padding: 0 12px; display: inline-grid; place-items: center; border-radius: 99px; color: var(--text); }
+  .buttons .play { min-width: 64px; min-height: 48px; color: var(--accent-ink); }
+  .rate { font: 800 0.95rem var(--font-display); font-variant-numeric: tabular-nums; min-width: 56px !important; }
+  .toggle[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); }
+  .narrow-only { display: none !important; }
 
   @media (max-width: 760px) {
     .wrap { gap: 4px; }
     .stage { border-radius: 14px; }
-    .seek input { min-height: 28px; }
     .time { min-width: 2.6rem; font-size: 0.78rem; }
     /* every control shares the row, so it fits any phone width (no fixed minimums that push the page wider) */
-    .buttons { gap: 6px; flex-wrap: nowrap; }
+    .buttons { gap: 4px; justify-content: space-between; }
     .buttons > * { flex: 1 1 0; min-width: 0 !important; }
-    .buttons button { min-height: 44px; padding: 0; }
-    .buttons .play { flex-grow: 1.4; }
-    .spacer { margin-left: 0; }
+    .buttons button { min-height: 48px; padding: 0; width: 100%; }
+    .buttons .play { flex-grow: 1.3; }
+    .more-btn { width: 100%; }
+    .wide-only { display: none !important; }
+    .narrow-only { display: flex !important; }
     .adjust { padding: 6px; gap: 4px; }
     .adj-bar { gap: 4px; padding: 4px; }
     .adj-bar button { min-height: 34px; min-width: 34px; padding: 0 8px; font-size: 0.92rem; }
     .adj-hint { font-size: 0.75rem; }
+  }
+  /* Phones held upright: the buttons sit in a bar above the tab bar, under the thumb. */
+  @media (max-width: 760px) and (orientation: portrait) {
+    .wrap:not(.full) .buttons { position: fixed; z-index: 39; left: 0; right: 0; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      height: var(--ctl-h); padding: 4px var(--space-3); background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(12px); border-top: 1px solid var(--line-soft); }
+    .wrap:not(.full) .menu { bottom: calc(100% + 10px); }
   }
   /* Phones held sideways: the video is sized by the height that is left, next to the tabs. */
   @media (max-width: 760px) and (orientation: landscape) {
@@ -234,9 +248,11 @@
   }
   .wrap.full { position: fixed; inset: 0; z-index: 100; background: #000; padding: 0; gap: 0; grid-template-rows: 1fr auto; }
   .wrap.full .stage { aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+  .wrap.full .buttons button:not(.primary) { color: #fff; }
   .wrap.full .controls { background: #14111f; padding: var(--space-2) var(--space-3); padding-bottom: max(var(--space-2), env(safe-area-inset-bottom)); color: #fff; }
   .wrap.full .time { color: #cfc8e8; }
   .wrap:fullscreen { background: #000; grid-template-rows: 1fr auto; gap: 0; }
   .wrap:fullscreen .stage { aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+  .wrap:fullscreen .buttons button:not(.primary) { color: #fff; }
   .wrap:fullscreen .controls { background: #14111f; padding: var(--space-2) var(--space-3); color: #fff; }
 </style>

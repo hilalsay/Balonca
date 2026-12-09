@@ -77,7 +77,7 @@
 {/if}
 
 <style>
-  .auto { display: grid; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--accent-soft); }
+  .auto { display: grid; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--surface-2); }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   li { display: flex; align-items: center; gap: var(--space-2); font-size: 0.92rem; }
   .txt { min-width: 0; }

@@ -5,6 +5,7 @@
   import SettingsPanel from '../components/SettingsPanel.svelte';
   import WordsMini from '../components/WordsMini.svelte';
   import Tabs from '../components/Tabs.svelte';
+  import Icon from '../components/Icon.svelte';
   import AutoStatus from '../components/AutoStatus.svelte';
   import { wordPop } from '../lib/wordpop.svelte';
   import { autoSubs } from '../lib/auto.svelte';
@@ -26,9 +27,6 @@
   let urlInput: HTMLInputElement;
   // Phones: the panel under the video can open full screen (and its height follows what the video leaves).
   let expanded = $state(false);
-  // Phones: a smaller video leaves more room for the transcript (remembered on this device).
-  let mini = $state(typeof localStorage !== 'undefined' && localStorage.getItem('balonca.miniVideo') === '1');
-  $effect(() => { try { localStorage.setItem('balonca.miniVideo', mini ? '1' : '0'); } catch { /* private mode */ } });
   let videoH = $state(0);
   $effect(() => { if (tour.active || subAdjust.on || router.route !== 'watch') expanded = false; }); // these need the video in view
   $effect(() => { if (tour.active || router.route !== 'watch') subAdjust.on = false; });
@@ -102,7 +100,8 @@
   });
 </script>
 
-<div class="watch" class:mini>
+<h1 class="sr-only">{t('nav.watch')}</h1>
+<div class="watch">
   <div class="video-col" bind:clientHeight={videoH}>
     <form class="url" class:folded={!!app.vid && !showUrl && !urlError} onsubmit={submit}>
       <label class="sr-only" for="yt-url">{t('watch.url.label')}</label>
@@ -110,6 +109,7 @@
       <button class="primary" type="submit">{t('watch.load')}</button>
     </form>
     {#if urlError}<p class="error" role="alert">{t('watch.badlink')}</p>{/if}
+    {#if !app.vid}<a class="btn lib" href="#/kutuphane"><Icon name="library" size={18} /> {t('watch.fromLibrary')}</a>{/if}
     {#if !app.storageOk}<p class="notice" role="status">{t('watch.nostorage')}</p>{/if}
     <VideoStage bind:this={stage} onlink={toggleUrl} />
     <AutoStatus />
@@ -117,15 +117,12 @@
 
 
   <aside class="card side" class:expanded style:--video-h="{videoH}px">
-    <div class="handle-row">
-      {#if !expanded}
-        <button class="handle small" onclick={() => (mini = !mini)} aria-pressed={mini}>{mini ? t('panel.bigVideo') : t('panel.miniVideo')}</button>
-      {/if}
+    {#if expanded}<div class="handle-row">
       <button class="handle" onclick={() => { expanded = !expanded; autoOpened = false; }} aria-expanded={expanded} aria-label={t(expanded ? 'panel.collapse' : 'panel.expand')} title={t(expanded ? 'panel.collapse' : 'panel.expand')}>
         <svg class="chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>{t(expanded ? 'panel.collapse.short' : 'panel.expand.short')}</span>
       </button>
-    </div>
+    </div>{/if}
     <Tabs {tabs} bind:active={tab} label={t('nav.watch')}>
       {#snippet panel(id)}
         {#if id === 'transcript'}<div class="transcript"><Transcript /></div>
@@ -143,8 +140,10 @@
   .url input { flex: 1; min-width: 0; }
   .url.folded { display: none; } /* once a video plays; ⋯ → "another video" brings it back */
   .error { color: var(--danger); margin: 0; font-weight: 700; }
+  .lib { justify-self: start; border-radius: 99px; }
   .notice { margin: 0; padding: var(--space-3); border-radius: var(--radius-sm); background: var(--accent-soft); }
   .side { padding: var(--space-3); min-width: 0; }
+  /* The tab bar of the side panel is its header: no frame inside the frame. */
   .transcript { height: min(68dvh, 720px); min-height: 320px; }
 
   @media (min-width: 901px) {
@@ -157,7 +156,7 @@
     .watch { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); }
     .video-col { position: static; flex: none; margin: 0; padding: 0; background: none; gap: 6px; }
     .side { display: flex; flex-direction: column; padding: 0 var(--space-2) var(--space-2); border-radius: 18px;
-      height: max(300px, calc(100dvh - var(--header-h, 0px) - var(--nav-h) - env(safe-area-inset-bottom) - var(--video-h) - var(--space-2) - 2 * var(--space-3))); }
+      height: max(300px, calc(100dvh - var(--header-h, 0px) - var(--nav-h) - var(--ctl-h) - env(safe-area-inset-bottom) - var(--video-h) - var(--space-2) - 2 * var(--space-3))); }
     .side :global(.tabs) { margin-bottom: var(--space-2); flex: none; }
     .side :global(.tabs button) { min-height: 44px; font-size: 0.95rem; }
     .side :global([role="tabpanel"]) { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
@@ -166,11 +165,10 @@
     .handle { all: unset; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 12px; border-radius: 99px; cursor: pointer;
       color: var(--muted); font-size: 0.82rem; font-weight: 700; background: var(--surface-2); -webkit-tap-highlight-color: transparent; }
     .handle .chev { width: 20px; height: 20px; }
-    .watch.mini .video-col { width: 62%; align-self: center; }
     .handle:focus-visible { outline: 2px solid var(--focus); border-radius: 8px; }
     .side.expanded { position: fixed; z-index: 45; left: 0; right: 0; top: 0; height: auto;
       bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-top: env(safe-area-inset-top);
-      border-radius: 0; box-shadow: none; animation: rise 0.2s ease-out; }
+      padding-left: var(--space-4); padding-right: var(--space-4); border-radius: 0; box-shadow: none; animation: rise 0.2s ease-out; }
     .side.expanded .handle { min-height: 34px; }
     .side.expanded .handle .chev { transform: rotate(180deg); }
   }

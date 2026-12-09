@@ -1,5 +1,6 @@
 <script lang="ts">
   import Mascot from './Mascot.svelte';
+  import Icon from './Icon.svelte';
   import { onMount } from 'svelte';
   import { t } from '../lib/i18n/index.svelte';
   import { router } from '../lib/router.svelte';
@@ -16,20 +17,21 @@
     ['home', 'nav.home'],
     ['watch', 'nav.watch'],
     ['read', 'nav.read'],
-    ['kutuphane', 'nav.library'],
     ['words', 'nav.words'],
-    ['ayarlar', 'nav.settings'],
-    ['help', 'nav.help'],
   ] as const;
+  // The library is where watching starts; Help is reached from Settings.
+  const current = (route: string) => router.route === route || (route === 'watch' && router.route === 'library');
+  const inSettings = $derived(router.route === 'settings' || router.route === 'help');
 </script>
 
 <header bind:this={el} class:on-watch={router.route === 'watch'}>
   <a class="logo" href="#/" aria-label="Balonca"><Mascot size={30} /><span>Balonca</span></a>
   <nav aria-label="Main">
     {#each links as [route, key]}
-      <a href={`#/${route === 'home' ? '' : route}`} aria-current={router.route === (route === 'ayarlar' ? 'settings' : route === 'kutuphane' ? 'library' : route) ? 'page' : undefined}>{t(key)}</a>
+      <a href={`#/${route === 'home' ? '' : route}`} aria-current={current(route) ? 'page' : undefined}>{t(key)}</a>
     {/each}
   </nav>
+  <a class="gear" href="#/ayarlar" aria-label={t('nav.settings')} title={t('nav.settings')} aria-current={inSettings ? 'page' : undefined}><Icon name="gear" size={22} /></a>
 </header>
 
 <style>
@@ -39,23 +41,28 @@
     padding: var(--space-2) var(--space-4);
     background: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-soft);
   }
   .logo { display: flex; align-items: center; min-height: 44px; gap: 6px; text-decoration: none; color: var(--text);
     font: 800 20px var(--font-display); }
   nav { display: flex; gap: 2px; margin-left: auto; overflow-x: auto; }
+  .gear { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--muted); flex: none; }
+  .gear:hover { color: var(--text); background: var(--surface-2); }
+  .gear[aria-current='page'] { color: var(--accent); background: var(--accent-soft); }
   nav a { padding: 10px 14px; border-radius: 99px; color: var(--muted); text-decoration: none; font-weight: 700; white-space: nowrap; }
   nav a:hover { color: var(--text); }
   nav a[aria-current='page'] { background: var(--accent-soft); color: var(--accent); }
   @media (max-width: 760px) {
     header { padding: 6px var(--space-3); padding-top: max(6px, env(safe-area-inset-top)); }
     nav { display: none; } /* the bottom tab bar takes over */
+    .gear { margin-left: auto; }
     .logo { font-size: 18px; }
   }
   /* Phones: the player gets the whole screen; the bottom tab bar has the navigation. */
   @media (max-width: 760px) and (orientation: portrait) { header.on-watch { display: none; } }
   @media (max-width: 760px) and (orientation: landscape) {
     nav { display: flex; margin-left: auto; }
+    .gear { margin-left: 0; }
     nav a { padding: 8px 10px; font-size: 0.9rem; }
   }
 </style>

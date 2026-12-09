@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '../components/EmptyState.svelte';
   import ReadLibrary from '../components/read/ReadLibrary.svelte';
   import Reader from '../components/read/Reader.svelte';
   import { router, readUrl } from '../lib/router.svelte';
@@ -14,15 +15,10 @@
 {#if doc}
   {#key doc.id}<Reader {doc} start={s} />{/key}
 {:else if id}
-  <div class="card missing">
-    <p>{t('read.missing')}</p>
-    <a href={readUrl()}>← {t('read.back')}</a>
-  </div>
+  <div class="card"><EmptyState title={t('state.textMissing.t')} text={t('read.missing')}><a class="btn primary" href={readUrl()}>{t('read.back')}</a></EmptyState></div>
 {:else}
   <ReadLibrary />
 {/if}
 
 <style>
-  .missing { display: grid; gap: var(--space-2); justify-items: start; }
-  .missing p { margin: 0; }
 </style>

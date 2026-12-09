@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../Icon.svelte';
   // Speaking practice: listen to the sentence, record yourself, then hear both one after the other. The recording
   // stays in this tab (never uploaded) and is played with Web Audio (the site's CSP allows no blob: media).
   import { t } from '../../lib/i18n/index.svelte';
@@ -68,11 +69,11 @@
     {#if phase === 'rec'}
       <button class="on" onclick={stop}><span class="dot" aria-hidden="true"></span> {t('rec.stop')}</button>
     {:else if phase === 'idle'}
-      <button onclick={start}>🎙 {t('rec.start')}</button>
+      <button onclick={start}>{t('rec.start')}</button>
     {:else}
-      <button onclick={compare} disabled={phase === 'playing'}>🔁 {t('rec.compare')}</button>
+      <button onclick={compare} disabled={phase === 'playing'}><Icon name="repeat" size={16} /> {t('rec.compare')}</button>
       <button onclick={mine} disabled={phase === 'playing'}>▶ {t('rec.mine')}</button>
-      <button onclick={start} disabled={phase === 'playing'}>🎙 {t('rec.again')}</button>
+      <button onclick={start} disabled={phase === 'playing'}>{t('rec.again')}</button>
     {/if}
     {#if error}<p class="err" role="alert">{error}</p>{/if}
   </div>

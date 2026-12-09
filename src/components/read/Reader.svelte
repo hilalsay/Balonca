@@ -8,6 +8,7 @@
   import ReadSettings from './ReadSettings.svelte';
   import { sync } from '../../lib/sync.svelte';
   import { app } from '../../lib/state.svelte';
+  import { meaningTarget } from '../../lib/settings';
   import { t, i18n } from '../../lib/i18n/index.svelte';
   import type { MessageKey } from '../../lib/i18n/tr';
   import { langName } from '../../lib/languages';
@@ -34,7 +35,7 @@
 
   // Sentences read: those before the current one (nothing read yet is 0 %, not "1 of 5").
   const progress = $derived(total ? Math.min(1, Math.max(doc.done, doc.pos) / total) : 0);
-  const transLang = $derived(app.settings.meaningLang && app.settings.meaningLang !== doc.lang ? app.settings.meaningLang : null);
+  const transLang = $derived(meaningTarget(app.settings, doc.lang, i18n.locale));
   const showTrans = $derived(app.settings.readTrans);
   const trans = $derived(transLang ? doc.trans?.[transLang] ?? [] : []);
   const job = $derived(textTranslator.job?.id === doc.id ? textTranslator.job : null);
@@ -47,7 +48,6 @@
       onLine: (i) => {
         finished = false;
         app.updateText(doc.id, { pos: i, done: Math.max(doc.done, i) });
-        if (sel !== null && !narrow) sel = i; // the side panel follows the reading on wide screens
         follow(i);
       },
       onEnd: () => { app.updateText(doc.id, { done: total }); finished = true; },
@@ -96,7 +96,7 @@
     sel = i;
     if (!speech.playing) speech.index = i;
     app.updateText(doc.id, { pos: i });
-    void tick().then(() => { if (narrow) scrollToS(i, true, 'start'); else follow(i); });
+    void tick().then(() => { const f = document.querySelector('.fold'); const r = f?.getBoundingClientRect(); if (r && (r.bottom > innerHeight - 140 || r.top < 80)) scrollToS(i, true, 'start'); });
   }
 
   const RATES = [0.6, 0.8, 1, 1.2];
@@ -135,11 +135,11 @@
 
 <svelte:window onkeydown={onkey} />
 
-<div class="reader" class:with-panel={sel !== null} class:narrow>
+<div class="reader">
   <div class="main" style:--read-size="{app.settings.readSize}px">
     <div class="top">
-      <a class="back" href={readUrl()}>← {t('read.back')}</a>
-      <button class="gear" onclick={() => (settingsOpen = true)} aria-label={t('read.settings')} title={t('read.settings')}>⚙<span class="long"> {t('read.settings.short')}</span></button>
+      <a class="back" href={readUrl()}><Icon name="back" size={18} /> {t('read.back')}</a>
+      <button class="gear" onclick={() => (settingsOpen = true)} aria-label={t('read.settings')} title={t('read.settings')}><Icon name="type" size={18} /><span class="long">{t('read.settings.short')}</span></button>
     </div>
     <h1 lang={doc.lang}>{doc.title || t('read.untitled')}</h1>
     <p class="meta muted">{langName(doc.lang, i18n.locale)} · {t('read.sentences', { n: total })} · {t('read.progress', { n: Math.round(progress * 100) })}</p>
@@ -149,10 +149,10 @@
       <div class="hint" role="note">
         <strong>{t('read.hint.title')}</strong>
         <ul>
-          <li><span aria-hidden="true">👆</span> {t('read.hint.word')}</li>
+          <li><span class="hi" aria-hidden="true"><Icon name="plus" size={18} /></span> {t('read.hint.word')}</li>
           <li><span class="hi" aria-hidden="true"><Icon name="bubble" size={18} /></span> {t('read.hint.sentence')}</li>
-          <li><span aria-hidden="true">▶</span> {readable ? t('read.hint.play') : t('read.noVoice')}</li>
-          <li><span aria-hidden="true">⚙</span> {t('read.hint.settings')}</li>
+          <li><span class="hi" aria-hidden="true"><Icon name="play" size={16} fill /></span> {readable ? t('read.hint.play') : t('read.noVoice')}</li>
+          <li><span class="hi" aria-hidden="true"><Icon name="type" size={18} /></span> {t('read.hint.settings')}</li>
         </ul>
         <button class="primary" onclick={() => app.setSetting('readHint', false)}>{t('read.hint.ok')}</button>
       </div>
@@ -172,18 +172,20 @@
 
     <article class="text" class:lines={showTrans && !!transLang} class:hide={app.settings.readHide} lang={doc.lang}>
       {#each pars as p}
-        <p>
-          {#each p.sentences as s (s.i)}<span class="s" id="s-{s.i}" class:cur={speech.index === s.i && (speech.playing || speech.loading)} class:at={speech.index === s.i} class:sel={sel === s.i}>{#if app.settings.readHide && !seen(s.i)}<button class="veil" onclick={() => (revealed[s.i] = true)} aria-label={t('read.reveal')}><span aria-hidden="true">{s.text}</span></button>{:else}<WordRow text={s.text} lang={doc.lang} doc={doc.id} at={() => s.i} hl={speech.index === s.i ? speech.word : null} explain={() => select(s.i)} />{/if}<button class="sb" class:on={sel === s.i} onclick={() => select(s.i)} aria-label={t('read.sentence.open', { n: s.i + 1 })} title={t('read.sentence.open', { n: s.i + 1 })}><Icon name="bubble" size={18} /></button>{#if showTrans && transLang}<span class="st" lang={transLang}>{trans[s.i] ?? (job ? '…' : '')}</span>{/if}</span>{' '}{/each}
-        </p>
+        <div class="para">
+          {#each p.sentences as s (s.i)}<span class="s" id="s-{s.i}" class:cur={speech.index === s.i && (speech.playing || speech.loading)} class:at={speech.index === s.i && !speech.playing} class:sel={sel === s.i}>{#if app.settings.readHide && !seen(s.i)}<button class="veil" onclick={() => (revealed[s.i] = true)} aria-label={t('read.reveal')}><span aria-hidden="true">{s.text}</span></button>{:else}<WordRow text={s.text} lang={doc.lang} doc={doc.id} at={() => s.i} hl={speech.index === s.i ? speech.word : null} explain={() => select(s.i)} />{/if}<button class="sb" class:on={sel === s.i} onclick={() => (sel === s.i ? (sel = null) : select(s.i))} aria-expanded={sel === s.i} aria-label={t('read.sentence.open', { n: s.i + 1 })} title={t('read.sentence.open', { n: s.i + 1 })}><Icon name="bubble" size={18} /></button>{#if showTrans && transLang}<span class="st" lang={transLang}>{trans[s.i] ?? (job ? '…' : '')}</span>{/if}</span>{#if sel === s.i}<div class="fold" aria-label={t('read.sentence.panel')} role="region">
+            <SentencePanel {doc} {sents} i={s.i} inline onclose={() => (sel = null)} onmove={select} onplay={(from) => { speech.play(from); }} />
+          </div>{/if}{' '}{/each}
+        </div>
       {/each}
     </article>
 
     {#if finished || progress >= 1}
       <div class="end">
-        <strong>🎉 {t('read.end.title')}</strong>
+        <strong>{t('read.end.title')}</strong>
         <span class="muted">{t('read.end.desc')}</span>
         <div class="end-actions">
-          <a class="go" href="#/words">{t('read.end.words')}</a>
+          <a class="btn primary" href="#/words">{t('read.end.words')}</a>
           {#if readable}<button onclick={() => { finished = false; speech.play(0); }}>↺ {t('read.end.again')}</button>{/if}
         </div>
       </div>
@@ -199,108 +201,93 @@
         <button class="ctl" onclick={() => speech.step(1)} disabled={here >= total - 1} aria-label={t('read.nextSentence')}><Icon name="next" size={20} /></button>
         <span class="where" aria-live="off">{here + 1}<span class="muted">/{total}</span></span>
         <span class="grow"></span>
+        <button class="chip" class:on={sel === here} aria-pressed={sel === here} onclick={() => (sel === here ? (sel = null) : select(here))} aria-label={t('read.sentence.open', { n: here + 1 })} title={t('read.sentence.open', { n: here + 1 })}><Icon name="bubble" size={20} /></button>
         <button class="chip rate" onclick={cycleRate} aria-label={t('read.set.rate')} title={t('read.set.rate')}>{app.settings.readRate === 1 ? '1×' : `${app.settings.readRate}×`}</button>
         <button class="chip" class:on={app.settings.readLoop} aria-pressed={app.settings.readLoop} onclick={() => app.setSetting('readLoop', !app.settings.readLoop)} aria-label={t('read.set.loop')} title={t('read.set.loop')}><Icon name="repeat" size={18} /></button>
       {:else}
         <span class="novoice">{t('read.noVoice.short')}</span><span class="grow"></span>
       {/if}
-      <button class="chip" onclick={() => (settingsOpen = true)} aria-label={t('read.settings')} title={t('read.settings')}>⚙</button>
+      <button class="chip" onclick={() => (settingsOpen = true)} aria-label={t('read.settings')} title={t('read.settings')}><Icon name="type" size={20} /></button>
     </div>
     {#if speech.problem}<p class="problem" role="alert">{t(`read.problem.${speech.problem}` as MessageKey)}</p>{/if}
   </div>
 
-  {#if sel !== null}
-    <aside class="panel" class:sheet={narrow} aria-label={t('read.sentence.panel')}>
-      <SentencePanel {doc} {sents} i={sel} onclose={() => (sel = null)} onmove={select}
-        onplay={(from) => { speech.play(from); if (narrow) sel = null; }} />
-    </aside>
-  {:else if !narrow}
-    <aside class="panel idle">
-      <p class="big" aria-hidden="true"><Icon name="bubble" size={40} /></p>
-      <p><strong>{t('read.panel.empty.t')}</strong></p>
-      <p class="muted">{t('read.panel.empty.d')}</p>
-      {#if viaEnglish(doc.lang, 'tr') && transLang === 'tr'}<p class="muted small">{t('read.panel.viaEnglish')}</p>{/if}
-    </aside>
-  {/if}
 </div>
 
 {#if settingsOpen}<ReadSettings lang={doc.lang} doc={doc.id} sample={sents[here]?.text ?? ''} onclose={() => (settingsOpen = false)} />{/if}
 
 <style>
-  .reader { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--space-5); align-items: start; }
-  .main { min-width: 0; display: grid; gap: var(--space-3); }
+  .reader { max-width: 46rem; margin: 0 auto; }
+  .main { min-width: 0; display: grid; gap: var(--space-3); padding-bottom: 110px; }
   .top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-  .back { font-weight: 700; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
-  .gear { min-height: 44px; border-radius: 99px; padding: 0 14px; font-weight: 700; }
-  h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.1rem); overflow-wrap: anywhere; }
+  .back { font-weight: 700; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+  .gear { min-height: 44px; border-radius: 99px; padding: 0 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+  h1 { margin: var(--space-2) 0 0; font-size: clamp(1.6rem, 4.5vw, 2.3rem); overflow-wrap: anywhere; }
   .meta { margin: 0; }
-  .hint { display: grid; gap: 6px; padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--accent-soft); }
+  .hint { display: grid; gap: 6px; padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--surface-2); }
   .hint ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
   .hint li { display: flex; gap: 8px; }
   .hint button { justify-self: start; min-height: 44px; border-radius: 99px; padding: 0 18px; margin-top: 4px; }
   .notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--surface-2); }
   .notice.err { color: var(--danger); font-weight: 700; }
 
-  .text { font-size: var(--read-size); line-height: 1.8; max-width: 44rem; padding: var(--space-4) var(--space-5); background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow, 0 2px 12px rgb(0 0 0 / 0.05)); }
-  .text p { margin: 0 0 0.9em; }
-  .text p:last-child { margin-bottom: 0; }
-  .s { border-radius: 0.3em; transition: background 0.2s; scroll-margin-top: 80px; scroll-margin-bottom: 120px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  .s.at { background: color-mix(in srgb, var(--accent) 7%, transparent); }
-  .s.cur { background: color-mix(in srgb, var(--accent) 14%, transparent); }
-  .s.sel { background: color-mix(in srgb, var(--pink) 24%, transparent); }
-  .sb { all: unset; cursor: pointer; display: inline-block; line-height: 0; vertical-align: -0.1em; padding: 6px 4px; margin: -6px -2px -6px 1px; border-radius: 99px; color: var(--accent); opacity: 0.5; transition: opacity 0.15s, transform 0.15s; touch-action: manipulation; }
-  .sb:hover, .sb:focus-visible, .sb.on, .s.cur .sb, .s.sel .sb { opacity: 1; }
-  .sb:hover { transform: scale(1.15); }
+  /* The page itself is the paper: no card, a comfortable measure (about 65 characters), generous leading. */
+  .text { font-size: var(--read-size); line-height: 1.85; max-width: 66ch; margin-top: var(--space-3); }
+  .para { margin: 0 0 1em; }
+  .para:last-child { margin-bottom: 0; }
+  .s { border-radius: 0.3em; padding: 0.08em 0; transition: background 0.2s; scroll-margin-top: 90px; scroll-margin-bottom: 140px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .s.at { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  .s.cur { background: var(--now-bg); box-shadow: none; }
+  .s.sel { background: var(--surface-2); }
+  .s.cur.sel { background: var(--now-bg); }
+  /* The sentence button: quiet until wanted. Shown on hover (mouse), on the sentence being read, and when open. */
+  .sb { all: unset; cursor: pointer; display: inline-block; line-height: 0; vertical-align: -0.1em; padding: 6px 4px; margin: -6px -2px -6px 2px; border-radius: 99px; color: var(--accent); opacity: 0; transition: opacity 0.15s; touch-action: manipulation; }
+  .s:hover .sb, .sb:focus-visible, .sb.on, .s.cur .sb, .s.at .sb, .s.sel .sb { opacity: 1; }
+  @media (hover: none) { .sb { opacity: 0.35; } }
+  /* The first sentence keeps its button in view, so people (and the tour) find it. */
+  .para:first-child .s:first-child .sb { opacity: 0.7; }
   .sb:focus-visible { outline: 3px solid var(--focus); }
   .lines .s { display: block; margin-bottom: 0.7em; padding: 2px 4px; }
   .st { display: block; font-size: 0.8em; line-height: 1.5; color: var(--muted); font-style: italic; }
   .veil { all: unset; cursor: pointer; filter: blur(0.32em); user-select: none; -webkit-user-select: none; }
   .veil:focus-visible { outline: 3px solid var(--focus); filter: blur(0.2em); }
+  /* Translation, word for word and grammar fold open right under the sentence. */
+  .fold { display: block; margin: 0.5em 0 0.9em; font-size: 1rem; line-height: 1.5; padding: var(--space-3) var(--space-4); border-radius: var(--radius);
+    background: var(--surface); box-shadow: var(--shadow-lg); border: 1px solid var(--card-border); animation: unfold 0.18s ease-out; }
+  @keyframes unfold { from { opacity: 0; transform: translateY(-4px); } }
 
-  .end { display: grid; gap: 6px; justify-items: start; padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: color-mix(in srgb, var(--good) 12%, var(--surface)); }
+  .end { display: grid; gap: 6px; justify-items: start; padding: var(--space-4); border-radius: var(--radius); background: color-mix(in srgb, var(--good) 12%, var(--surface)); }
   .end-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: 4px; }
   .end-actions > * { min-height: 44px; border-radius: 99px; padding: 0 18px; display: inline-flex; align-items: center; }
-  .end-actions .go { background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 800; }
 
   .bar { position: sticky; bottom: var(--space-3); z-index: 20; display: flex; align-items: center; gap: 6px; padding: 8px 10px; overflow: hidden;
-    background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 8px 30px rgb(20 10 50 / 0.15); }
+    background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(10px); border: 1px solid var(--card-border); border-radius: 20px; box-shadow: var(--shadow-lg); }
   .prog { position: absolute; left: 0; top: 0; height: 3px; background: var(--accent); transition: width 0.3s; }
-  .ctl { min-width: 44px; min-height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+  .ctl { min-width: 44px; min-height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; border-color: transparent; background: transparent; }
+  .ctl:hover:not(:disabled) { background: var(--surface-2); }
   .ctl.play { min-width: 54px; min-height: 54px; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .ctl.play:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
   .where { font: 800 0.95rem var(--font-display); margin-left: 4px; white-space: nowrap; }
   .grow { flex: 1; }
-  .chip { min-height: 44px; min-width: 44px; border-radius: 99px; padding: 0 10px; font-weight: 800; display: grid; place-items: center; }
-  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .chip { min-height: 44px; min-width: 44px; border-radius: 99px; padding: 0 10px; font-weight: 800; display: grid; place-items: center; border-color: transparent; background: transparent; }
+  .chip:hover:not(:disabled) { background: var(--surface-2); }
+  .chip.on { background: var(--accent-soft); color: var(--accent); }
   .novoice { font-size: 0.88rem; color: var(--muted); padding-left: 6px; }
   .problem { margin: 0; color: var(--danger); font-weight: 700; font-size: 0.9rem; }
 
-  .panel { position: sticky; top: calc(var(--header-h, 64px) + var(--space-3)); max-height: calc(100dvh - var(--header-h, 64px) - 2 * var(--space-3));
-    display: flex; flex-direction: column; padding: var(--space-3) var(--space-4); background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-lg, 0 10px 30px rgb(0 0 0 / 0.1)); }
-  .panel.idle { text-align: center; display: grid; gap: 4px; padding: var(--space-5) var(--space-4); }
-  .panel.idle p { margin: 0; }
-  .big { font-size: 2rem; display: grid; place-items: center; color: var(--accent); }
   .hi { color: var(--accent); display: inline-grid; place-items: center; }
-  .small { font-size: 0.82rem; }
   .spin { width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid var(--accent); border-right-color: transparent; animation: spin 0.9s linear infinite; display: inline-block; flex: none; }
   .spin.light { width: 1.4rem; height: 1.4rem; border-color: var(--accent-ink); border-right-color: transparent; }
   .link { all: unset; cursor: pointer; color: var(--accent); text-decoration: underline; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
   @media (max-width: 900px) {
-    .reader { display: block; }
-    .main { padding-bottom: 96px; }
-    .with-panel .main { padding-bottom: 64dvh; }
     .bar { position: fixed; left: var(--space-2); right: var(--space-2); bottom: calc(var(--nav-h, 0px) + env(safe-area-inset-bottom) + var(--space-2)); z-index: 35; }
-    .panel.sheet { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 46; max-height: 62dvh; border-radius: 22px 22px 0 0;
-      padding: 10px var(--space-4) max(var(--space-3), env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgb(20 10 50 / 0.25); animation: sheet 0.2s ease-out; }
-    .panel.sheet::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto 8px; border-radius: 99px; background: var(--line); flex: none; }
-    .text { padding: var(--space-3) var(--space-3); }
+    .fold { margin-left: calc(-1 * var(--space-2)); margin-right: calc(-1 * var(--space-2)); padding: var(--space-3); }
   }
-  @media (min-width: 901px) and (max-width: 1100px) { .reader { grid-template-columns: minmax(0, 1fr) 330px; gap: var(--space-4); } }
   @media (max-width: 760px) and (orientation: landscape) { .bar { bottom: var(--space-2); } }
-  /* Phones: speed is in ⚙ (reading settings); repeat stays in view. A 44 px tap area around the small bubble. */
+  /* A 44 px tap area around the small sentence button on touch screens. */
   @media (pointer: coarse) { .sb { position: relative; } .sb::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } }
   @media (max-width: 480px) { .rate { display: none; } .long { display: none; } .where { font-size: 0.85rem; } .ctl.play { min-width: 50px; min-height: 50px; } }
-  @keyframes sheet { from { transform: translateY(100%); } }
-  @media (prefers-reduced-motion: reduce) { .panel.sheet, .spin { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .spin, .fold { animation: none; } }
 </style>

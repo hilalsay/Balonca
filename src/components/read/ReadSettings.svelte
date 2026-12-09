@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../Icon.svelte';
   import { app } from '../../lib/state.svelte';
   import { t } from '../../lib/i18n/index.svelte';
   import { tour } from '../../lib/tour.svelte';
@@ -30,7 +31,7 @@
 <div class="rs" role="dialog" aria-modal="true" aria-labelledby="rs-title" bind:this={dialog}>
   <header>
     <h3 id="rs-title">{t('read.settings')}</h3>
-    <button class="x" onclick={onclose} aria-label={t('common.close')}>✕</button>
+    <button class="x" onclick={onclose} aria-label={t('common.close')}><Icon name="x" size={20} /></button>
   </header>
   <div class="body">
     <section>
@@ -51,7 +52,7 @@
           </select>
         </label>
       {/if}
-      {#if engine}<button class="try" onclick={() => speech.say(lang, sample, { src: { lib: doc, text: sample } })}>🔊 {t('read.set.try')}</button>{/if}
+      {#if engine}<button class="try" onclick={() => speech.say(lang, sample, { src: { lib: doc, text: sample } })}><Icon name="speaker" size={18} /> {t('read.set.try')}</button>{/if}
     </section>
 
     <section>
@@ -78,8 +79,8 @@
       {/each}
     </section>
 
-    {#if !app.settings.readHint}<button class="link" onclick={() => { app.setSetting('readHint', true); onclose(); }}>💡 {t('read.hint.again')}</button>{/if}
-    <button class="link" onclick={() => { onclose(); tour.start('text'); }}>✨ {t('tour.replay')}</button>
+    {#if !app.settings.readHint}<button class="link" onclick={() => { app.setSetting('readHint', true); onclose(); }}>{t('read.hint.again')}</button>{/if}
+    <button class="link" onclick={() => { onclose(); tour.start('text'); }}><Icon name="sparkle" size={16} /> {t('tour.replay')}</button>
   </div>
 </div>
 

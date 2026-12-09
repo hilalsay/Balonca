@@ -13,14 +13,27 @@
   --accent-ink: #ffffff;
   --accent-soft: #ece6ff;
   --pink: #ff8fb8;
-  --good: #1f8a5f;
+  --good: #1b7a54; /* 5.3:1 on --bg, ≥ 4.5:1 on --surface-2 */
   --danger: #c0334f;
   --focus: color-mix(in srgb, var(--accent) 55%, transparent);
+  --line-soft: #efe9fa; /* hairlines inside surfaces (list rows, section breaks) */
+  --knob: #ffffff; /* switch knob, on --muted (off) and --accent (on) */
+
+  /* Word status: one system everywhere (transcript, reader, word card, list, legend). Never colour alone:
+     new = dotted underline, learning = fill + solid underline, known = quieter ink, no line (+ ✓ in cards). */
+  --st-new-line: #c9c1de;
+  --st-learning-bg: color-mix(in srgb, var(--accent) 13%, transparent);
+  --st-learning-line: color-mix(in srgb, var(--accent) 75%, transparent);
+  --st-known: var(--good);
+  --st-known-ink: var(--muted); /* known words read quieter; --muted is ≥ 4.5:1 on every surface */
+  /* The sentence being read aloud (reading mode) and the line playing (transcript). */
+  --now-bg: color-mix(in srgb, var(--accent) 16%, transparent);
 
   --radius: 18px;
   --radius-sm: 12px;
-  --shadow: 0 6px 20px rgb(106 75 216 / 0.08);
+  --shadow: 0 1px 2px rgb(41 36 61 / 0.04), 0 4px 16px rgb(106 75 216 / 0.06);
   --shadow-lg: 0 14px 40px rgb(106 75 216 / 0.16);
+  --card-border: transparent; /* light: surfaces separate by tone and a soft shadow */
 
   --space-1: 4px;
   --space-2: 8px;
@@ -48,6 +61,13 @@
   --pink: #ff9dc2;
   --good: #52d6a0;
   --danger: #ff7a93;
+  --line-soft: #2a2640;
+  --knob: #1e1b2e;
+  --st-new-line: #4f4a6c;
+  --st-learning-bg: color-mix(in srgb, var(--accent) 18%, transparent);
+  --st-learning-line: color-mix(in srgb, var(--accent) 80%, transparent);
+  --now-bg: color-mix(in srgb, var(--accent) 20%, transparent);
+  --card-border: #2c2842; /* dark: shadows do not show, so a hairline */
   --shadow: 0 6px 20px rgb(0 0 0 / 0.35);
   --shadow-lg: 0 14px 40px rgb(0 0 0 / 0.5);
   color-scheme: dark;

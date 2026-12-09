@@ -7,6 +7,18 @@
   import { app } from '../lib/state.svelte';
   import { router } from '../lib/router.svelte';
   import { LEARN_LANGS } from '../lib/settings';
+  import { parseVideoId } from '../lib/player/youtube';
+  import EmptyState from '../components/EmptyState.svelte';
+
+  // Watching starts here: paste any YouTube link, or pick a video that is already translated.
+  let link = $state('');
+  let badLink = $state(false);
+  function openLink(e: SubmitEvent) {
+    e.preventDefault();
+    const id = parseVideoId(link);
+    badLink = !id;
+    if (id) { app.setSetting('mode', 'video'); location.hash = watchUrl(id); }
+  }
 
   // Every video the server has translated, newest first: search by title or channel, 24 at a time.
   let query = $state('');
@@ -70,6 +82,13 @@
     <p class="muted">{t('library.lead')}</p>
   </section>
 
+  <form class="paste" onsubmit={openLink}>
+    <label class="sr-only" for="lib-url">{t('watch.url.label')}</label>
+    <input id="lib-url" type="url" inputmode="url" bind:value={link} placeholder={t('watch.url.placeholder')} aria-invalid={badLink} autocomplete="off" />
+    <button class="primary" type="submit">{t('home.video.cta')}</button>
+  </form>
+  {#if badLink}<p class="error" role="alert">{t('watch.badlink')}</p>{/if}
+  <h2 class="pick">{t('library.pick')}</h2>
   <label class="search">
     <span class="sr-only">{t('library.search')}</span>
     <input type="search" bind:value={query} placeholder={t('library.search')} maxlength="100" autocomplete="off" enterkeyhint="search" />
@@ -104,9 +123,9 @@
             <h2 class="title"><a href={watchUrl(v.vid)}>{v.title ?? t('library.untitled')}</a></h2>
             {#if v.channel}<p class="channel muted">{v.channel}</p>{/if}
             <p class="meta muted">
-              {#if v.sourceLang}<span class="chip spoken">🗣 {langName(v.sourceLang, i18n.locale)}</span>{/if}
+              {#if v.sourceLang}<span class="chip spoken">{langName(v.sourceLang, i18n.locale)}</span>{/if}
               {#if v.level}<span class="chip lvl">{v.level}</span>{/if}
-              {#if v.duration}<span>⏱ {fmtLength(v.duration, i18n.locale)}</span>{/if}
+              {#if v.duration}<span>{fmtLength(v.duration, i18n.locale)}</span>{/if}
               {#if knownPct(v) !== null}<span class="chip knows">{t('library.knows', { n: knownPct(v) ?? 0 })}</span>{/if}
               {#each v.langs as l}<span class="chip">{langName(l, i18n.locale)}</span>{/each}
               <span>{fmtDate(v.at)}</span>
@@ -120,10 +139,10 @@
       {/each}
     </ul>
   {:else if !busy && !error}
-    <p class="card empty muted">{query.trim() ? t('library.none') : t('library.empty')}</p>
+    <div class="card"><EmptyState compact size={56} title={query.trim() ? t('library.none') : t('library.empty')} /></div>
   {/if}
 
-  {#if busy}<p class="muted wait" aria-live="polite">{t('library.loading')}</p>
+  {#if busy}<p class="muted wait" aria-live="polite"><span class="spinner" aria-hidden="true"></span> {t('library.loading')}</p>
   {:else if more}<button type="button" class="more" onclick={() => load(false)}>{t('library.more')}</button>{/if}
 </div>
 
@@ -131,7 +150,12 @@
   .page { display: grid; gap: var(--space-4); }
   .intro { display: grid; gap: var(--space-2); }
   .intro p { margin: 0; max-width: 40rem; }
-  .search input { width: 100%; max-width: 32rem; min-height: 48px; font-size: 1rem; }
+  .search input { width: 100%; max-width: 32rem; min-height: 48px; font-size: 1rem; border-radius: 99px; padding: 0 18px; }
+  .paste { display: flex; gap: var(--space-2); max-width: 40rem; }
+  .paste input { flex: 1; min-width: 0; min-height: 48px; border-radius: 99px; padding: 0 18px; }
+  .paste button { min-height: 48px; border-radius: 99px; padding: 0 var(--space-5); white-space: nowrap; }
+  .pick { font-size: 1.05rem; margin-top: var(--space-2); }
+  @media (max-width: 440px) { .paste { flex-direction: column; } }
   .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3);
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
   .video { display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-3); padding: 0; overflow: hidden; }
@@ -146,8 +170,8 @@
   .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .filters { display: grid; gap: var(--space-2); }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-  .chips button { min-height: 40px; padding: 0 14px; border-radius: 99px; font-weight: 700; }
-  .chips button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .chips button { min-height: 44px; padding: 0 14px; border-radius: 99px; font-weight: 700; }
+  .chips button.on { background: var(--text); border-color: var(--text); color: var(--bg); }
   .chip.spoken { background: color-mix(in srgb, var(--pink) 18%, transparent); color: var(--text); }
   .chip.lvl { background: var(--surface-2); color: var(--text); }
   .chip.knows { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
@@ -160,15 +184,14 @@
   .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .more { justify-self: center; min-height: 48px; min-width: 14rem; font-weight: 700; }
   .wait { text-align: center; margin: 0; }
-  .empty { margin: 0; }
   .error { color: var(--danger); font-weight: 700; margin: 0; }
-  .link { border: 0; background: none; padding: 0; min-height: 0; color: var(--accent); text-decoration: underline; font: inherit; cursor: pointer; }
+  .link { border: 0; background: none; padding: 0; min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); text-decoration: underline; font: inherit; cursor: pointer; }
   @media (max-width: 760px) {
     .page { gap: var(--space-3); }
     /* one row per filter, scrolled sideways, so the videos stay near the top */
     .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--space-3)); padding: 0 var(--space-3); }
     .chips::-webkit-scrollbar { display: none; }
-    .chips button { flex: none; min-height: 38px; }
+    .chips button { flex: none; }
     .grid { grid-template-columns: 1fr; }
   }
 </style>

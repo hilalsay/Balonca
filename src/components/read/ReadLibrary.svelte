@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from '../Icon.svelte';
+  import EmptyState from '../EmptyState.svelte';
   import ConfirmButton from '../ConfirmButton.svelte';
   import { app } from '../../lib/state.svelte';
   import { t, i18n } from '../../lib/i18n/index.svelte';
@@ -82,7 +84,7 @@
 </script>
 
 <section class="intro">
-  <h1>🎧 {t('read.title')}</h1>
+  <h1>{t('read.title')}</h1>
   <p class="muted">{t('read.lead')}</p>
 </section>
 
@@ -94,7 +96,7 @@
       oninput={() => (error = null)} lang={lang}></textarea>
     <div class="row small muted">
       <span>{body.length ? t('read.add.count', { n: body.trim().split(/\s+/).filter(Boolean).length }) : t('read.add.tip')}</span>
-      <button type="button" class="link" onclick={() => fileInput.click()}>📄 {t('read.add.file')}</button>
+      <button type="button" class="link" onclick={() => fileInput.click()}><Icon name="upload" size={18} /> {t('read.add.file')}</button>
       <input bind:this={fileInput} type="file" accept=".txt,text/plain,.pdf,application/pdf" hidden onchange={fromFile} />
     </div>
 
@@ -134,17 +136,14 @@
 
     <div class="samples">
       <span class="muted">{t('read.sample')}</span>
-      {#each Object.keys(SAMPLES) as code}<button type="button" onclick={() => sample(code)}>✨ {langName(code, i18n.locale)}</button>{/each}
+      {#each Object.keys(SAMPLES) as code}<button type="button" onclick={() => sample(code)}>{langName(code, i18n.locale)}</button>{/each}
     </div>
   </form>
 
   <section class="list" aria-labelledby="my-texts">
     <h2 id="my-texts">{t('read.mine')} {#if app.texts.length}<span class="muted">({app.texts.length})</span>{/if}</h2>
     {#if !app.texts.length}
-      <div class="card empty">
-        <p class="big" aria-hidden="true">📚</p>
-        <p class="muted">{t('read.mine.empty')}</p>
-      </div>
+      <div class="card"><EmptyState compact size={56} title={t('read.mine.empty.t')} text={t('read.mine.empty')} /></div>
     {:else}
       <ul>
         {#each app.texts as d (d.id)}
@@ -155,7 +154,7 @@
               <span class="meta muted">{langName(d.lang, i18n.locale)} · {t('read.sentences', { n: st?.n ?? 0 })}{#if st?.words} · {t('read.knownPct', { n: st.known })}{/if} · {fmtDate(d.opened)}</span>
               <span class="pbar" role="img" aria-label={t('read.progress', { n: Math.round((st?.done ?? 0) * 100) })}><span style:width="{(st?.done ?? 0) * 100}%"></span></span>
             </a>
-            <ConfirmButton onconfirm={() => app.removeText(d.id)} label={t('read.remove', { title: d.title || t('read.untitled') })}>✕</ConfirmButton>
+            <ConfirmButton onconfirm={() => app.removeText(d.id)} label={t('read.remove', { title: d.title || t('read.untitled') })}><Icon name="trash" size={18} /></ConfirmButton>
           </li>
         {/each}
       </ul>
@@ -177,7 +176,7 @@
   textarea { width: 100%; min-height: 180px; resize: vertical; font-size: 1.02rem; line-height: 1.6; padding: 12px 14px; border-radius: var(--radius-sm); }
   .row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); flex-wrap: wrap; margin-top: -6px; }
   .small { font-size: 0.86rem; }
-  .link { all: unset; cursor: pointer; color: var(--accent); font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; }
+  .link { all: unset; cursor: pointer; color: var(--accent); font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
   .link:focus-visible { outline: 3px solid var(--focus); }
   fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
   legend { font-weight: 800; padding: 0; margin-bottom: 6px; }
@@ -207,8 +206,5 @@
   .meta { font-size: 0.85rem; }
   .pbar { display: block; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
   .pbar span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
-  .empty { text-align: center; padding: var(--space-5) var(--space-4); }
-  .empty p { margin: 0; }
-  .big { font-size: 2rem; }
   @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
 </style>
