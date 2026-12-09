@@ -783,6 +783,9 @@ export const tr = {
   'home.watch.or': "ya da",
   'state.offline.t': "İnternet yok.",
   'state.offline.d': "Kelimelerin ve tekrarların yine çalışır; çeviri ve yeni altyazı bağlantı gelince devam eder.",
+  'ctl.bar': "Oynatıcı",
+  'ctl.speedIs': "Hız {n}×, değiştir",
+  'watch.fromLibrary': "Kütüphaneden video seç",
 } as const;
 
 export type MessageKey = keyof typeof tr;

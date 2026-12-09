@@ -785,4 +785,7 @@ export const en: Record<MessageKey, string> = {
   'home.watch.or': "or",
   'state.offline.t': "You're offline.",
   'state.offline.d': "Your words and reviews still work; translations and new subtitles continue once you're back online.",
+  'ctl.bar': "Player",
+  'ctl.speedIs': "Speed {n}×, change",
+  'watch.fromLibrary': "Pick a video from the library",
 };

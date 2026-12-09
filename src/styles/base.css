@@ -111,10 +111,14 @@ details[open] > summary.fold::before { transform: rotate(45deg); }
 body.pseudo-fs { overflow: hidden; }
 
 /* Phones: a bottom tab bar replaces the header links; pages leave room for it. */
-:root { --nav-h: 0px; }
+:root { --nav-h: 0px; --ctl-h: 0px; }
 @media (max-width: 760px) {
   :root { --nav-h: 62px; }
 }
 @media (max-width: 760px) and (orientation: landscape) {
   :root { --nav-h: 0px; }
+}
+/* Phones upright: the player's buttons sit in a bar above the tab bar (watch page). */
+@media (max-width: 760px) and (orientation: portrait) {
+  :root { --ctl-h: 60px; }
 }
