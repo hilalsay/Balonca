@@ -94,7 +94,7 @@
 <div class="sp" class:inline>
   <header>
     <button class="ghost icon nav" onclick={() => onmove(i - 1)} disabled={i <= 0} aria-label={t('read.prevSentence')}><Icon name="left" size={20} /></button>
-    <h3>{t('read.sentence.n', { n: i + 1, total: sents.length })}</h3>
+    <h2 class="sn">{t('read.sentence.n', { n: i + 1, total: sents.length })}</h2>
     <button class="ghost icon nav" onclick={() => onmove(i + 1)} disabled={i >= sents.length - 1} aria-label={t('read.nextSentence')}><Icon name="right" size={20} /></button>
     <button class="ghost icon x" onclick={onclose} aria-label={t('common.close')}><Icon name="x" size={20} /></button>
   </header>
@@ -118,7 +118,7 @@
     {/if}
 
     <section aria-labelledby="sp-tr">
-      <h4 id="sp-tr">{t('read.translation')}{#if to}{' '}<span class="muted">· {langName(to, i18n.locale)}</span>{/if}</h4>
+      <h3 id="sp-tr">{t('read.translation')}{#if to}{' '}<span class="muted">· {langName(to, i18n.locale)}</span>{/if}</h3>
       {#if !to}
         <ShowLang compact exclude={doc.lang} />
       {:else if tr}
@@ -148,7 +148,7 @@
     </section>
 
     <section aria-labelledby="sp-gr">
-      <h4 id="sp-gr">{t('read.grammar')}</h4>
+      <h3 id="sp-gr">{t('read.grammar')}</h3>
       {#if !grOpen && canParse !== false}
         <button class="linkish" onclick={() => (grOpen = true)} aria-describedby="sp-gr">{t('gr.show')}</button>
       {:else if canParse === false}
@@ -169,7 +169,7 @@
 <style>
   .sp { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
   header { display: flex; align-items: center; gap: 4px; padding-bottom: var(--space-2); border-bottom: 1px solid var(--line-soft); flex: none; }
-  h3 { margin: 0; font-size: 0.95rem; flex: 1; text-align: center; color: var(--muted); }
+  .sn { margin: 0; font-size: 0.95rem; flex: 1; text-align: center; color: var(--muted); }
   .nav, .x { border-radius: 50%; color: var(--muted); }
   .inline .body { overflow: visible; }
   .body { overflow-y: auto; overscroll-behavior: contain; display: grid; gap: var(--space-3); padding-top: var(--space-3); min-height: 0; }
@@ -177,9 +177,8 @@
   .listen { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .listen button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border-radius: 99px; padding: 0 14px; font-weight: 700; }
   section { display: grid; gap: 6px; }
-  h4 { margin: 0; font-size: 0.95rem; }
   .tr { margin: 0; font-size: 1.12rem; font-weight: 700; color: var(--accent); }
-  h4 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  h3 { margin: 0; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
   section .linkish { justify-self: start; }
   .en { margin: 0; font-size: 0.88rem; }
   .en span:first-child { font-weight: 700; }

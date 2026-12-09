@@ -55,6 +55,7 @@
 {#if !app.settings.learnLang}<LearnAsk />{/if}
 
 {#if returning}
+  <h1 class="sr-only">Balonca</h1>
   <section class="card review" class:calm={!due} aria-labelledby="rev-h">
     <div class="rev-text">
       <h2 id="rev-h">{due ? t('home.review.t', { n: due }) : t('home.allDone')}</h2>

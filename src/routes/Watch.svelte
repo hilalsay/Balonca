@@ -100,6 +100,7 @@
   });
 </script>
 
+<h1 class="sr-only">{t('nav.watch')}</h1>
 <div class="watch">
   <div class="video-col" bind:clientHeight={videoH}>
     <form class="url" class:folded={!!app.vid && !showUrl && !urlError} onsubmit={submit}>

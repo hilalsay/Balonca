@@ -85,7 +85,7 @@
 <section class="review card" aria-label={t('review.title')}>
   <header>
     <button class="ghost icon close" onclick={onclose} aria-label={t('review.finish')} title={t('review.finish')}><Icon name="x" size={22} /></button>
-    <h2 class="sr-only">{t('review.title')} · {langName(lang, i18n.locale)}</h2>
+    <h1 class="sr-only">{t('review.title')} · {langName(lang, i18n.locale)}</h1>
     {#if card}
       <div class="track" aria-hidden="true"><span style:width="{(reviewed / Math.max(1, reviewed + queue.length)) * 100}%"></span></div>
       <p class="left muted" aria-live="polite">{t('review.left', { n: queue.length })}</p>
@@ -139,7 +139,7 @@
   {:else}
     <div class="done">
       <Mascot size={104} float />
-      <h3>{reviewed ? t('review.done') : t('review.none')}</h3>
+      <h2>{reviewed ? t('review.done') : t('review.none')}</h2>
       {#if reviewed}
         <p class="muted">{t('review.done.desc', { n: reviewed })}</p>
         <ul class="tally">
