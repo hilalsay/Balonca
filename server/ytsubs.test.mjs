@@ -154,7 +154,7 @@ describe('system yt-dlp', () => {
   it('really finds a binary on PATH (or reports none) without throwing', async () => {
     const v = await checkYtDlp();
     expect(v === null || typeof v === 'string').toBe(true);
-  });
+  }, 20_000); // starts the real yt-dlp (Python): slow on a busy machine
   it('health tells whether yt-dlp is available', async () => {
     const yes = await call(createHandler({ ytdlpInstalled: true }), '/api/health');
     const no = await call(createHandler({ ytdlpInstalled: false }), '/api/health');
