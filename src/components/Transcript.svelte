@@ -2,7 +2,9 @@
   import { untrack } from 'svelte';
   import VirtualList from './VirtualList.svelte';
   import WordRow from './WordRow.svelte';
-  import Mascot from './Mascot.svelte';
+  import EmptyState from './EmptyState.svelte';
+  import { autoSubs } from '../lib/auto.svelte';
+  import type { MessageKey } from '../lib/i18n/tr';
   import KnownBar from './KnownBar.svelte';
   import { app } from '../lib/state.svelte';
   import { player } from '../lib/player/controller.svelte';
@@ -10,6 +12,8 @@
   import { t } from '../lib/i18n/index.svelte';
 
   const primary = $derived(app.visibleTracks[0]);
+  // While there is nothing to show: is the subtitle on its way, or did it fail?
+  const source = $derived(autoSubs.jobs.find((j) => j.kind === 'source'));
   const others = $derived(app.visibleTracks.slice(1));
   const aligned = $derived(primary ? alignTracks(primary, others) : []);
   const activeIdx = $derived(primary ? (player.active[primary.id] ?? -1) : -1);
@@ -42,10 +46,17 @@
 </script>
 
 {#if !primary}
-  <div class="empty">
-    <Mascot size={64} />
-    <p class="muted">{app.exampleId && app.vid === app.exampleId ? t('transcript.example') : t('transcript.empty')}</p>
-  </div>
+  {#if source?.phase === 'fetch'}
+    <p class="loading muted" role="status"><span class="spinner" aria-hidden="true"></span> {t('state.subs.loading')}</p>
+  {:else if source?.phase === 'error'}
+    <EmptyState compact size={56} title={t('state.subs.none.t')} text={t((source.error ?? 'ytsubs.err.failed') as MessageKey)}>
+      <a class="btn" href="#/kutuphane">{t('watch.fromLibrary')}</a>
+    </EmptyState>
+  {:else if !app.vid}
+    <EmptyState compact size={56} title={t('state.noVideo.t')} text={t('state.noVideo.d')} />
+  {:else}
+    <EmptyState compact size={56} title={t('state.subs.wait.t')} text={app.exampleId && app.vid === app.exampleId ? t('transcript.example') : t('transcript.empty')} />
+  {/if}
 {:else}
   <div class="tx">
   <KnownBar track={primary} />
@@ -86,7 +97,7 @@
 
 <style>
   .tx { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
-  .empty { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-6) var(--space-4); text-align: center; }
+  .loading { display: flex; align-items: center; justify-content: center; gap: 8px; padding: var(--space-6) var(--space-4); margin: 0; }
   .line { display: flex; gap: var(--space-2); padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer; margin: 2px 0; }
   .line:hover { background: var(--surface-2); }
   .line.on { background: var(--now-bg); box-shadow: inset 3px 0 0 var(--accent); }

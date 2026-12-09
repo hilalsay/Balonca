@@ -65,7 +65,7 @@ export const tr = {
   'panel.expand': 'Paneli tam ekran aç',
   'panel.collapse': 'Paneli küçült, videoya dön',
 
-  'transcript.empty': 'Altyazı bekleniyor 🫧 Video açıldığında YouTube’dan kendiliğinden gelir.',
+  'transcript.empty': "Video açılınca altyazı YouTube’dan kendiliğinden gelir 🫧",
   'transcript.line': 'Bu satıra git: {time}',
   'tracks.offset': 'Gecikme',
   'tracks.earlier': 'Daha erken (−0,2 sn)',
@@ -224,7 +224,7 @@ export const tr = {
 
   'words.title': 'Kelimelerim',
   'words.here': 'Bu videodan',
-  'words.here.empty': 'Bu videodan henüz kelime kaydetmedin 🫧 Altyazıdaki bir kelimeye dokun.',
+  'words.here.empty': "Altyazıdaki bir kelimeye dokun ve kaydet; burada belirir 🫧",
   'subs.title': 'Altyazılar',
   'subs.original': 'Videonun dili',
   'subs.ai': 'AI çeviri',
@@ -826,6 +826,14 @@ export const tr = {
   'settings.readHide': "Dinleme alıştırması: cümleler duyulana kadar gizli",
   'settings.goal.d': "Günde kaç kart tekrar etmek istersin?",
   'library.pick': "Ya da çevrilmiş bir video seç",
+  'state.subs.loading': "Altyazı YouTube’dan geliyor…",
+  'state.subs.none.t': "Bu videonun altyazısı bulunamadı",
+  'state.subs.wait.t': "Altyazı bekleniyor",
+  'state.noVideo.t': "Henüz video açmadın",
+  'state.noVideo.d': "Bir YouTube linki yapıştır ya da kütüphaneden bir video seç.",
+  'state.wordsHere.t': "Bu videodan kelime yok",
+  'state.notfound.d': "Bağlantı eski ya da yanlış olabilir.",
+  'state.textMissing.t': "Metin bulunamadı",
 } as const;
 
 export type MessageKey = keyof typeof tr;

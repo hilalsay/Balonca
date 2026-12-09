@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../components/Icon.svelte';
   import { t } from '../lib/i18n/index.svelte';
   import type { MessageKey } from '../lib/i18n/tr';
   import { tour } from '../lib/tour.svelte';
@@ -17,8 +18,8 @@
   <div class="card tourcard">
     <div><strong>{t('tour.button')}</strong><p class="muted">{t('tour.help')}</p></div>
     <div class="tourbtns">
-      <button class="primary" onclick={() => tour.start('video')}>🎬 {t('tour.start.video')}</button>
-      <button class="primary" onclick={() => tour.start('text')}>🎧 {t('tour.start.text')}</button>
+      <button class="primary" onclick={() => tour.start('video')}><Icon name="film" size={18} /> {t('tour.start.video')}</button>
+      <button class="primary" onclick={() => tour.start('text')}><Icon name="book" size={18} /> {t('tour.start.text')}</button>
     </div>
   </div>
 

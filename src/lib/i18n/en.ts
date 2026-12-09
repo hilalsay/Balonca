@@ -67,7 +67,7 @@ export const en: Record<MessageKey, string> = {
   'panel.expand': 'Open the panel full screen',
   'panel.collapse': 'Shrink the panel, back to the video',
 
-  'transcript.empty': 'Waiting for subtitles 🫧 They arrive from YouTube by themselves when a video opens.',
+  'transcript.empty': "Subtitles come from YouTube by themselves once the video opens 🫧",
   'transcript.line': 'Go to this line: {time}',
   'tracks.offset': 'Delay',
   'tracks.earlier': 'Earlier (−0.2 s)',
@@ -226,7 +226,7 @@ export const en: Record<MessageKey, string> = {
 
   'words.title': 'My words',
   'words.here': 'From this video',
-  'words.here.empty': 'You have not saved words from this video yet 🫧 Tap a word in a subtitle.',
+  'words.here.empty': "Tap a word in the subtitles and save it; it shows up here 🫧",
   'subs.title': 'Subtitles',
   'subs.original': 'Video language',
   'subs.ai': 'AI translation',
@@ -828,4 +828,12 @@ export const en: Record<MessageKey, string> = {
   'settings.readHide': "Listening practice: sentences stay hidden until heard",
   'settings.goal.d': "How many cards a day?",
   'library.pick': "Or pick a translated video",
+  'state.subs.loading': "Getting the subtitles from YouTube…",
+  'state.subs.none.t': "No subtitles found for this video",
+  'state.subs.wait.t': "Waiting for subtitles",
+  'state.noVideo.t': "No video open yet",
+  'state.noVideo.d': "Paste a YouTube link or pick a video from the library.",
+  'state.wordsHere.t': "No words from this video yet",
+  'state.notfound.d': "The link may be old or mistyped.",
+  'state.textMissing.t': "Text not found",
 };
