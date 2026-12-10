@@ -24,7 +24,7 @@
   .fa { position: fixed; z-index: 340; left: 50%; transform: translateX(-50%); bottom: calc(16px + var(--nav-h) + env(safe-area-inset-bottom));
     width: min(440px, calc(100vw - 24px)); display: grid; gap: 10px; padding: 14px 16px; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-lg); border: 1.5px solid var(--accent-soft); }
   .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  button { min-height: 52px; border-radius: 14px; font-weight: 700; display: grid; place-items: center; padding: 4px; line-height: 1.1; }
-  .a { font: 800 1rem var(--font-display); } .a.large { font-size: 1.25rem; } .a.xlarge { font-size: 1.55rem; }
+  button { min-height: 52px; border-radius: 10px; font-weight: 700; display: grid; place-items: center; padding: 4px; line-height: 1.1; }
+  .a { font: 650 1rem var(--font-display); } .a.large { font-size: 1.25rem; } .a.xlarge { font-size: 1.55rem; }
   small { font-size: 0.85rem; }
 </style>

@@ -101,7 +101,7 @@
   .chips { display: flex; gap: 6px; flex-wrap: wrap; }
   .chips button { min-width: 56px; }
   .field { display: grid; gap: 4px; font-size: 0.9rem; font-weight: 700; }
-  .try { justify-self: start; border-radius: 99px; min-height: 40px; }
+  .try { justify-self: start; border-radius: var(--radius-sm); min-height: 40px; }
   .small { margin: 0; font-size: 0.85rem; }
   .warn { margin: 0; color: var(--danger); font-weight: 700; font-size: 0.9rem; }
   .toggle { display: flex; gap: var(--space-3); align-items: flex-start; cursor: pointer; min-height: 44px; }
@@ -110,7 +110,7 @@
   .toggle small { font-size: 0.82rem; }
   .link { all: unset; cursor: pointer; color: var(--accent); font-weight: 700; justify-self: start; }
   @media (max-width: 760px) {
-    .rs { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 85dvh; border-radius: 22px 22px 0 0;
+    .rs { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 85dvh; border-radius: var(--radius) 22px 0 0;
       padding-bottom: max(var(--space-3), env(safe-area-inset-bottom)); }
   }
 </style>

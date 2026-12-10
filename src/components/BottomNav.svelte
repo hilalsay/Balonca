@@ -45,8 +45,8 @@
     a[aria-current='page'] { color: var(--accent); }
     a[aria-current='page'] .ic { background: var(--accent-soft); }
     .lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
-    .ic { position: relative; display: grid; place-items: center; width: 52px; height: 30px; border-radius: 99px; transition: background 0.15s; }
+    .ic { position: relative; display: grid; place-items: center; width: 52px; height: 30px; border-radius: var(--radius-xs); transition: background 0.15s; }
     .badge { position: absolute; top: -4px; right: 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px;
-      background: var(--accent); color: var(--accent-ink); font: 800 0.68rem/18px var(--font-body); text-align: center; }
+      background: var(--accent); color: var(--accent-ink); font: 650 0.68rem/18px var(--font-body); text-align: center; }
   }
 </style>

@@ -175,7 +175,7 @@
   .body { overflow-y: auto; overscroll-behavior: contain; display: grid; gap: var(--space-3); padding-top: var(--space-3); min-height: 0; }
   .sentence { margin: 0; font-size: 1.2rem; line-height: 1.6; }
   .listen { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .listen button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border-radius: 99px; padding: 0 14px; font-weight: 700; }
+  .listen button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border-radius: var(--radius-sm); padding: 0 14px; font-weight: 700; }
   section { display: grid; gap: 6px; }
   .tr { margin: 0; font-size: 1.12rem; font-weight: 700; color: var(--accent); }
   h3 { margin: 0; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
@@ -189,7 +189,7 @@
   .link { all: unset; cursor: pointer; color: var(--accent); text-decoration: underline; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .nuance { margin: var(--space-2) 0 0; font-size: 0.92rem; }
-  .nuance .ai { font: 800 0.7rem var(--font-display); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); border: 1.5px solid var(--line); border-radius: 8px; padding: 1px 6px; margin-right: 4px; }
+  .nuance .ai { font: 650 0.7rem var(--font-display); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); border: 1.5px solid var(--line); border-radius: 8px; padding: 1px 6px; margin-right: 4px; }
   .saying { border-color: var(--accent); color: var(--accent); }
   .eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
   .eq i { width: 3px; background: currentColor; border-radius: 2px; animation: eq 0.9s ease-in-out infinite; }
@@ -199,7 +199,7 @@
   .dictnote { font-size: 0.8rem; margin: 4px 0 0; }
   .wfw { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; }
   .pair { display: inline-grid; justify-items: center; padding: 4px 8px; border-radius: 10px; background: var(--surface-2); }
-  .pair b { font-weight: 800; }
+  .pair b { font-weight: 650; }
   .pair small { color: var(--accent); font-weight: 700; font-size: 0.8rem; }
   .grp { margin: 6px 0 0; font-size: 0.9rem; }
 </style>

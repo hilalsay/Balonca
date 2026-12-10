@@ -140,7 +140,7 @@
   .url input { flex: 1; min-width: 0; }
   .url.folded { display: none; } /* once a video plays; ⋯ → "another video" brings it back */
   .error { color: var(--danger); margin: 0; font-weight: 700; }
-  .lib { justify-self: start; border-radius: 99px; }
+  .lib { justify-self: start; border-radius: var(--radius-sm); }
   .notice { margin: 0; padding: var(--space-3); border-radius: var(--radius-sm); background: var(--accent-soft); }
   .side { padding: var(--space-3); min-width: 0; }
   /* The tab bar of the side panel is its header: no frame inside the frame. */
@@ -155,14 +155,14 @@
   @media (max-width: 760px) {
     .watch { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); }
     .video-col { position: static; flex: none; margin: 0; padding: 0; background: none; gap: 6px; }
-    .side { display: flex; flex-direction: column; padding: 0 var(--space-2) var(--space-2); border-radius: 18px;
+    .side { display: flex; flex-direction: column; padding: 0 var(--space-2) var(--space-2); border-radius: var(--radius);
       height: max(300px, calc(100dvh - var(--header-h, 0px) - var(--nav-h) - var(--ctl-h) - env(safe-area-inset-bottom) - var(--video-h) - var(--space-2) - 2 * var(--space-3))); }
     .side :global(.tabs) { margin-bottom: var(--space-2); flex: none; }
     .side :global(.tabs button) { min-height: 44px; font-size: 0.95rem; }
     .side :global([role="tabpanel"]) { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .transcript { height: 100%; min-height: 0; }
     .handle-row { display: flex; justify-content: center; gap: var(--space-2); margin: 2px 0 4px; flex: none; }
-    .handle { all: unset; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 12px; border-radius: 99px; cursor: pointer;
+    .handle { all: unset; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 12px; border-radius: var(--radius-sm); cursor: pointer;
       color: var(--muted); font-size: 0.82rem; font-weight: 700; background: var(--surface-2); -webkit-tap-highlight-color: transparent; }
     .handle .chev { width: 20px; height: 20px; }
     .handle:focus-visible { outline: 2px solid var(--focus); border-radius: 8px; }

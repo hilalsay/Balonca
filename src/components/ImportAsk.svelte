@@ -21,6 +21,6 @@
   .ask { position: fixed; z-index: 410; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100vw - 32px));
     display: grid; gap: var(--space-3); padding: var(--space-5) var(--space-4); }
   h2, p { margin: 0; }
-  button { min-height: 52px; border-radius: 99px; font-weight: 800; font-size: 1rem; }
+  button { min-height: 52px; border-radius: var(--radius-sm); font-weight: 650; font-size: 1rem; }
   .small { font-size: 0.88rem; }
 </style>

@@ -189,7 +189,7 @@
   output { font-weight: 400; font-size: 0.88rem; margin-left: 6px; }
   .range { width: min(100%, 16rem); accent-color: var(--accent); min-height: 44px; }
   select { min-width: 12rem; }
-  .aa { font: 800 0.95rem var(--font-display); }
+  .aa { font: 650 0.95rem var(--font-display); }
   .aa.large { font-size: 1.1rem; } .aa.xlarge { font-size: 1.3rem; }
 
   /* On/off rows: the whole row is the label; a switch on the right. */
@@ -207,7 +207,7 @@
   .more { border-top: 1px solid var(--line-soft); }
   .more summary { color: var(--muted); }
   .links { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; }
-  .links > * { border-radius: 99px; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+  .links > * { border-radius: var(--radius-sm); color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
 
   @media (max-width: 760px) {
     .group { padding: var(--space-1) var(--space-4) var(--space-2); }

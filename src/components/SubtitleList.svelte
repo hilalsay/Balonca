@@ -55,7 +55,7 @@
   .show input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
   .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
   .name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tag { font-size: 0.72rem; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+  .tag { font-size: 0.72rem; font-weight: 700; padding: 1px 8px; border-radius: var(--radius-xs); background: var(--surface-2); color: var(--muted); white-space: nowrap; }
   .tag.ai { background: var(--accent-soft); color: var(--accent); }
   .sync { display: flex; align-items: center; gap: 4px; padding-left: 28px; font-size: 0.85rem; }
   .sync .muted { margin-right: 4px; }
@@ -63,6 +63,6 @@
   .sync output { min-width: 3.2rem; text-align: center; font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--muted); }
   .remove { min-width: 36px; min-height: 36px; padding: 0; color: var(--danger); }
   .more { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: var(--space-2); font-size: 0.88rem; }
-  .more button { border-radius: 99px; min-height: 36px; padding: 0 14px; font-size: 0.88rem; }
+  .more button { border-radius: var(--radius-sm); min-height: 36px; padding: 0 14px; font-size: 0.88rem; }
   .small { font-size: 0.85rem; margin: var(--space-2) 0 0; }
 </style>

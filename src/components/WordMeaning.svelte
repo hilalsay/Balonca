@@ -116,7 +116,7 @@
   .head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); justify-content: space-between; }
   .q { font-size: 0.88rem; color: var(--muted); font-weight: 700; }
   .langs { display: flex; gap: 6px; flex-wrap: wrap; }
-  .langs button { border-radius: 99px; min-height: 36px; padding: 0 14px; font-size: 0.88rem; }
+  .langs button { border-radius: var(--radius-sm); min-height: 36px; padding: 0 14px; font-size: 0.88rem; }
   .langs button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .loading { display: flex; align-items: center; gap: 8px; margin: 0; }
   .spin { width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid var(--accent); border-right-color: transparent; animation: spin 0.9s linear infinite; }
@@ -124,9 +124,9 @@
   .link { all: unset; cursor: pointer; text-decoration: underline; color: var(--accent); font-weight: 700; margin-left: 6px; }
   .main { display: grid; gap: 2px; }
   .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-  .answer { margin: 0; font: 800 1.25rem var(--font-display); color: var(--accent); overflow-wrap: anywhere; }
+  .answer { margin: 0; font: 650 1.25rem var(--font-display); color: var(--accent); overflow-wrap: anywhere; }
   .sub { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 0.85rem; }
-  .pos { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); vertical-align: 1px; }
+  .pos { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 1px 8px; border-radius: var(--radius-xs); background: var(--accent-soft); color: var(--accent); vertical-align: 1px; }
   .en { font-style: italic; color: var(--muted); }
   .ex { margin: 2px 0 0; color: var(--muted); font-size: 0.88rem; }
   .more summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; min-height: 36px; display: flex; align-items: center; gap: 6px; list-style: none; }

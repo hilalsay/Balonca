@@ -35,7 +35,7 @@
 <style>
   .wh { display: grid; gap: 2px; min-width: 0; }
   .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
-  .word { font: 800 1.35rem/1.2 var(--font-display); overflow-wrap: anywhere; }
+  .word { font: 650 1.35rem/1.2 var(--font-display); overflow-wrap: anywhere; }
   .big .word { font-size: 1.6rem; }
   .say { color: var(--accent); border-radius: 50%; min-height: 40px; min-width: 40px; }
   @media (pointer: coarse) { .say { min-height: 44px; min-width: 44px; } }

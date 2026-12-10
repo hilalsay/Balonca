@@ -217,7 +217,7 @@
   h2 { font-size: 1.15rem; margin-bottom: var(--space-2); }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-2); }
   .tile { display: grid; gap: 2px; padding: var(--space-3); }
-  .tile .v { font-size: 1.8rem; font-weight: 800; }
+  .tile .v { font-size: 1.8rem; font-weight: 650; }
   .tile .k { color: var(--muted); font-size: 0.92rem; }
   .card { padding: var(--space-3); }
   .plot { position: relative; max-width: 760px; }
@@ -234,7 +234,7 @@
   summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
   .row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
   select { min-height: 44px; margin-left: 6px; }
-  button { min-height: 44px; border-radius: 99px; padding: 0 14px; font-weight: 700; }
+  button { min-height: 44px; border-radius: var(--radius-sm); padding: 0 14px; font-weight: 700; }
   .link { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: var(--space-2) 0 0; }
   code { word-break: break-all; font-size: 0.85rem; }
   .invites { list-style: none; padding: 0; margin: var(--space-2) 0 0; display: grid; gap: 6px; }
@@ -244,9 +244,9 @@
   table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
   th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   td.n { text-align: right; font-variant-numeric: tabular-nums; }
-  .th { background: none; border: 0; padding: 0; min-height: 44px; font-weight: 800; color: inherit; }
+  .th { background: none; border: 0; padding: 0; min-height: 44px; font-weight: 650; color: inherit; }
   tr.off td { color: var(--muted); }
-  .tag { font-size: 0.75rem; border: 1px solid var(--line); border-radius: 99px; padding: 1px 6px; }
+  .tag { font-size: 0.75rem; border: 1px solid var(--line); border-radius: var(--radius-xs); padding: 1px 6px; }
   .tag.warn { color: var(--danger); border-color: currentColor; }
   .acts { display: flex; gap: 6px; }
   .acts button { min-height: 40px; padding: 0 10px; font-size: 0.88rem; }

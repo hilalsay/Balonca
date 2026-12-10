@@ -150,10 +150,10 @@
   .page { display: grid; gap: var(--space-4); }
   .intro { display: grid; gap: var(--space-2); }
   .intro p { margin: 0; max-width: 40rem; }
-  .search input { width: 100%; max-width: 32rem; min-height: 48px; font-size: 1rem; border-radius: 99px; padding: 0 18px; }
+  .search input { width: 100%; max-width: 32rem; min-height: 48px; font-size: 1rem; border-radius: var(--radius-sm); padding: 0 18px; }
   .paste { display: flex; gap: var(--space-2); max-width: 40rem; }
-  .paste input { flex: 1; min-width: 0; min-height: 48px; border-radius: 99px; padding: 0 18px; }
-  .paste button { min-height: 48px; border-radius: 99px; padding: 0 var(--space-5); white-space: nowrap; }
+  .paste input { flex: 1; min-width: 0; min-height: 48px; border-radius: var(--radius-sm); padding: 0 18px; }
+  .paste button { min-height: 48px; border-radius: var(--radius-sm); padding: 0 var(--space-5); white-space: nowrap; }
   .pick { font-size: 1.05rem; margin-top: var(--space-2); }
   @media (max-width: 440px) { .paste { flex-direction: column; } }
   .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3);
@@ -170,12 +170,12 @@
   .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .filters { display: grid; gap: var(--space-2); }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-  .chips button { min-height: 44px; padding: 0 14px; border-radius: 99px; font-weight: 700; }
+  .chips button { min-height: 44px; padding: 0 14px; border-radius: var(--radius-sm); font-weight: 700; }
   .chips button.on { background: var(--text); border-color: var(--text); color: var(--bg); }
   .chip.spoken { background: color-mix(in srgb, var(--pink) 18%, transparent); color: var(--text); }
   .chip.lvl { background: var(--surface-2); color: var(--text); }
   .chip.knows { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
-  .chip { padding: 1px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 0.8rem; }
+  .chip { padding: 1px 8px; border-radius: var(--radius-xs); background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 0.8rem; }
   .actions { display: flex; gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); }
   .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 var(--space-3);
     border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--text);

@@ -132,14 +132,14 @@
 <style>
   .shade { position: fixed; inset: 0; z-index: 400; }
   .shade.dim { background: rgb(15 10 35 / 0.6); }
-  .spot { position: fixed; z-index: 401; border-radius: 14px; pointer-events: none;
+  .spot { position: fixed; z-index: 401; border-radius: 10px; pointer-events: none;
     box-shadow: 0 0 0 9999px rgb(15 10 35 / 0.6), 0 0 0 3px var(--accent);
     transition: left 0.25s ease, top 0.25s ease, width 0.25s ease, height 0.25s ease; }
   .card { position: fixed; z-index: 402; display: grid; gap: var(--space-2); padding: var(--space-4);
-    background: var(--surface); color: var(--text); border-radius: 18px; box-shadow: 0 18px 50px rgb(10 5 30 / 0.35);
+    background: var(--surface); color: var(--text); border-radius: var(--radius); box-shadow: 0 18px 50px rgb(10 5 30 / 0.35);
     animation: pop 0.2s ease-out; }
   .top { display: flex; justify-content: space-between; align-items: center; }
-  .count { font: 800 0.8rem var(--font-display); color: var(--accent); background: var(--accent-soft); padding: 2px 10px; border-radius: 99px; }
+  .count { font: 650 0.8rem var(--font-display); color: var(--accent); background: var(--accent-soft); padding: 2px 10px; border-radius: var(--radius-xs); }
   .skip { all: unset; cursor: pointer; color: var(--muted); font-size: 0.88rem; font-weight: 700; padding: 6px 4px; }
   .skip:focus-visible { outline: 2px solid var(--focus); border-radius: 6px; }
   .mascot { display: grid; justify-items: center; }
@@ -149,17 +149,17 @@
   .dots i { width: 6px; height: 6px; border-radius: 99px; background: var(--line); transition: width 0.2s, background 0.2s; }
   .dots i.on { width: 18px; background: var(--accent); }
   .actions { display: flex; gap: var(--space-2); justify-content: flex-end; }
-  .actions button { min-height: 44px; padding: 0 18px; border-radius: 99px; font-weight: 800; }
+  .actions button { min-height: 44px; padding: 0 18px; border-radius: var(--radius-sm); font-weight: 650; }
   .actions .next { flex: 0 1 auto; min-width: 7rem; }
 
   .offer { position: fixed; z-index: 350; right: 16px; bottom: calc(16px + var(--nav-h) + env(safe-area-inset-bottom));
     width: min(380px, calc(100vw - 24px)); display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-3);
-    padding: var(--space-4); background: var(--surface); border: 1.5px solid var(--accent-soft); border-radius: 18px;
+    padding: var(--space-4); background: var(--surface); border: 1.5px solid var(--accent-soft); border-radius: var(--radius);
     box-shadow: 0 14px 44px rgb(20 10 50 / 0.25); animation: pop 0.25s ease-out; }
   .offer-text { display: grid; gap: 2px; }
   .offer-text span { font-size: 0.9rem; }
   .offer-actions { grid-column: 1 / -1; display: flex; gap: var(--space-2); }
-  .offer-actions button { flex: 1; min-height: 44px; border-radius: 99px; font-weight: 800; }
+  .offer-actions button { flex: 1; min-height: 44px; border-radius: var(--radius-sm); font-weight: 650; }
   @media (max-width: 760px) { .offer { right: 12px; left: 12px; width: auto; } }
   @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
   @media (prefers-reduced-motion: reduce) { .card, .offer { animation: none; } .spot { transition: none; } }

@@ -1,7 +1,7 @@
 /* Design tokens. See DESIGN.md. Light is default; dark follows the OS unless forced. */
 :root {
-  --font-display: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
-  --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-display: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --bg: #fbf8ff;
   --surface: #ffffff;
@@ -29,8 +29,9 @@
   /* The sentence being read aloud (reading mode) and the line playing (transcript). */
   --now-bg: color-mix(in srgb, var(--accent) 16%, transparent);
 
-  --radius: 18px;
-  --radius-sm: 12px;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
   --shadow: 0 1px 2px rgb(41 36 61 / 0.04), 0 4px 16px rgb(106 75 216 / 0.06);
   --shadow-lg: 0 14px 40px rgb(106 75 216 / 0.16);
   --card-border: transparent; /* light: surfaces separate by tone and a soft shadow */

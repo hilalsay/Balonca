@@ -1,6 +1,4 @@
-import '@fontsource-variable/nunito';
-import '@fontsource/atkinson-hyperlegible/400.css';
-import '@fontsource/atkinson-hyperlegible/700.css';
+import '@fontsource-variable/inter';
 import './styles/tokens.css';
 import './styles/base.css';
 import { mount } from 'svelte';

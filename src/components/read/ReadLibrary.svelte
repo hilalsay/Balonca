@@ -179,24 +179,24 @@
   .link { all: unset; cursor: pointer; color: var(--accent); font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
   .link:focus-visible { outline: 3px solid var(--focus); }
   fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
-  legend { font-weight: 800; padding: 0; margin-bottom: 6px; }
+  legend { font-weight: 650; padding: 0; margin-bottom: 6px; }
   .guess { color: var(--good); font-weight: 700; font-size: 0.85rem; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 99px; cursor: pointer; font-weight: 700; background: var(--surface); min-height: 44px; }
+  .chip { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); cursor: pointer; font-weight: 700; background: var(--surface); min-height: 44px; }
   .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .chip input { position: absolute; opacity: 0; pointer-events: none; }
   .chip:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
-  select { min-height: 44px; border-radius: 99px; padding: 0 12px; max-width: 12rem; }
+  select { min-height: 44px; border-radius: var(--radius-sm); padding: 0 12px; max-width: 12rem; }
   select.on { border-color: var(--accent); color: var(--accent); font-weight: 700; }
   .can { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; color: var(--muted); }
   .can .yes { color: var(--good); font-weight: 700; }
-  .go { min-height: 52px; border-radius: 99px; font-weight: 800; font-size: 1.05rem; }
+  .go { min-height: 52px; border-radius: var(--radius-sm); font-weight: 650; font-size: 1.05rem; }
   .error { margin: 0; color: var(--danger); font-weight: 700; }
   .spin { display: inline-block; vertical-align: -2px; width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid var(--accent); border-right-color: transparent; animation: spin 0.9s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
   .samples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: var(--space-3); font-size: 0.92rem; }
-  .samples button { min-height: 44px; border-radius: 99px; padding: 0 14px; font-weight: 700; }
+  .samples button { min-height: 44px; border-radius: var(--radius-sm); padding: 0 14px; font-weight: 700; }
   .list { display: grid; gap: var(--space-3); }
   .list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
   .item { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3); }

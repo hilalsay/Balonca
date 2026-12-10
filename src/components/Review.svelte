@@ -163,10 +163,10 @@
   .left { margin: 0; font-size: 0.85rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .tally { list-style: none; margin: var(--space-2) 0; padding: 0; display: flex; gap: var(--space-5); }
   .tally li { display: grid; justify-items: center; }
-  .tally strong { font: 800 1.8rem var(--font-display); color: var(--accent); }
+  .tally strong { font: 650 1.8rem var(--font-display); color: var(--accent); }
   .tally span { font-size: 0.85rem; color: var(--muted); }
   .face { display: grid; justify-items: center; gap: var(--space-4); text-align: center; padding: var(--space-4) 0; }
-  .word { font: 800 clamp(2rem, 8vw, 3.2rem) var(--font-display); color: var(--accent); overflow-wrap: anywhere; }
+  .word { font: 650 clamp(2rem, 8vw, 3.2rem) var(--font-display); color: var(--accent); overflow-wrap: anywhere; }
   .word .art { color: var(--muted); font-weight: 700; }
   .word .form { font-size: 0.45em; color: var(--muted); font-weight: 700; }
   .word.small-w { font-size: clamp(1.5rem, 6vw, 2.2rem); }
@@ -174,22 +174,22 @@
   .hint { color: var(--muted); max-width: 36rem; }
   .hear { border-radius: 50%; width: 84px; height: 84px; padding: 0; display: grid; place-items: center; color: var(--accent); }
   .typed { font-size: 1.4rem; text-align: center; max-width: 18rem; min-height: 52px; }
-  .verdict { margin: 0; font-weight: 800; color: var(--danger); }
+  .verdict { margin: 0; font-weight: 650; color: var(--danger); }
   .verdict.ok { color: var(--good); }
   .cloze { max-width: 36rem; font-size: 1.3rem; }
-  .gap { font-weight: 800; color: var(--accent); }
+  .gap { font-weight: 650; color: var(--accent); }
   .forms { margin: 0; font-weight: 700; }
   .big { min-height: 52px; padding: 0 var(--space-6); font-size: 1.05rem; }
   .back { display: grid; gap: var(--space-2); max-width: 36rem; }
   .label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
   .sentence { font-size: 1.2rem; margin: 0; }
   .trans { margin: 0; color: var(--muted); font-size: 1.05rem; }
-  .meaning { margin: 0; font-weight: 800; color: var(--accent); font-size: 1.15rem; }
+  .meaning { margin: 0; font-weight: 650; color: var(--accent); font-size: 1.15rem; }
   mark { background: var(--accent-soft); color: var(--accent); border-radius: 6px; padding: 0 4px; font-weight: 700; }
   .grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); width: min(100%, 30rem); }
   .dict { margin: 0; font-size: 0.9rem; }
-  .ask { margin: var(--space-2) 0 0; font-weight: 800; font-family: var(--font-display); }
-  .grades button { display: grid; gap: 2px; justify-items: center; padding: var(--space-3) var(--space-2); min-height: 72px; border-radius: 16px; }
+  .ask { margin: var(--space-2) 0 0; font-weight: 650; font-family: var(--font-display); }
+  .grades button { display: grid; gap: 2px; justify-items: center; padding: var(--space-3) var(--space-2); min-height: 72px; border-radius: 10px; }
   .grades small { font-weight: 400; font-size: 0.8rem; }
   .grades button:not(.primary) small { color: var(--muted); }
   .grades kbd { font-size: 0.7rem; opacity: 0.6; }
