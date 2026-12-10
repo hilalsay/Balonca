@@ -169,3 +169,8 @@ every colour through tokens.
 - Tap-target script: nothing under 44 px except inline words in text (by design), and checkboxes or switches whose
   whole row is the 44 px label.
 - Lighthouse itself was not run (it is not installed here); axe-core is the engine behind its accessibility score.
+
+## Follow-up (10 December 2026, owner feedback: "more professional")
+18. **Fonts**: Nunito + Atkinson Hyperlegible replaced by Inter (self-hosted, one family). Heaviest weight is 700.
+    This overrides the original brief's font rule, at the owner's request.
+19. **Shape**: no pill buttons. Cards 12 px, controls 8 px, tags 6 px; only bars, switches and badges stay round.

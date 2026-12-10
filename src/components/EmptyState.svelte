@@ -17,7 +17,7 @@
 <style>
   .empty { display: grid; justify-items: center; gap: var(--space-2); text-align: center; padding: var(--space-6) var(--space-4); }
   .compact { padding: var(--space-5) var(--space-3); }
-  .t { margin: var(--space-2) 0 0; font: 800 1.15rem/1.3 var(--font-display); max-width: 28rem; }
+  .t { margin: var(--space-2) 0 0; font: 650 1.15rem/1.3 var(--font-display); max-width: 28rem; }
   .d { margin: 0; max-width: 30rem; }
   .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-3); }
 </style>

@@ -1,7 +1,7 @@
 # Balonca design notes
 
-Goal: **professional but cute**. Calm pastel surfaces, one confident violet accent, generous space, rounded corners,
-almost no borders, subtle motion. Small playful touches (the mascot) only where they help; never a game.
+Goal: **professional first, friendly second**. Calm pastel surfaces, one confident violet accent, generous space,
+modest corners, almost no borders, subtle motion. Small playful touches (the mascot) only where they help; never a game.
 The December 2026 redesign and its reasoning are in `docs/redesign-audit.md`.
 
 ## Colour
@@ -38,22 +38,25 @@ Transcript, subtitles, reader, word card, word list, legend. **Never colour alon
 The legend under the transcript shows the three samples ("Aa").
 
 ## Typography
-- **Headings / display: Nunito** (variable, 800). Page titles, the word in a card, big numbers, the flashcard word.
-- **Body / subtitles / UI: Atkinson Hyperlegible** (400/700).
-- Both are self-hosted through `@fontsource`: no third-party requests, the CSP stays strict.
+- **One family: Inter** (variable), self-hosted through `@fontsource-variable/inter`: no third-party requests, the
+  CSP stays strict. (Nunito + Atkinson Hyperlegible were replaced on 10 Dec 2026 at the owner's request: they read
+  as too playful.)
+- Weights: 400 body, 600 buttons and labels, 650 strong UI text, 700 headings (letter-spacing −0.015 em).
+  No 800.
 - Group headings inside cards are small uppercase muted labels (0.72–0.8 rem, letter-spacing 0.06 em).
 - Reading mode: `readSize` default 22 px, line-height 1.85, measure `66ch`.
 
 ## Spacing, shape, depth
 - Scale: 4 · 8 · 12 · 16 · 24 · 40 px (`--space-1…6`).
-- Radius: 18 px cards (`--radius`), 12 px controls (`--radius-sm`), pills for primary actions, chips and segmented
-  controls.
+- Radius: 12 px cards and sheets (`--radius`), 8 px buttons, inputs, chips and segmented controls (`--radius-sm`),
+  6 px small tags and status pills (`--radius-xs`). Fully round only for progress bars, switches, dots and count
+  badges. No pill-shaped buttons.
 - Depth: cards are separated by tone and one soft shadow (`--shadow`); only floating things (word popover, sentence
   fold, menus, the reader's player bar) get `--shadow-lg`. Borders only on inputs and secondary buttons.
 - Every tap target is at least 44 × 44 px. Inline words in text are the exception by design (they are text).
 
 ## Shared building blocks (`src/styles/base.css`)
-- `button`, `button.primary`, `button.ghost` (no frame until hovered), `button.icon` (44 px square), `.big` (52 px pill).
+- `button`, `button.primary`, `button.ghost` (no frame until hovered), `button.icon` (44 px square), `.big` (52 px).
 - `.btn` / `.btn.primary`: links that look like buttons.
 - `.seg`: segmented choice for 2–4 options (`role="radio"` + `aria-checked`), used in Settings, the video Settings
   tab and the word-bag language switch.

@@ -67,7 +67,7 @@
   .acc { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
   h2, p { margin: 0; }
   .row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .row button, form button { min-height: 44px; border-radius: 99px; padding: 0 16px; font-weight: 700; }
+  .row button, form button { min-height: 44px; border-radius: var(--radius-sm); padding: 0 16px; font-weight: 700; }
   form { display: grid; gap: var(--space-2); max-width: 26rem; }
   label { display: grid; gap: 4px; font-weight: 700; }
   input { min-height: 46px; }

@@ -91,9 +91,9 @@
   .pw input { flex: 1; min-width: 0; }
   .eye { min-height: 50px; min-width: 72px; border-radius: var(--radius-sm); font-weight: 700; }
   small { font-weight: 400; }
-  .go { min-height: 54px; border-radius: 99px; font-weight: 800; font-size: 1.05rem; }
-  .google { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 54px; border-radius: 99px;
-    border: 2px solid var(--line); background: var(--surface); color: inherit; font-weight: 800;
+  .go { min-height: 54px; border-radius: var(--radius-sm); font-weight: 650; font-size: 1.05rem; }
+  .google { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 54px; border-radius: var(--radius-sm);
+    border: 2px solid var(--line); background: var(--surface); color: inherit; font-weight: 650;
     font-size: 1.05rem; text-decoration: none; }
   .google:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .or { font-weight: 700; }

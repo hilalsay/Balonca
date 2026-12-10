@@ -25,7 +25,7 @@
   .sl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--space-2); }
   .q { font-weight: 700; font-size: 0.92rem; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chips button { min-height: 36px; padding: 0 14px; border-radius: 99px; font-size: 0.9rem; font-weight: 700; }
+  .chips button { min-height: 36px; padding: 0 14px; border-radius: var(--radius-sm); font-size: 0.9rem; font-weight: 700; }
   .chips button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   .note { flex-basis: 100%; margin: 0; font-size: 0.85rem; }
   .compact .q { color: var(--muted); font-weight: 600; }

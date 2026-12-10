@@ -44,12 +44,12 @@
     border-bottom: 1px solid var(--line-soft);
   }
   .logo { display: flex; align-items: center; min-height: 44px; gap: 6px; text-decoration: none; color: var(--text);
-    font: 800 20px var(--font-display); }
+    font: 650 20px var(--font-display); }
   nav { display: flex; gap: 2px; margin-left: auto; overflow-x: auto; }
   .gear { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--muted); flex: none; }
   .gear:hover { color: var(--text); background: var(--surface-2); }
   .gear[aria-current='page'] { color: var(--accent); background: var(--accent-soft); }
-  nav a { padding: 10px 14px; border-radius: 99px; color: var(--muted); text-decoration: none; font-weight: 700; white-space: nowrap; }
+  nav a { padding: 10px 14px; border-radius: var(--radius-sm); color: var(--muted); text-decoration: none; font-weight: 700; white-space: nowrap; }
   nav a:hover { color: var(--text); }
   nav a[aria-current='page'] { background: var(--accent-soft); color: var(--accent); }
   @media (max-width: 760px) {

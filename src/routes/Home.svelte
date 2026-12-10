@@ -173,13 +173,13 @@
   .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
   .mode { display: grid; gap: var(--space-3); align-content: start; padding: var(--space-5); min-width: 0; }
   .mode p { margin: 0; }
-  .mode > .btn { justify-self: start; min-height: 48px; padding: 0 var(--space-5); border-radius: 99px; }
+  .mode > .btn { justify-self: start; min-height: 48px; padding: 0 var(--space-5); border-radius: var(--radius-sm); }
   .mhead { display: flex; align-items: center; gap: var(--space-3); }
   .ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); flex: none; }
   h3 { font-size: 1.2rem; }
   .go { display: flex; gap: var(--space-2); }
-  .go input { flex: 1; min-width: 0; min-height: 48px; border-radius: 99px; padding: 0 18px; }
-  .go button { min-height: 48px; border-radius: 99px; padding: 0 var(--space-5); white-space: nowrap; }
+  .go input { flex: 1; min-width: 0; min-height: 48px; border-radius: var(--radius-sm); padding: 0 18px; }
+  .go button { min-height: 48px; border-radius: var(--radius-sm); padding: 0 var(--space-5); white-space: nowrap; }
   .mode .linkish { justify-self: start; font-size: 0.95rem; }
   .error { color: var(--danger); font-weight: 700; margin: 0; }
 
@@ -187,10 +187,10 @@
   .steps li { display: flex; gap: var(--space-3); }
   .steps h3 { font-size: 1.02rem; margin-bottom: 2px; }
   .steps p { margin: 0; font-size: 0.95rem; }
-  .n { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font: 800 0.95rem var(--font-display); }
+  .n { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font: 650 0.95rem var(--font-display); }
 
   .foot { display: grid; justify-items: center; gap: var(--space-2); margin-top: var(--space-6); text-align: center; }
-  .foot button { display: inline-flex; align-items: center; gap: 8px; border-radius: 99px; color: var(--muted); }
+  .foot button { display: inline-flex; align-items: center; gap: 8px; border-radius: var(--radius-sm); color: var(--muted); }
   .foot p { margin: 0; max-width: 34rem; }
 
   @media (max-width: 760px) {

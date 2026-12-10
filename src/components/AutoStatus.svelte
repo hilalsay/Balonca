@@ -95,7 +95,7 @@
   .q { font-size: 0.92rem; color: var(--muted); }
   .ask.first .q { color: var(--text); font-weight: 700; font-size: 1rem; }
   .langs { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .langs button { border-radius: 99px; min-height: 44px; padding: 0 16px; }
+  .langs button { border-radius: var(--radius-sm); min-height: 44px; padding: 0 16px; }
   .ask:not(.first) .langs button { min-height: 44px; font-size: 0.88rem; }
   .remember { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); min-height: 44px; flex-basis: 100%; }
   .remember input { width: 18px; height: 18px; accent-color: var(--accent); }

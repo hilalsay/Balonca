@@ -162,14 +162,14 @@
   .top { display: flex; align-items: flex-start; gap: var(--space-2); }
   .top > :global(.wh) { flex: 1; }
   .exp { flex: none; color: var(--muted); border-radius: 50%; }
-  .gloss { margin: 0; color: var(--accent); font-weight: 800; font-size: 1.02rem; overflow-wrap: anywhere; }
+  .gloss { margin: 0; color: var(--accent); font-weight: 650; font-size: 1.02rem; overflow-wrap: anywhere; }
   .dict { margin: 0; font-size: 0.84rem; }
   .dict [lang='en'] { font-style: italic; }
   .ctx { display: grid; gap: 4px; padding: var(--space-2) var(--space-3); border-radius: 10px; background: var(--surface-2); }
   .sent { margin: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
   .sent mark { background: var(--st-learning-bg); color: var(--text); font-weight: 700; border-radius: 4px; padding: 0 3px; }
   .tr { margin: 0; font-size: 0.9rem; color: var(--muted); overflow-wrap: anywhere; }
-  .lt { display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: 5px; font: 800 0.65rem/1.5 var(--font-body);
+  .lt { display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: 5px; font: 650 0.65rem/1.5 var(--font-body);
     letter-spacing: 0.04em; background: var(--surface-2); color: var(--muted); vertical-align: 0.15em; }
   .mine { margin-left: 6px; font: 700 0.7rem var(--font-body); color: var(--good); white-space: nowrap; }
   .get { justify-self: start; font-size: 0.86rem; }
@@ -178,7 +178,7 @@
   .err { color: var(--danger); margin: 0; }
   .actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
   .grow { flex: 1; }
-  .mean, .play { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 0.9rem; border-radius: 99px; }
+  .mean, .play { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 0.9rem; border-radius: var(--radius-sm); }
   .mean.on { background: var(--accent-soft); border-color: var(--accent); }
   .fix { color: var(--muted); }
   .fix.on { background: var(--accent-soft); color: var(--accent); }

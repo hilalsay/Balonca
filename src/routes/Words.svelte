@@ -169,10 +169,10 @@
   .tools { display: flex; gap: var(--space-2); }
   .search { flex: 1; position: relative; display: flex; align-items: center; }
   .search :global(svg) { position: absolute; left: 14px; color: var(--muted); pointer-events: none; }
-  .search input { width: 100%; min-width: 0; padding-left: 40px; border-radius: 99px; }
-  .sort select { min-height: 44px; border-radius: 99px; padding: 0 14px; }
+  .search input { width: 100%; min-width: 0; padding-left: 40px; border-radius: var(--radius-sm); }
+  .sort select { min-height: 44px; border-radius: var(--radius-sm); padding: 0 14px; }
   .filters { display: flex; gap: 6px; flex-wrap: wrap; }
-  .fchip { display: inline-flex; align-items: center; gap: 6px; border-radius: 99px; padding: 0 14px; background: transparent; border-color: var(--line); color: var(--text); font-weight: 700; }
+  .fchip { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-sm); padding: 0 14px; background: transparent; border-color: var(--line); color: var(--text); font-weight: 700; }
   .fchip[aria-checked='true'] { background: var(--text); border-color: var(--text); color: var(--bg); }
   .fchip[aria-checked='true'] .n { color: inherit; opacity: 0.75; }
   .mk { display: inline-block; width: 14px; height: 0.6em; }

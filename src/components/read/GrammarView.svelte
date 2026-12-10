@@ -127,19 +127,19 @@
   .ch:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   .ch.picked, .ch.lit { box-shadow: 0 0 0 3px color-mix(in srgb, var(--role) 55%, transparent); transform: translateY(-1px); }
   .tx { font: 700 1.05rem var(--font-body); color: var(--text); text-align: center; overflow-wrap: anywhere; }
-  .rl { font: 800 0.66rem var(--font-display); letter-spacing: 0.03em; text-transform: uppercase; color: color-mix(in srgb, var(--role) 80%, var(--text)); }
+  .rl { font: 650 0.66rem var(--font-display); letter-spacing: 0.03em; text-transform: uppercase; color: color-mix(in srgb, var(--role) 80%, var(--text)); }
   .ch.other, .ch.link { background: var(--surface-2); border-color: var(--line); }
   .subject { --role: #3b82f6; } .verb { --role: #e5484d; } .verbPart { --role: #f472b6; } .object { --role: #16a34a; }
   .indirect { --role: #0d9488; } .complement { --role: #8b5cf6; } .adverbial { --role: #f59e0b; } .negation { --role: #dc2626; }
   .link { --role: #64748b; } .other { --role: #94a3b8; }
-  .clause { display: grid; gap: 4px; padding: 4px 6px 6px; border: 1.5px dashed var(--line); border-radius: 14px; background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
-  .cl-label { font: 800 0.66rem var(--font-display); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding-left: 4px; }
+  .clause { display: grid; gap: 4px; padding: 4px 6px 6px; border: 1.5px dashed var(--line); border-radius: 10px; background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
+  .cl-label { font: 650 0.66rem var(--font-display); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding-left: 4px; }
   .cl-row { display: flex; flex-wrap: wrap; gap: 6px; }
   .what { margin: 0; font-size: 0.92rem; min-height: 1.4em; }
   .r { color: color-mix(in srgb, var(--role) 80%, var(--text)); }
   h4 { margin: var(--space-2) 0 0; font-size: 0.95rem; }
   .notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .note { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px;
+  .note { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px;
     background: var(--surface-2); border: 1.5px solid transparent; }
   .note:focus-visible { outline: 3px solid var(--focus); }
   .note.on { border-color: var(--accent); background: var(--accent-soft); }
@@ -149,5 +149,5 @@
   .name { font-size: 0.8rem; color: var(--muted); }
   .arts { display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .body { color: var(--text); }
-  b { font-weight: 800; color: var(--accent); }
+  b { font-weight: 650; color: var(--accent); }
 </style>
