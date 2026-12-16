@@ -89,8 +89,19 @@ def do_tts(req):
     v = voice(req['lang'])
     out = req['out']
     tmp = out + '.part'
+    import numpy as np
+    from loudness import finish, level
+    # Every sentence at the same perceived loudness, in every language; see loudness.py.
+    chunks = list(v.synthesize(str(req['text'])[:600]))
+    if not chunks:
+        raise ValueError('nothing to say')
+    rate = chunks[0].sample_rate
+    audio = finish(np.concatenate([level(c.audio_float_array, rate) for c in chunks]), rate)
     with wave.open(tmp, 'wb') as w:
-        v.synthesize_wav(str(req['text'])[:600], w)
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes((np.clip(audio, -1, 1) * 32767).round().astype('<i2').tobytes())
     os.replace(tmp, out)
     return {}
 

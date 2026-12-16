@@ -169,6 +169,9 @@ async function ttsText(q, sources, user) {
   return q.text;
 }
 
+/** Part of every cached file's name: raise it when the audio itself changes (v2: even loudness, silence at the end). */
+const TTS_VERSION = 'v2';
+
 /** Speech limits per client: cached audio is cheap, new speech costs CPU and disk. Settable through env. */
 export const TTS_LIMITS = {
   cachedPerMin: 120, newPer10Min: 60, charsPerDay: 30_000, concurrent: 2,
@@ -218,7 +221,7 @@ export function createTtsHandler({ worker, info, cacheDir, maxCacheBytes = 1_500
     const voices = (await info()).tts;
     if (!voices.includes(lang)) throw new ApiError(422, 'unsupported-lang');
     await ready;
-    const file = path.join(cacheDir, `${createHash('sha256').update(JSON.stringify(['v1', lang, text])).digest('hex').slice(0, 32)}.wav`);
+    const file = path.join(cacheDir, `${createHash('sha256').update(JSON.stringify([TTS_VERSION, lang, text])).digest('hex').slice(0, 32)}.wav`);
     let st = await stat(file).catch(() => null);
     if (!st) {
       if (!inflight.has(file)) {
