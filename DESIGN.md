@@ -73,6 +73,12 @@ The legend under the transcript shows the three samples ("Aa").
   bar), "Kaldığın yerden devam et" (last video with thumbnail, last text with % read), then two calm choices
   (Video izle / Metin oku). First visit only: hero with the mascot, the learning-language question, "how it works".
   No streak flame on Home.
+- **Landing** (`src/routes/Landing.svelte`, signed out on `#/` when accounts are on). Hero (title, one lead line,
+  "Google ile başla" + "Giriş yap", a muted note on how sign-up works) next to a still picture of the Watch screen
+  drawn with the real tokens (subtitles, transcript with the three word states, a word card). Then three ways
+  (İzle · Oku · Tekrarla, icon inline with the heading), the word-status legend, and a closing call with the mascot.
+  Signed out, the header shows only a language switch and "Giriş yap"; the bottom tab bar is hidden.
+  Other pages still lead to the sign-in form.
 - **Watch.** Desktop: video (sticky) left, tabs (Transkript / Kelimeler / Ayarlar) right; the playing line has
   `--now-bg` and an accent bar. Phone (portrait): video at the top, transcript fills the middle, and the player
   buttons sit in a bar above the tab bar (`--ctl-h`): previous line · repeat · play · next line · speed (one tap

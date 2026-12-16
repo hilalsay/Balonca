@@ -117,6 +117,8 @@ body.pseudo-fs { overflow: hidden; }
 @media (max-width: 760px) and (orientation: landscape) {
   :root { --nav-h: 0px; }
 }
+/* Signed out (landing and sign-in pages): no bottom tab bar, so no room kept for it. */
+:root.signed-out { --nav-h: 0px; }
 /* Phones upright: the player's buttons sit in a bar above the tab bar (watch page). */
 @media (max-width: 760px) and (orientation: portrait) {
   :root { --ctl-h: 60px; }

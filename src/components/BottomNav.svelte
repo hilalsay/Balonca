@@ -32,6 +32,8 @@
 
 <style>
   .bottom { display: none; }
+  /* Signed out there is nothing to navigate to yet (landing / sign-in pages). */
+  :global(:root.signed-out) .bottom { display: none !important; }
   @media (max-width: 760px) and (orientation: portrait) {
     .bottom {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;

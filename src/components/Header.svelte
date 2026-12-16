@@ -4,6 +4,8 @@
   import { onMount } from 'svelte';
   import { t } from '../lib/i18n/index.svelte';
   import { router } from '../lib/router.svelte';
+  import { account } from '../lib/account.svelte';
+  import { i18n, setLocale } from '../lib/i18n/index.svelte';
 
   let el: HTMLElement;
   onMount(() => {
@@ -26,15 +28,27 @@
 
 <header bind:this={el} class:on-watch={router.route === 'watch'}>
   <a class="logo" href="#/" aria-label="Balonca"><Mascot size={30} /><span>Balonca</span></a>
-  <nav aria-label="Main">
-    {#each links as [route, key]}
-      <a href={`#/${route === 'home' ? '' : route}`} aria-current={current(route) ? 'page' : undefined}>{t(key)}</a>
-    {/each}
-  </nav>
-  <a class="gear" href="#/ayarlar" aria-label={t('nav.settings')} title={t('nav.settings')} aria-current={inSettings ? 'page' : undefined}><Icon name="gear" size={22} /></a>
+  {#if account.status === 'out'}
+    <!-- Signed out: only the language and the way in. -->
+    <div class="out">
+      <button class="ghost lang" onclick={() => setLocale(i18n.locale === 'tr' ? 'en' : 'tr')} lang={i18n.locale === 'tr' ? 'en' : 'tr'}>
+        {i18n.locale === 'tr' ? 'English' : 'Türkçe'}
+      </button>
+      {#if router.route === 'home'}<a class="btn" href="#/giris">{t('land.cta.login')}</a>{/if}
+    </div>
+  {:else}
+    <nav aria-label="Main">
+      {#each links as [route, key]}
+        <a href={`#/${route === 'home' ? '' : route}`} aria-current={current(route) ? 'page' : undefined}>{t(key)}</a>
+      {/each}
+    </nav>
+    <a class="gear" href="#/ayarlar" aria-label={t('nav.settings')} title={t('nav.settings')} aria-current={inSettings ? 'page' : undefined}><Icon name="gear" size={22} /></a>
+  {/if}
 </header>
 
 <style>
+  .out { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
+  .lang { font-weight: 600; color: var(--muted); }
   header {
     position: sticky; top: 0; z-index: 30;
     display: flex; align-items: center; gap: var(--space-3);
