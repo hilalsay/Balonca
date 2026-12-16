@@ -32,6 +32,8 @@
 
 <style>
   .bottom { display: none; }
+  /* Signed out there is nothing to navigate to yet (landing / sign-in pages). */
+  :global(:root.signed-out) .bottom { display: none !important; }
   @media (max-width: 760px) and (orientation: portrait) {
     .bottom {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
@@ -47,6 +49,6 @@
     .lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
     .ic { position: relative; display: grid; place-items: center; width: 52px; height: 30px; border-radius: var(--radius-xs); transition: background 0.15s; }
     .badge { position: absolute; top: -4px; right: 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px;
-      background: var(--accent); color: var(--accent-ink); font: 650 0.68rem/18px var(--font-body); text-align: center; }
+      background: var(--accent); color: var(--accent-ink); font: 650 0.7rem/18px var(--font-body); text-align: center; }
   }
 </style>

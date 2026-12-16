@@ -189,10 +189,11 @@
   .grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); width: min(100%, 30rem); }
   .dict { margin: 0; font-size: 0.9rem; }
   .ask { margin: var(--space-2) 0 0; font-weight: 650; font-family: var(--font-display); }
-  .grades button { display: grid; gap: 2px; justify-items: center; padding: var(--space-3) var(--space-2); min-height: 72px; border-radius: 10px; }
+  .grades button { display: grid; gap: 2px; justify-items: center; padding: var(--space-3) var(--space-2); min-height: 72px; border-radius: var(--radius-sm); }
   .grades small { font-weight: 400; font-size: 0.8rem; }
   .grades button:not(.primary) small { color: var(--muted); }
-  .grades kbd { font-size: 0.7rem; opacity: 0.6; }
+  .grades kbd { font-size: 0.72rem; color: var(--muted); }
+  .grades button.primary kbd { color: inherit; }
   .again strong { color: var(--danger); }
   .done { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-5) 0; text-align: center; }
   /* Phones: review is a full-screen moment; the grade buttons sit at the bottom, under the thumb. */

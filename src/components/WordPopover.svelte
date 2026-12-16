@@ -223,7 +223,7 @@
     box-shadow: 0 16px 48px rgb(20 10 50 / 0.24); font-size: 0.95rem; line-height: 1.45; text-align: left;
     animation: rise 0.14s ease-out;
   }
-  .pop.sheet { width: auto; max-width: none; max-height: 78dvh; overflow-y: auto; border-radius: var(--radius) 22px 0 0; border: 0;
+  .pop.sheet { width: auto; max-width: none; max-height: 78dvh; overflow-y: auto; border-radius: var(--radius) var(--radius) 0 0; border: 0;
     padding: 26px var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
     box-shadow: 0 -10px 40px rgb(20 10 50 / 0.22); animation: sheet 0.2s ease-out; }
   .pop.sheet::before { content: ''; position: absolute; top: 9px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 99px; background: var(--line); }

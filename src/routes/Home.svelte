@@ -150,7 +150,7 @@
   .sec { font-size: 1.05rem; margin: 0 0 var(--space-3); }
 
   .review { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; padding: var(--space-5);
-    background: linear-gradient(135deg, var(--accent-soft), var(--surface) 70%); }
+    background: var(--accent-soft); }
   .review.calm { background: var(--surface); }
   .rev-text { flex: 1 1 280px; display: grid; gap: var(--space-1); }
   .review h2 { font-size: clamp(1.3rem, 4vw, 1.6rem); }
@@ -162,11 +162,11 @@
   .cont { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
   .item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); color: var(--text); text-decoration: none; min-height: 72px; }
   .item:hover { box-shadow: var(--shadow-lg); }
-  .item img { border-radius: 10px; object-fit: cover; flex: none; background: var(--surface-2); }
+  .item img { border-radius: var(--radius-sm); object-fit: cover; flex: none; background: var(--surface-2); }
   .item > :global(svg) { color: var(--muted); }
   .it-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
   .it-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .doc { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); flex: none; }
+  .doc { display: grid; place-items: center; width: 54px; height: 54px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent); flex: none; }
   .pbar { display: block; height: 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-top: 4px; }
   .pbar span { display: block; height: 100%; background: var(--accent); }
 

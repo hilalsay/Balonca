@@ -8,6 +8,7 @@
   import Home from './routes/Home.svelte';
   import NotFound from './routes/NotFound.svelte';
   import Login from './routes/Login.svelte';
+  import Landing from './routes/Landing.svelte';
   import { router, PUBLIC_ROUTES } from './lib/router.svelte';
   import { account } from './lib/account.svelte';
   import { sync } from './lib/sync.svelte';
@@ -66,7 +67,10 @@
   $effect(() => { if (app.ready && account.status === 'in') void sync.start(); });
   // Signed in after the app started (e-mail sign-in does not reload): ask again which voices the server has.
   $effect(() => { if (account.status === 'in') speech.refresh(); });
-  const Page = $derived(signIn || gated ? Login : router.route === 'home' ? Home : router.route === 'notfound' ? NotFound : router.route === 'watch' ? null : loaded[router.route]);
+  // Not signed in and on the front page: the public landing page instead of the sign-in form.
+  const landing = $derived(account.status === 'out' && router.route === 'home');
+  $effect(() => { document.documentElement.classList.toggle('signed-out', account.status === 'out'); });
+  const Page = $derived(landing ? Landing : signIn || gated ? Login : router.route === 'home' ? Home : router.route === 'notfound' ? NotFound : router.route === 'watch' ? null : loaded[router.route]);
 </script>
 
 <a class="skip" href="#main" onclick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>{t('skip')}</a>
@@ -98,7 +102,7 @@
   .page[hidden] { display: none; }
   @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
   footer { text-align: center; padding: var(--space-5) var(--space-4); }
-  .skip { position: absolute; left: -999px; top: 8px; z-index: 300; background: var(--accent); color: var(--accent-ink); padding: 10px 16px; border-radius: 10px; }
+  .skip { position: absolute; left: -999px; top: 8px; z-index: 300; background: var(--accent); color: var(--accent-ink); padding: 10px 16px; border-radius: var(--radius-sm); }
   .skip:focus { left: 8px; }
   @media (max-width: 760px) {
     main { padding: var(--space-3); min-height: 0; }

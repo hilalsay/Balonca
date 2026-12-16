@@ -165,11 +165,11 @@
   .gloss { margin: 0; color: var(--accent); font-weight: 650; font-size: 1.02rem; overflow-wrap: anywhere; }
   .dict { margin: 0; font-size: 0.84rem; }
   .dict [lang='en'] { font-style: italic; }
-  .ctx { display: grid; gap: 4px; padding: var(--space-2) var(--space-3); border-radius: 10px; background: var(--surface-2); }
+  .ctx { display: grid; gap: 4px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--surface-2); }
   .sent { margin: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
   .sent mark { background: var(--st-learning-bg); color: var(--text); font-weight: 700; border-radius: 4px; padding: 0 3px; }
   .tr { margin: 0; font-size: 0.9rem; color: var(--muted); overflow-wrap: anywhere; }
-  .lt { display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: 5px; font: 650 0.65rem/1.5 var(--font-body);
+  .lt { display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: var(--radius-xs); font: 650 0.72rem/1.5 var(--font-body);
     letter-spacing: 0.04em; background: var(--surface-2); color: var(--muted); vertical-align: 0.15em; }
   .mine { margin-left: 6px; font: 700 0.7rem var(--font-body); color: var(--good); white-space: nowrap; }
   .get { justify-self: start; font-size: 0.86rem; }

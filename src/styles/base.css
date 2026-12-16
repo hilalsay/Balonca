@@ -49,8 +49,8 @@ button.icon { min-width: 44px; padding: 0; display: inline-grid; place-items: ce
 .linkish:focus-visible { outline: 3px solid var(--focus); border-radius: 6px; }
 
 /* Segmented choice (2–4 options): one pill with the chosen part filled. */
-.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface-2); }
-.seg button { border: 0; background: transparent; min-height: 44px; min-width: 44px; padding: 0 var(--space-3); border-radius: 7px; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.seg button { border: 0; background: transparent; min-height: 44px; min-width: 44px; padding: 0 var(--space-3); border-radius: var(--radius-xs); color: var(--muted); }
 .seg button:hover:not(:disabled) { color: var(--text); }
 .seg button[aria-checked='true'], .seg button[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(20 10 50 / 0.12); }
 
@@ -58,7 +58,7 @@ button.icon { min-width: 44px; padding: 0; display: inline-grid; place-items: ce
 .pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 9px; border-radius: var(--radius-xs); font: 700 0.75rem/1.6 var(--font-body);
   background: var(--surface-2); color: var(--muted); white-space: nowrap; }
 .pill.learning { background: var(--st-learning-bg); color: var(--text); }
-.pill.known { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
+.pill.known { background: color-mix(in srgb, var(--good) 14%, transparent); color: color-mix(in srgb, var(--good) 70%, var(--text)); }
 .pill.due { background: var(--accent-soft); color: var(--accent); }
 
 input[type='text'], input[type='url'], input[type='search'], input[type='email'], input[type='password'], input:not([type]), select, textarea {
@@ -117,6 +117,8 @@ body.pseudo-fs { overflow: hidden; }
 @media (max-width: 760px) and (orientation: landscape) {
   :root { --nav-h: 0px; }
 }
+/* Signed out (landing and sign-in pages): no bottom tab bar, so no room kept for it. */
+:root.signed-out { --nav-h: 0px; }
 /* Phones upright: the player's buttons sit in a bar above the tab bar (watch page). */
 @media (max-width: 760px) and (orientation: portrait) {
   :root { --ctl-h: 60px; }
