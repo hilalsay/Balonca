@@ -10,7 +10,7 @@
 
 <div class="panel">
   <div class="top">
-    <h3>{t('words.here')} <span class="count">{mine.length}</span></h3>
+    <h2>{t('words.here')} <span class="count">{mine.length}</span></h2>
     <a href="#/words">{t('words.all')} →</a>
   </div>
   {#if !mine.length}
@@ -25,7 +25,7 @@
 <style>
   .panel { display: grid; gap: var(--space-3); }
   .top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
-  h3 { font-size: 1rem; }
+  h2 { font-size: 1rem; }
   .count { background: var(--accent-soft); color: var(--accent); border-radius: var(--radius-xs); padding: 1px 10px; font-size: 0.85rem; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 </style>

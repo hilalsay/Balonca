@@ -157,7 +157,7 @@
   .n { color: var(--muted); font-weight: 400; margin-left: 2px; font-variant-numeric: tabular-nums; }
 
   .hero { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; justify-content: space-between; padding: var(--space-5);
-    background: linear-gradient(135deg, var(--accent-soft), var(--surface) 70%); }
+    background: var(--accent-soft); }
   .hero.done { background: var(--surface); }
   .hero-text { flex: 1 1 260px; display: grid; gap: var(--space-2); }
   .hero h2 { font-size: clamp(1.25rem, 4vw, 1.5rem); }
@@ -174,7 +174,7 @@
   .filters { display: flex; gap: 6px; flex-wrap: wrap; }
   .fchip { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-sm); padding: 0 14px; background: transparent; border-color: var(--line); color: var(--text); font-weight: 700; }
   .fchip[aria-checked='true'] { background: var(--text); border-color: var(--text); color: var(--bg); }
-  .fchip[aria-checked='true'] .n { color: inherit; opacity: 0.75; }
+  .fchip[aria-checked='true'] .n { color: inherit; }
   .mk { display: inline-block; width: 14px; height: 0.6em; }
   .mk.due { border-radius: 50%; width: 8px; height: 8px; background: var(--accent); }
   .mk.learning { background: var(--st-learning-bg); border-bottom: 2px solid var(--st-learning-line); border-radius: 2px; }

@@ -183,7 +183,7 @@
   .rates button { min-height: 44px; padding: 0; font-weight: 700; }
   .rates .on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .item { display: flex !important; align-items: center; gap: 10px; justify-content: flex-start !important; min-height: 48px; padding: 0 12px !important; font-weight: 700; text-align: left;
-    border: 0; border-radius: 10px; background: transparent; color: var(--text); text-decoration: none; }
+    border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); text-decoration: none; }
   .item:hover { background: var(--surface-2); }
   .aa-ic { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font: 650 0.75rem var(--font-display); }
   .wrap { display: grid; gap: var(--space-2); }
@@ -192,16 +192,16 @@
   .placeholder {
     position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 8px;
     padding: var(--space-4); text-align: center; color: #e9e4f7;
-    background: radial-gradient(circle at 50% 30%, #3b2f6b, #1b1630);
+    background: #1b1630;
   }
   .placeholder span { opacity: 0.8; max-width: 26rem; }
   .placeholder.error { background: #2a1420; color: #ffd5de; }
   .adjust { position: absolute; inset: 0; z-index: 8; cursor: ns-resize; touch-action: none; background: rgb(0 0 0 / 0.25);
     display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; }
   .adjust.flip { flex-direction: column-reverse; } /* subtitles up top: the toolbar moves out of their way */
-  .adj-bar { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; cursor: default; padding: 6px; border-radius: 10px;
+  .adj-bar { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; cursor: default; padding: 6px; border-radius: var(--radius-sm);
     background: rgb(20 14 40 / 0.85); box-shadow: 0 6px 20px rgb(0 0 0 / 0.35); }
-  .adj-bar button { min-height: 38px; min-width: 40px; padding: 0 10px; border-radius: 10px; font-weight: 650; font-size: 1rem;
+  .adj-bar button { min-height: 38px; min-width: 40px; padding: 0 10px; border-radius: var(--radius-sm); font-weight: 650; font-size: 1rem;
     background: rgb(255 255 255 / 0.12); color: #fff; border: 1px solid rgb(255 255 255 / 0.2); }
   .adj-bar button:disabled { opacity: 0.4; }
   .adj-bar button small { font-size: 0.75em; }
@@ -220,7 +220,7 @@
 
   @media (max-width: 760px) {
     .wrap { gap: 4px; }
-    .stage { border-radius: 10px; }
+    .stage { border-radius: var(--radius-sm); }
     .time { min-width: 2.6rem; font-size: 0.78rem; }
     /* every control shares the row, so it fits any phone width (no fixed minimums that push the page wider) */
     .buttons { gap: 4px; justify-content: space-between; }

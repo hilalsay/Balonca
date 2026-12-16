@@ -132,7 +132,7 @@
 <style>
   .shade { position: fixed; inset: 0; z-index: 400; }
   .shade.dim { background: rgb(15 10 35 / 0.6); }
-  .spot { position: fixed; z-index: 401; border-radius: 10px; pointer-events: none;
+  .spot { position: fixed; z-index: 401; border-radius: var(--radius); pointer-events: none;
     box-shadow: 0 0 0 9999px rgb(15 10 35 / 0.6), 0 0 0 3px var(--accent);
     transition: left 0.25s ease, top 0.25s ease, width 0.25s ease, height 0.25s ease; }
   .card { position: fixed; z-index: 402; display: grid; gap: var(--space-2); padding: var(--space-4);

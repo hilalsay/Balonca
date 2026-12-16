@@ -98,7 +98,7 @@
   .page[hidden] { display: none; }
   @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
   footer { text-align: center; padding: var(--space-5) var(--space-4); }
-  .skip { position: absolute; left: -999px; top: 8px; z-index: 300; background: var(--accent); color: var(--accent-ink); padding: 10px 16px; border-radius: 10px; }
+  .skip { position: absolute; left: -999px; top: 8px; z-index: 300; background: var(--accent); color: var(--accent-ink); padding: 10px 16px; border-radius: var(--radius-sm); }
   .skip:focus { left: 8px; }
   @media (max-width: 760px) {
     main { padding: var(--space-3); min-height: 0; }

@@ -30,12 +30,12 @@
 <div class="scrim" onclick={onclose} aria-hidden="true"></div>
 <div class="rs" role="dialog" aria-modal="true" aria-labelledby="rs-title" bind:this={dialog}>
   <header>
-    <h3 id="rs-title">{t('read.settings')}</h3>
+    <h2 id="rs-title">{t('read.settings')}</h2>
     <button class="x" onclick={onclose} aria-label={t('common.close')}><Icon name="x" size={20} /></button>
   </header>
   <div class="body">
     <section>
-      <h4>{t('read.set.voice')}</h4>
+      <h3>{t('read.set.voice')}</h3>
       <div class="seg" role="radiogroup" aria-label={t('read.set.voice')}>
         <button role="radio" aria-checked={app.settings.readEngine !== 'device'} class:on={app.settings.readEngine !== 'device'} disabled={!server}
           onclick={() => app.setSetting('readEngine', 'auto')}>{t('read.set.voice.server')}</button>
@@ -56,14 +56,14 @@
     </section>
 
     <section>
-      <h4>{t('read.set.rate')} <output>{app.settings.readRate.toFixed(1)}×</output></h4>
+      <h3>{t('read.set.rate')} <output>{app.settings.readRate.toFixed(1)}×</output></h3>
       <div class="chips">
         {#each RATES as r}<button class:on={Math.abs(app.settings.readRate - r) < 0.01} onclick={() => app.setSetting('readRate', r)}>{r === 1 ? t('read.set.rate.normal') : `${r}×`}</button>{/each}
       </div>
     </section>
 
     <section>
-      <h4>{t('read.set.size')} <output>{app.settings.readSize}px</output></h4>
+      <h3>{t('read.set.size')} <output>{app.settings.readSize}px</output></h3>
       <div class="chips">
         <button onclick={() => app.setSetting('readSize', Math.max(14, app.settings.readSize - 2))} aria-label={t('read.set.smaller')}>A−</button>
         <button onclick={() => app.setSetting('readSize', Math.min(34, app.settings.readSize + 2))} aria-label={t('read.set.bigger')}>A+</button>
@@ -89,11 +89,11 @@
   .rs { position: fixed; z-index: 260; right: 16px; top: 72px; width: min(400px, calc(100vw - 32px)); max-height: calc(100dvh - 96px);
     display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius); box-shadow: 0 20px 50px rgb(20 10 50 / 0.3); padding: var(--space-3) var(--space-4); }
   header { display: flex; align-items: center; justify-content: space-between; padding-bottom: var(--space-2); border-bottom: 1px solid var(--line); }
-  h3 { margin: 0; font-size: 1.1rem; }
+  h2 { margin: 0; font-size: 1.1rem; }
   .x { min-width: 40px; min-height: 40px; border: 0; background: none; color: var(--muted); }
   .body { overflow-y: auto; overscroll-behavior: contain; display: grid; gap: var(--space-4); padding: var(--space-3) 0 var(--space-2); }
   section { display: grid; gap: 8px; }
-  h4 { margin: 0; font-size: 0.95rem; display: flex; justify-content: space-between; }
+  h3 { margin: 0; font-size: 0.95rem; display: flex; justify-content: space-between; }
   output { color: var(--muted); font-weight: 400; }
   .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .seg button, .chips button { min-height: 44px; border-radius: 12px; font-weight: 700; }
@@ -110,7 +110,7 @@
   .toggle small { font-size: 0.82rem; }
   .link { all: unset; cursor: pointer; color: var(--accent); font-weight: 700; justify-self: start; }
   @media (max-width: 760px) {
-    .rs { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 85dvh; border-radius: var(--radius) 22px 0 0;
+    .rs { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 85dvh; border-radius: var(--radius) var(--radius) 0 0;
       padding-bottom: max(var(--space-3), env(safe-area-inset-bottom)); }
   }
 </style>

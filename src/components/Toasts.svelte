@@ -21,8 +21,8 @@
     padding: 10px 8px 10px 16px; border-radius: var(--radius-sm); background: var(--text); color: var(--bg);
     box-shadow: var(--shadow-lg); animation: rise 0.22s ease-out; font-weight: 700;
   }
-  .toast.success { border-left: 6px solid var(--good); }
-  .toast.error { border-left: 6px solid var(--danger); }
+  .toast.success::before, .toast.error::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--good); }
+  .toast.error::before { background: var(--danger); }
   .toast button { all: unset; cursor: pointer; padding: 8px 12px; border-radius: 8px; flex: none; }
   .toast button:focus-visible { outline: 3px solid var(--pink); }
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } }

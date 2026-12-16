@@ -198,7 +198,7 @@
   @media (prefers-reduced-motion: reduce) { .eq i { animation: none; height: 10px; } }
   .dictnote { font-size: 0.8rem; margin: 4px 0 0; }
   .wfw { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; }
-  .pair { display: inline-grid; justify-items: center; padding: 4px 8px; border-radius: 10px; background: var(--surface-2); }
+  .pair { display: inline-grid; justify-items: center; padding: 4px 8px; border-radius: var(--radius-sm); background: var(--surface-2); }
   .pair b { font-weight: 650; }
   .pair small { color: var(--accent); font-weight: 700; font-size: 0.8rem; }
   .grp { margin: 6px 0 0; font-size: 0.9rem; }

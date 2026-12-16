@@ -38,7 +38,7 @@
 <div class="panel">
   {#if SUBS_API_ENABLED}
     <section>
-      <h3>{t('settings.transLang')}</h3>
+      <h2>{t('settings.transLang')}</h2>
       <div class="seg" role="radiogroup" aria-label={t('settings.transLang')}>
         {#each AUTO_LANGS.filter((l) => l !== own) as code}
           <button role="radio" aria-checked={lang === code} onclick={() => pickLang(code)}>{langName(code, i18n.locale)}</button>
@@ -66,7 +66,7 @@
     <summary class="fold">{t('settings.advancedVideo')}</summary>
     <div class="more-body">
       <section>
-        <h3>{t('subs.title')}</h3>
+        <h2>{t('subs.title')}</h2>
         <SubtitleList />
       </section>
 
@@ -80,7 +80,7 @@
       {/if}
 
       <section>
-        <h3>{t('settings.subtitles')}</h3>
+        <h2>{t('settings.subtitles')}</h2>
         <div class="preview {app.settings.subStyle}" style:--sub-size="{app.settings.subSize}px" style:--sub-bg={app.settings.subBg / 100} style:--sub-scale="0.8" aria-label={t('settings.preview')}>
           <span class="line">{t('settings.preview.text')}</span>
         </div>
@@ -103,7 +103,7 @@
       </section>
 
       <section>
-        <h3>{t('settings.behavior')}</h3>
+        <h2>{t('settings.behavior')}</h2>
         {#if SUBS_API_ENABLED}
           <label class="toggle">
             <input type="checkbox" checked={app.settings.autoSubs} onchange={(e) => app.setSetting('autoSubs', e.currentTarget.checked)} />
@@ -120,7 +120,7 @@
 
       {#if !touch}
         <section>
-          <h3>{t('settings.shortcuts')}</h3>
+          <h2>{t('settings.shortcuts')}</h2>
           <dl class="keys">
             {#each keys as [k, label]}<div><dt><kbd>{k}</kbd></dt><dd>{t(label)}</dd></div>{/each}
           </dl>
@@ -142,7 +142,7 @@
   .more-body { display: grid; gap: var(--space-4); padding-top: var(--space-2); }
   .tour { justify-self: start; display: inline-flex; align-items: center; gap: 8px; color: var(--muted); border-radius: var(--radius-sm); }
   .seg { justify-self: start; }
-  h3 { font-size: 1rem; margin-bottom: var(--space-2); }
+  h2 { font-size: 1rem; margin-bottom: var(--space-2); }
   section { display: grid; gap: var(--space-2); }
   .preview { background: #3a4a63 linear-gradient(135deg, #3a4a63, #7a5c8a); border-radius: var(--radius-sm); min-height: 84px; display: grid; place-items: end center; padding: var(--space-3); overflow: hidden; }
   .line { font-size: calc(var(--sub-size) * var(--sub-scale)); color: #fff; padding: 0.08em 0.55em; border-radius: 0.45em; line-height: 1.3; text-align: center; }
