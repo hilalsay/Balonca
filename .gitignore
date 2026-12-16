@@ -25,3 +25,4 @@ voices/
 
 # Bundled from src/ for the server (scripts/build-shared.mjs)
 server/gen/
+dist-ssr/

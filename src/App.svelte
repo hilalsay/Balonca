@@ -70,6 +70,11 @@
   // Not signed in and on the front page: the public landing page instead of the sign-in form.
   const landing = $derived(account.status === 'out' && router.route === 'home');
   $effect(() => { document.documentElement.classList.toggle('signed-out', account.status === 'out'); });
+  // index.html may carry a prerendered front page (scripts/prerender.mjs): drop it once the app shows its own page.
+  $effect(() => {
+    if (!app.ready || account.status === 'unknown') return;
+    document.querySelector('[data-prerendered]')?.remove();
+  });
   const Page = $derived(landing ? Landing : signIn || gated ? Login : router.route === 'home' ? Home : router.route === 'notfound' ? NotFound : router.route === 'watch' ? null : loaded[router.route]);
 </script>
 

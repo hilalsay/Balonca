@@ -123,3 +123,14 @@ body.pseudo-fs { overflow: hidden; }
 @media (max-width: 760px) and (orientation: portrait) {
   :root { --ctl-h: 60px; }
 }
+
+/* Prerendered front page (scripts/prerender.mjs, public/prerender-gate.js): visible unless the gate script says this is
+   not the front page; while it is in the DOM the app's own output stays hidden so nothing appears twice. */
+html.no-prerender [data-prerendered] { display: none; }
+html:not(.no-prerender) #app:has(> [data-prerendered]) > :not([data-prerendered]) { display: none; }
+[data-prerendered] > main { max-width: 1200px; margin: 0 auto; padding: var(--space-4); }
+[data-prerendered] > footer { text-align: center; padding: var(--space-5) var(--space-4); }
+@media (max-width: 760px) {
+  [data-prerendered] > main { padding: var(--space-3); }
+  [data-prerendered] > footer { padding: var(--space-3) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-4)); }
+}
