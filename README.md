@@ -8,7 +8,7 @@ with flashcards. A short tour (4 steps per mode) is offered on first use and can
 
 Accounts are optional. With `AUTH=on` anyone joins with Google (verified e-mail; at most `SIGNUPS_PER_IP_DAY`=3 new accounts per address and `SIGNUPS_PER_DAY`=200 in all a day), or with an admin's invite link (e-mail + password) and their words,
 progress and texts sync between devices; without it everything stays in the browser (IndexedDB). An optional small
-Node service fetches subtitles from YouTube and translates them with an AI model (Tinker, or a local Ollama); without
+Node service fetches subtitles from YouTube and translates them with a local AI model (Ollama, `qwen3.5:4b`); without
 it the site still works as a plain static site.
 Videos play through YouTube's official IFrame player only; nothing is downloaded or re-hosted.
 
@@ -22,7 +22,7 @@ Videos play through YouTube's official IFrame player only; nothing is downloaded
 - Full backup/restore of words, settings and subtitles as one JSON file
 - **Automatic subtitles**: open a video and Balonca fetches its own subtitle from YouTube. A translation someone
   already made appears at once; otherwise it asks which language to translate into (or uses the remembered one) and
-  translates with an AI model (Tinker, or a local Ollama); lines appear while the rest is translated. "Try a new
+  translates with a local AI model (Ollama, `qwen3.5:4b`); lines appear while the rest is translated. "Try a new
   translation" makes the learner's own version (3 a day)
 - **Tap a word while watching**: a card shows its meaning in that sentence, with "add to my words" and "I know this";
   words are coloured by status (new / learning / known) and the transcript shows what share of the video's words you know
@@ -98,8 +98,9 @@ Things to know:
   packaged one stops working, update it (`pipx upgrade yt-dlp`, or a newer package/standalone binary).
 
 ## Automatic translation
-The same service translates with an AI model: [Tinker](https://thinkingmachines.ai/tinker/) (an Anthropic-compatible
-API) when a key is set, otherwise a local model through [Ollama](https://ollama.com), which also is the fallback.
+The same service makes translations and word meanings with one local model, `qwen3.5:4b`, through
+[Ollama](https://ollama.com). No paid AI service is used, and there is no second model to fall back on: while Ollama
+cannot be reached, only what is already saved (finished translations, looked-up words) is shown.
 When a video opens with no subtitles, the app:
 
 1. lists the video's subtitles and picks the spoken language (YouTube's `-orig` auto-caption tells which), preferring
@@ -116,7 +117,7 @@ or a saved word from the user's account. Where the browser names a sentence (the
 it must occur in that source, or the request is refused (`not-in-source`). Model answers that are far longer than
 their source, or bring links, e-mail addresses or markup it did not have, are dropped (`server/llm/guard.mjs`), and
 the app never inserts raw HTML (a test checks). Translations of videos are shared; a user's own texts are cached
-under that user only. With `PIVOT=en`, Turkish is made from the English translation on the server.
+under that user only. With `PIVOT=en` (the default with Ollama), Turkish is made from the English translation on the server.
 
 | Request | Source |
 |---|---|
@@ -141,35 +142,23 @@ How translation keeps small models accurate:
   and Ollama is constrained to answer exactly those keys, so nothing can go missing or out of order.
 - A batch the model answered in the source language is retried once; stray characters some models append are removed.
 
-With Tinker, up to 8 translations run at once (4 batches of one video in parallel, `LLM_CONCURRENCY` calls in all);
-with only Ollama on a CPU, one at a time. Others wait in a queue and are told how many jobs are ahead. Progress is
+One translation runs at a time; up to 6 more wait in a queue and are told how many jobs are ahead, and after that the
+server answers `busy`. Progress is
 saved to disk after every batch (`.cache/translations/`), so a repeated video is instant and an interrupted one
 resumes. Each user (each client, without accounts) may start `TRANSLATE_JOBS_PER_HOUR` (12) new translations per hour.
 
-Provider settings (in `/etc/balonca.env` or `.env`, never in the repository): `LLM_PROVIDER` (`tinker` | `ollama`),
-`LLM_FALLBACK` (`ollama` | `off`), `TINKER_API_KEY`, `TINKER_BASE_URL`, `TINKER_MODEL` (default
-`thinkingmachines/Inkling`), `TINKER_MODEL_<LANG>`, `LLM_CONCURRENCY` (16), `LLM_DAILY_BUDGET_USD` (over it, calls go
-to Ollama for the rest of the day), `LLM_PRICE_IN` / `LLM_PRICE_OUT`. Tinker answers 429/5xx are retried three
-times, then Ollama answers; once the credit is gone (402/403) Tinker is asked again only once an hour.
+Translations made earlier with another model stay in use when that model is named in `TRANSLATE_REUSE_MODELS`.
+`server/llm` still contains an optional Tinker provider from an earlier phase; it is not used. `LLM_PROVIDER=ollama`
+(the default) keeps it off.
 
-When the credit ends, the service switches to Ollama by itself: from `TINKER_END` (e.g. `2026-12-10`, the first day
-without Tinker), or as soon as Tinker answers 402/403 (it then writes `.cache/usage/tinker-credit-gone`). Under pm2 the
-service restarts once, a minute later, and runs on Ollama alone, with its own caches and no more Tinker calls. To use
-Tinker again: remove `TINKER_END`, delete that file and restart.
-
-Grammar by the model (`grammar-llm.md`): `GRAMMAR_ENGINE=model|parser` (default `parser`). With `model`, the sentence a
-reader opens in the grammar panel (Dutch and English) is labelled by the model; the explanations stay the hand-written
-templates, and its only free text is a short "AI note". The parser and its rules answer whenever the provider is not
-Tinker, `GRAMMAR_DAILY_BUDGET_USD` (2) is used up, the call fails or the answer fails validation. Answers are cached in
-`GRAMMAR_CACHE_DIR` (`.cache/grammar/`): shared for videos and the sample texts, per user for their own texts. The admin
-page shows how often each engine answered and why. Compare the engines with `npm run grammar:compare`.
+Grammar comes from the spaCy parser and hand-written templates (`GRAMMAR_ENGINE=parser`, the default). Labelling by the
+model (`GRAMMAR_ENGINE=model`, see `grammar-llm.md`) only worked with Tinker; with Ollama the parser always answers.
 
 Environment: `OLLAMA_URL` (default `http://127.0.0.1:11434`, `off` disables translation), `OLLAMA_MODEL`
-(default `gemma3:latest`), `OLLAMA_HOST_HEADER` (only if your Ollama checks the `Host` header),
+(set it to `qwen3.5:4b`; the code's own default is still `gemma3:latest`), `OLLAMA_HOST_HEADER` (only if your Ollama checks the `Host` header),
 `TRANSLATE_CACHE_DIR`, `TRANSLATE_JOBS_PER_HOUR`. `/api/health` reports whether the model is reachable.
-On a CPU, `gemma3` (4B) translates about one sentence per second: a 10-minute video takes 3–4 minutes.
-English output is good; Turkish is usable with occasional wrong words, and a larger model (e.g. `gemma3:12b`, ~8 GB RAM)
-improves it. `qwen2.5:3b` tends to copy the Dutch input back instead of translating.
+Speed depends on the machine that runs Ollama. On the live site's (about 12 tokens per second) a sentence takes roughly
+3 seconds, so a video of 100 sentences takes about 5 minutes, and longer when Turkish is made by way of English.
 
 ## Accounts, backups, privacy
 - `DELETE /api/me {confirm: <e-mail>}` deletes the signed-in account and all of its own data (words, texts, settings,
@@ -224,7 +213,7 @@ src/lib/ytsubs/      client + language filter for the subtitle service (unit-tes
 scripts/             per-machine example-video setup (unit-tested)
 src/lib/read/        reading mode: sentences, PDF, speech, grammar   (unit-tested)
 src/lib/tour.svelte.ts  the two tours (video, text), 4 steps each
-server/              API: YouTube, translation (server/llm: Tinker + Ollama), accounts, sync, admin (Node, no dependencies)  (unit-tested)
+server/              API: YouTube, translation (server/llm: Ollama), accounts, sync, admin (Node, no dependencies)  (unit-tested)
 src/lib/i18n/        tr.ts is the source, en.ts must cover every key
 src/components/      UI pieces      src/routes/   pages
 legacy/              the original single-file prototypes (reference only)
