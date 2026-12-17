@@ -10,3 +10,5 @@ export { markFromDictionary } from '../read/grammar';
 // Grammar by the model: prompt, schema and validation (server/grammar.mjs); the sample texts count as shared content.
 export { GRAMMAR_SCHEMA, MODEL_LANGS, promptId, systemPrompt, userMessage, validateAnswer } from '../read/grammar-model';
 export { SAMPLES } from '../read/samples';
+// The KVKK notice in force: a sign-up must name this version (server/auth.mjs).
+export { NOTICE_VERSION } from '../legal/meta';

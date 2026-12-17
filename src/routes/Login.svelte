@@ -2,7 +2,8 @@
   import Mascot from '../components/Mascot.svelte';
   import { account, AccountError, BASE, type AuthError } from '../lib/account.svelte';
   import { router } from '../lib/router.svelte';
-  import { t } from '../lib/i18n/index.svelte';
+  import { t, i18n } from '../lib/i18n/index.svelte';
+  import Linked from '../components/Linked.svelte';
   import type { MessageKey } from '../lib/i18n/tr';
 
   /** login: e-mail + password; invite: sign up with the code from the link; reset: a new password from a reset link. */
@@ -10,6 +11,7 @@
   let email = $state('');
   let password = $state('');
   let invite = $state('');
+  let readNotice = $state(false); // "I have read the notice": never ticked beforehand
   let show = $state(false);
   let busy = $state(false);
   let error = $state<string | null>(null);
@@ -28,7 +30,7 @@
     busy = true;
     try {
       if (mode === 'login') await account.login(email.trim(), password);
-      else if (mode === 'invite') await account.register(email.trim(), password, invite.trim());
+      else if (mode === 'invite') await account.register(email.trim(), password, invite.trim(), i18n.locale);
       else await account.reset(router.rest, password);
       // Back to where the learner wanted to go (sign-in pages lead home).
       const back = sessionStorage.getItem('balonca.afterLogin');
@@ -51,6 +53,7 @@
       <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>
       {t('auth.google')}
     </a>
+    <p class="muted gnote"><Linked text={t('auth.googleNote')} /></p>
     <p class="or muted">{t('auth.or')}</p>
   {/if}
 
@@ -70,6 +73,9 @@
     {#if mode === 'invite'}
       <label><span>{t('auth.inviteCode')}</span>
         <input bind:value={invite} required maxlength="100" autocomplete="off" spellcheck="false" /></label>
+    {/if}
+    {#if mode === 'invite'}
+      <label class="tick"><input type="checkbox" bind:checked={readNotice} required /><span><Linked text={t('auth.readNotice')} /></span></label>
     {/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <button class="primary go" type="submit" disabled={busy}>
@@ -96,6 +102,9 @@
     border: 2px solid var(--line); background: var(--surface); color: inherit; font-weight: 650;
     font-size: 1.05rem; text-decoration: none; }
   .google:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .gnote { font-size: 0.92rem; }
+  label.tick { display: flex; align-items: center; gap: 12px; font-weight: 500; min-height: 44px; }
+  .tick input { width: 24px; height: 24px; min-height: 24px; flex: none; padding: 0; accent-color: var(--accent); }
   .or { font-weight: 700; }
   .error { color: var(--danger); font-weight: 700; }
 </style>

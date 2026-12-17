@@ -221,7 +221,9 @@ export function createTtsHandler({ worker, info, cacheDir, maxCacheBytes = 1_500
     const voices = (await info()).tts;
     if (!voices.includes(lang)) throw new ApiError(422, 'unsupported-lang');
     await ready;
-    const file = path.join(cacheDir, `${createHash('sha256').update(JSON.stringify([TTS_VERSION, lang, text])).digest('hex').slice(0, 32)}.wav`);
+    // Speech of a user's own text or saved sentence carries their number, so it goes when the account goes (cleanup.mjs).
+    const own = q.ref && user ? `u${user.id}-` : '';
+    const file = path.join(cacheDir, `${own}${createHash('sha256').update(JSON.stringify([TTS_VERSION, lang, text])).digest('hex').slice(0, 32)}.wav`);
     let st = await stat(file).catch(() => null);
     if (!st) {
       if (!inflight.has(file)) {

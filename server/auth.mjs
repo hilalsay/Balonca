@@ -9,6 +9,9 @@ import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from 'no
 import { promisify } from 'node:util';
 import { ApiError } from './lib.mjs';
 import { windowCounter } from './limits.mjs';
+import { contentOf } from './sync.mjs';
+import { logError } from './redact.mjs';
+import { NOTICE_VERSION } from './gen/shared.mjs';
 import { readBody } from './translate.mjs';
 
 const scrypt = promisify(scryptCb);
@@ -72,7 +75,10 @@ export function createAuth({ db, now = Date.now, secure = true, inviteDays = 14,
     res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
     res.end(JSON.stringify(body));
   };
-  const me = (u) => ({ email: u.email, displayName: u.display_name ?? null, isAdmin: !!u.is_admin });
+  // noticeSeen: whether this user has read the KVKK notice in force (the app shows it once when not).
+  const me = (u) => ({ email: u.email, displayName: u.display_name ?? null, isAdmin: !!u.is_admin, noticeSeen: db.hasNotice(u.id ?? u.user_id, NOTICE_VERSION) });
+  const noticeLang = (v) => (v === 'en' ? 'en' : 'tr');
+  const exports = windowCounter(3_600_000, 10, now);
 
   /** The signed-in user of a request, or null. Updates "last seen" at most once a minute. */
   function requireUser(req) {
@@ -180,7 +186,9 @@ export function createAuth({ db, now = Date.now, secure = true, inviteDays = 14,
       const b = await body(req);
       if (str(b.confirm, 254).trim().toLowerCase() !== u.email.toLowerCase()) throw new ApiError(400, 'bad-confirm');
       if (!db.deleteUser(u.id)) throw new ApiError(404, 'not-found');
-      await onDelete(u.id).catch(() => {}); // the user's own cached translations and meanings on disk
+      // The user's own cached translations, meanings and speech on disk. The account is gone either way; what could
+      // not be deleted is logged (no content) and tried again by the daily cleanup.
+      try { await onDelete(u.id); } catch (e) { logError(`deleted account ${u.id}: ${e?.message ?? 'error'}`); }
       res.setHeader('set-cookie', cookie('', 0));
       return json(res, 200, { ok: true }), true;
     }
@@ -190,6 +198,24 @@ export function createAuth({ db, now = Date.now, secure = true, inviteDays = 14,
       // Signed out: also say which ways of signing in there are.
       if (!u) return json(res, 401, { error: 'login-required', google: !!google }), true;
       return json(res, 200, me(u)), true;
+    }
+    if (p.startsWith('/api/me/')) {
+      const u = requireUser(req);
+      if (!u) throw new ApiError(401, 'login-required');
+      if (p === '/api/me/notice') { // the user has read the KVKK notice
+        if (req.method !== 'POST') throw new ApiError(405, 'method');
+        const b = await body(req);
+        if (b.version !== NOTICE_VERSION) throw new ApiError(400, 'notice-version');
+        db.putNotice(u.id, NOTICE_VERSION, noticeLang(b.lang), now());
+        return json(res, 200, { ok: true }), true;
+      }
+      if (p === '/api/me/export') { // "download my data": everything the server keeps about this user
+        if (req.method !== 'GET') throw new ApiError(405, 'method');
+        if (!exports.has(u.id)) throw new ApiError(429, 'rate-limit');
+        exports.add(u.id);
+        return json(res, 200, { exportedAt: now(), ...db.accountRecords(u.id), ...contentOf(db, u.id) }), true;
+      }
+      throw new ApiError(404, 'not-found-route');
     }
     if (p.startsWith('/api/auth/google/')) return googleRoute(req, res, url, client);
     if (!p.startsWith('/api/auth/')) return false;
@@ -212,6 +238,7 @@ export function createAuth({ db, now = Date.now, secure = true, inviteDays = 14,
       const email = str(b.email, 254).trim(), password = str(b.password, 200), code = str(b.invite, 100).trim();
       if (!EMAIL_RE.test(email)) throw new ApiError(400, 'bad-email');
       if (password.length < PASSWORD_MIN) throw new ApiError(400, 'short-password');
+      if (b.notice !== NOTICE_VERSION) throw new ApiError(400, 'notice-required'); // "I have read the notice" was not ticked
       const inv = code ? db.invite(code) : null;
       if (!inv || inv.used_by || inv.used_at || (inv.expires_at && inv.expires_at < now())) throw new ApiError(400, 'bad-invite');
       if (db.userByEmail(email)) throw new ApiError(409, 'email-taken');
@@ -219,6 +246,7 @@ export function createAuth({ db, now = Date.now, secure = true, inviteDays = 14,
       const id = db.tx(() => {
         const uid = db.createUser({ email, passHash: hash, now: now() });
         if (!db.useInvite(code, uid, now())) throw new ApiError(400, 'bad-invite'); // used meanwhile: undo
+        db.putNotice(uid, NOTICE_VERSION, noticeLang(b.lang), now());
         return uid;
       })();
       startSession(res, id, req);

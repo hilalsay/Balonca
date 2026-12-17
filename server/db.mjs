@@ -56,6 +56,9 @@ const MIGRATIONS = [
    CREATE INDEX translated_videos_at ON translated_videos(translated_at);`,
   // 5: library filters: the video's length in seconds (from the saved video info)
   `ALTER TABLE translated_videos ADD COLUMN duration INTEGER;`,
+  // 6: which version of the KVKK notice a user was shown and said to have read, in which language, when
+  `CREATE TABLE privacy_records (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     version TEXT NOT NULL, lang TEXT NOT NULL, at INTEGER NOT NULL, UNIQUE (user_id, version));`,
 ];
 
 /** Lowercase without accents, Turkish i/ı alike: "Türkçe" and "turkce", "İstanbul" and "istanbul" match. */
@@ -96,6 +99,8 @@ function repo(db) {
     forgetInvitesOf: q('UPDATE invites SET used_by = NULL WHERE used_by = ?'),
     forgetInvitesBy: q('UPDATE invites SET created_by = NULL WHERE created_by = ?'),
     deleteEventsOf: q('DELETE FROM events WHERE user_id = ?'),
+    // the admin's own log lines about this account (switched off / on)
+    deleteEventsAbout: q("DELETE FROM events WHERE type IN ('admin_disable', 'admin_enable') AND json_extract(meta, '$.user') = ?"),
     anonUsage: q('UPDATE llm_usage SET user_id = NULL WHERE user_id = ?'),
     deleteUser: q('DELETE FROM users WHERE id = ?'),
     invites: q('SELECT i.code, i.created_at, i.expires_at, i.used_at, u.email used_email FROM invites i LEFT JOIN users u ON u.id = i.used_by ORDER BY i.created_at DESC LIMIT 200'),
@@ -104,6 +109,20 @@ function repo(db) {
     deleteSession: q('DELETE FROM sessions WHERE token_hash = ?'),
     deleteSessionsOf: q('DELETE FROM sessions WHERE user_id = ?'),
     deleteExpired: q('DELETE FROM sessions WHERE expires_at < ?'),
+    deleteOldResets: q('DELETE FROM resets WHERE expires_at < ? OR used_at IS NOT NULL'),
+    // what was deleted keeps only an empty mark for the other devices, and that for a limited time (cleanup.mjs)
+    scrubWords: q("UPDATE words SET data = '{}' WHERE deleted = 1 AND data <> '{}'"),
+    scrubLibrary: q(`UPDATE library SET title = NULL, url = NULL, vid = NULL, body = NULL, meta = NULL
+      WHERE deleted = 1 AND COALESCE(title, url, vid, body, meta) IS NOT NULL`),
+    oldWords: q('DELETE FROM words WHERE deleted = 1 AND updated_at < ?'),
+    oldKnown: q('DELETE FROM known_words WHERE deleted = 1 AND updated_at < ?'),
+    oldLibrary: q('DELETE FROM library WHERE deleted = 1 AND updated_at < ?'),
+    // the KVKK notice and "download my data"
+    putNotice: q('INSERT INTO privacy_records (user_id, version, lang, at) VALUES (?, ?, ?, ?) ON CONFLICT (user_id, version) DO NOTHING'),
+    hasNotice: q('SELECT 1 FROM privacy_records WHERE user_id = ? AND version = ?'),
+    noticesOf: q('SELECT version, lang, at FROM privacy_records WHERE user_id = ? ORDER BY at'),
+    sessionsOf: q('SELECT created_at, expires_at, user_agent FROM sessions WHERE user_id = ? ORDER BY created_at'),
+    eventsOf: q('SELECT type, at, meta FROM events WHERE user_id = ? ORDER BY at'),
     insertReset: q('INSERT INTO resets (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)'),
     reset: q('SELECT * FROM resets WHERE token_hash = ?'),
     useReset: q('UPDATE resets SET used_at = ? WHERE token_hash = ? AND used_at IS NULL'),
@@ -172,7 +191,7 @@ function repo(db) {
     createInvite: (code, by, now, expiresAt) => s.insertInvite.run(code, by, now, expiresAt),
     invite: (code) => s.invite.get(code) ?? null,
     /** Removes an account and everything that is its own (words, texts, settings, sessions: ON DELETE CASCADE). */
-    deleteUser: (id) => tx(() => { s.forgetInvitesOf.run(id); s.forgetInvitesBy.run(id); s.deleteEventsOf.run(id); s.anonUsage.run(id); return s.deleteUser.run(id).changes === 1; })(),
+    deleteUser: (id) => tx(() => { s.forgetInvitesOf.run(id); s.forgetInvitesBy.run(id); s.deleteEventsOf.run(id); s.deleteEventsAbout.run(id); s.anonUsage.run(id); return s.deleteUser.run(id).changes === 1; })(),
     useInvite: (code, userId, now) => s.useInvite.run(userId, now, code).changes === 1,
     invites: () => s.invites.all(),
     createSession: (hash, userId, now, expiresAt, ua) => s.insertSession.run(hash, userId, now, expiresAt, ua),
@@ -180,6 +199,22 @@ function repo(db) {
     deleteSession: (hash) => s.deleteSession.run(hash),
     deleteSessionsOf: (userId) => s.deleteSessionsOf.run(userId),
     deleteExpiredSessions: (now) => s.deleteExpired.run(now),
+    deleteOldResets: (now) => s.deleteOldResets.run(now),
+    scrubDeleted: () => { s.scrubWords.run(); s.scrubLibrary.run(); },
+    deleteTombstones: (before) => { s.oldWords.run(before); s.oldKnown.run(before); s.oldLibrary.run(before); },
+    /** The user has read this version of the KVKK notice (kept once per version). */
+    putNotice: (userId, version, lang, at) => s.putNotice.run(userId, version, lang, at),
+    hasNotice: (userId, version) => !!s.hasNotice.get(userId, version),
+    /** What "download my data" holds of the account itself; never the password hash or a session's token hash. */
+    accountRecords(id) {
+      const u = s.userById.get(id);
+      return {
+        account: { email: u.email, displayName: u.display_name, googleId: u.google_sub, hasPassword: !!u.pass_hash, isAdmin: !!u.is_admin, createdAt: u.created_at, lastSeenAt: u.last_seen_at },
+        sessions: s.sessionsOf.all(id).map((r) => ({ createdAt: r.created_at, expiresAt: r.expires_at, browser: r.user_agent })),
+        usage: s.eventsOf.all(id).map((r) => ({ type: r.type, at: r.at, ...(r.meta ? { details: JSON.parse(r.meta) } : {}) })),
+        noticesRead: s.noticesOf.all(id).map((r) => ({ ...r })),
+      };
+    },
     createReset: (hash, userId, now, expiresAt) => s.insertReset.run(hash, userId, now, expiresAt),
     reset: (hash) => s.reset.get(hash) ?? null,
     useReset: (hash, now) => s.useReset.run(now, hash).changes === 1,

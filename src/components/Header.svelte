@@ -3,7 +3,7 @@
   import Icon from './Icon.svelte';
   import { onMount } from 'svelte';
   import { t } from '../lib/i18n/index.svelte';
-  import { router } from '../lib/router.svelte';
+  import { router, INFO_ROUTES } from '../lib/router.svelte';
   import { account } from '../lib/account.svelte';
   import { i18n } from '../lib/i18n/index.svelte';
   import { app } from '../lib/state.svelte';
@@ -35,7 +35,7 @@
       <button class="ghost lang" onclick={() => app.setSetting('locale', i18n.locale === 'tr' ? 'en' : 'tr')} lang={i18n.locale === 'tr' ? 'en' : 'tr'}>
         {i18n.locale === 'tr' ? 'English' : 'Türkçe'}
       </button>
-      {#if router.route === 'home'}<a class="btn" href="#/giris">{t('land.cta.login')}</a>{/if}
+      {#if router.route === 'home' || INFO_ROUTES.includes(router.route)}<a class="btn" href="#/giris">{t('land.cta.login')}</a>{/if}
     </div>
   {:else}
     <nav aria-label="Main">

@@ -2,6 +2,7 @@
   import { account, AccountError } from '../lib/account.svelte';
   import { sync } from '../lib/sync.svelte';
   import { app } from '../lib/state.svelte';
+  import { download } from '../lib/download';
   import { t, i18n } from '../lib/i18n/index.svelte';
   import type { MessageKey } from '../lib/i18n/tr';
 
@@ -10,6 +11,13 @@
     e.preventDefault(); msg = err = null;
     try { await account.changePassword(current, next); msg = t('account.saved'); current = next = ''; open = false; }
     catch (x) { err = t(`auth.err.${x instanceof AccountError ? x.code : 'failed'}` as MessageKey); }
+  }
+  let dlBusy = $state(false);
+  async function mine() {
+    msg = err = null; dlBusy = true;
+    try { download(await account.exportData(), `balonca-verilerim-${new Date().toISOString().slice(0, 10)}.json`); msg = t('account.export.done'); }
+    catch (x) { err = t(`auth.err.${x instanceof AccountError ? x.code : 'failed'}` as MessageKey); }
+    finally { dlBusy = false; }
   }
   // Deleting the account: a backup file of this device is saved first, then everything goes (server and device).
   let delOpen = $state(false), confirm = $state(''), delBusy = $state(false), delErr = $state<string | null>(null);
@@ -22,8 +30,9 @@
         a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       } catch { /* no backup possible: the account is still deleted as asked */ }
       await account.deleteAccount(confirm.trim());
-      await app.wipeLocal();
+      await app.forgetDevice();
       location.hash = '#/giris';
+      location.reload(); // start again as a new visitor
     } catch (x) { delErr = t(`auth.err.${x instanceof AccountError ? x.code : 'failed'}` as MessageKey); }
     finally { delBusy = false; }
   }
@@ -38,9 +47,11 @@
     <div class="row">
       <button onclick={() => sync.run()} disabled={sync.state === 'busy'}>{t('account.syncNow')}</button>
       <button onclick={() => (open = !open)} aria-expanded={open}>{t('account.changePw')}</button>
+      <button onclick={mine} disabled={dlBusy}>{t('account.export')}</button>
       <button onclick={() => account.logout()}>{t('account.logout')}</button>
       {#if account.me.isAdmin}<a class="adm" href="#/admin">{t('account.admin')}</a>{/if}
     </div>
+    <p class="muted">{t('account.export.d')}</p>
     {#if open}
       <form onsubmit={change}>
         <label><span>{t('account.current')}</span><input type="password" bind:value={current} autocomplete="current-password" required /></label>

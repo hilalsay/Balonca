@@ -2,11 +2,13 @@
  * The signed-in account. The server says whether accounts are on: /api/me answers 200 (signed in),
  * 401 (accounts on, signed out) or 404 (no accounts: the app works locally as before).
  */
+import { NOTICE_VERSION } from './legal/meta';
+
 export const BASE = (import.meta.env.VITE_SUBS_API as string | undefined) ?? '/api';
 
-export interface Me { email: string; displayName: string | null; isAdmin: boolean }
+export interface Me { email: string; displayName: string | null; isAdmin: boolean; /** false: show the KVKK notice once */ noticeSeen?: boolean }
 export type AccountStatus = 'unknown' | 'off' | 'out' | 'in';
-export type AuthError = 'bad-login' | 'bad-email' | 'short-password' | 'bad-invite' | 'email-taken' | 'bad-reset' | 'rate-limit' | 'network' | 'failed'
+export type AuthError = 'bad-login' | 'bad-email' | 'short-password' | 'bad-invite' | 'email-taken' | 'bad-reset' | 'notice-required' | 'rate-limit' | 'network' | 'failed'
   | 'need-invite' | 'google-failed' | 'google-cancelled' | 'signup-limit' | 'bad-confirm'; // the last three come back from Google in the address (?hata=)
 
 class Account {
@@ -35,16 +37,32 @@ class Account {
     } catch { throw new AccountError('network'); }
     const j = (await r.json().catch(() => null)) as (Me & { error?: string }) | null;
     if (!r.ok) {
-      const known: AuthError[] = ['bad-login', 'bad-email', 'short-password', 'bad-invite', 'email-taken', 'bad-reset', 'rate-limit'];
+      const known: AuthError[] = ['bad-login', 'bad-email', 'short-password', 'bad-invite', 'email-taken', 'bad-reset', 'notice-required', 'rate-limit'];
       throw new AccountError(known.includes(j?.error as AuthError) ? (j!.error as AuthError) : 'failed');
     }
     return j as Me;
   }
 
   async login(email: string, password: string) { this.signedIn(await this.post('/auth/login', { email, password }) as Me); }
-  async register(email: string, password: string, invite: string) { this.signedIn(await this.post('/auth/register', { email, password, invite }) as Me); }
+  /** `lang`: the language in which the KVKK notice was read (the form's box was ticked). */
+  async register(email: string, password: string, invite: string, lang: string) {
+    this.signedIn(await this.post('/auth/register', { email, password, invite, notice: NOTICE_VERSION, lang }) as Me);
+  }
   async reset(token: string, password: string) { this.signedIn(await this.post('/auth/reset', { token, password }) as Me); }
   async changePassword(current: string, password: string) { await this.post('/auth/password', { current, password }); }
+  /** Signed in, but has not read the KVKK notice in force yet. */
+  get needsNotice() { return this.status === 'in' && this.me?.noticeSeen === false; }
+  async readNotice(lang: string) {
+    await this.post('/me/notice', { version: NOTICE_VERSION, lang });
+    if (this.me) this.me.noticeSeen = true;
+  }
+  /** Everything the server keeps about this account, as a JSON file. */
+  async exportData(): Promise<Blob> {
+    let r: Response;
+    try { r = await fetch(`${BASE}/me/export`); } catch { throw new AccountError('network'); }
+    if (!r.ok) throw new AccountError(r.status === 429 ? 'rate-limit' : 'failed');
+    return new Blob([JSON.stringify(await r.json(), null, 2)], { type: 'application/json' });
+  }
   /** Deletes the account and all its data on the server; `confirm` is the account's e-mail typed again. */
   async deleteAccount(confirm: string) {
     let r: Response;

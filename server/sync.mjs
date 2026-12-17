@@ -31,20 +31,37 @@ export function cleanLibrary(x, now) {
   if (!x || typeof x !== 'object') return null;
   const id = str(x.id, 40), kind = str(x.kind, 10);
   if (!id || !/^[A-Za-z0-9_-]+$/.test(id) || !kind || !KINDS.has(kind) || !isNum(x.updatedAt)) return null;
+  // Deleted: only the mark stays, whatever else the browser sent along.
+  if (x.deleted) {
+    const at = Math.min(x.updatedAt, now + 60_000);
+    return { id, kind, vid: null, url: null, body: null, meta: null, title: null, createdAt: at, openedAt: null, updatedAt: at, deleted: true };
+  }
   const vid = x.vid == null ? null : str(x.vid, 11);
   if (vid !== null && !ID_RE.test(vid)) return null;
   const url = x.url == null ? null : str(x.url, 2000);
   if (url !== null && !/^https?:\/\//i.test(url)) return null;
-  const body = x.deleted ? null : x.body == null ? null : str(x.body, SYNC_LIMITS.text);
-  if (x.body != null && !x.deleted && body === null) return null;
+  const body = x.body == null ? null : str(x.body, SYNC_LIMITS.text);
+  if (x.body != null && body === null) return null;
   const meta = x.meta == null ? null : JSON.stringify(x.meta);
   if (meta && meta.length > 400_000) return null;
   return {
     id, kind, vid, url, body, meta, title: x.title == null ? null : str(x.title, 200),
     createdAt: isNum(x.createdAt) ? x.createdAt : x.updatedAt, openedAt: isNum(x.openedAt) ? x.openedAt : null,
-    updatedAt: Math.min(x.updatedAt, now + 60_000), deleted: !!x.deleted,
+    updatedAt: Math.min(x.updatedAt, now + 60_000), deleted: false,
   };
 }
+
+/** Everything the server keeps of a user's own content, for "download my data". */
+export const contentOf = (db, userId) => {
+  const st = db.settings(userId);
+  return {
+    words: db.wordsSince(userId, -1).filter((r) => !r.deleted).map((r) => ({ id: r.id, lang: r.lang, updatedAt: r.updated_at, ...JSON.parse(r.data) })),
+    knownWords: db.knownSince(userId, -1).filter((r) => !r.deleted).map((r) => ({ lang: r.lang, word: r.w, updatedAt: r.updated_at })),
+    textsAndVideos: db.librarySince(userId, -1).filter((r) => !r.deleted).map((r) => ({ id: r.id, kind: r.kind, title: r.title, url: r.url, videoId: r.vid, text: r.body,
+      details: r.meta ? JSON.parse(r.meta) : null, createdAt: r.created_at, openedAt: r.opened_at, updatedAt: r.updated_at })),
+    settings: st ? JSON.parse(st.data) : null,
+  };
+};
 
 export function createSync({ db, now = Date.now }) {
   return async function syncRoute(req, res, url, user) {

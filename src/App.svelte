@@ -9,10 +9,13 @@
   import NotFound from './routes/NotFound.svelte';
   import Login from './routes/Login.svelte';
   import Landing from './routes/Landing.svelte';
-  import { router, PUBLIC_ROUTES } from './lib/router.svelte';
+  import { router, SIGN_IN_ROUTES } from './lib/router.svelte';
+  import { shownFor } from './lib/page';
   import { account } from './lib/account.svelte';
   import { sync } from './lib/sync.svelte';
   import ImportAsk from './components/ImportAsk.svelte';
+  import NoticeAsk from './components/NoticeAsk.svelte';
+  import LegalLinks from './components/LegalLinks.svelte';
   import FontAsk from './components/FontAsk.svelte';
   import Offline from './components/Offline.svelte';
   import { app } from './lib/state.svelte';
@@ -34,6 +37,9 @@
     words: () => import('./routes/Words.svelte'),
     help: () => import('./routes/Help.svelte'),
     admin: () => import('./routes/Admin.svelte'),
+    notice: () => import('./routes/Info.svelte'),
+    cookies: () => import('./routes/Info.svelte'),
+    terms: () => import('./routes/Info.svelte'),
   } as const;
 
   const loaded = $state<Record<string, Component | undefined>>({});
@@ -60,22 +66,24 @@
   $effect(() => { if (app.ready && router.route === 'watch') { const h = setTimeout(() => tour.maybeOffer(), 900); return () => clearTimeout(h); } });
   // Accounts: the server decides (off = the app works on this device only, as before).
   void account.check();
-  const signIn = $derived(PUBLIC_ROUTES.includes(router.route));
-  const gated = $derived(account.status === 'out' && !signIn);
+  const signIn = $derived(SIGN_IN_ROUTES.includes(router.route));
+  const shown = $derived(shownFor(router.route, account.status));
+  // Not signed in and on the front page: the public landing page instead of the sign-in form.
+  const landing = $derived(shown === 'landing');
+  // A page that needs an account: the sign-in form stands in its place.
+  const gated = $derived(account.status === 'out' && !signIn && shown !== 'page');
   $effect(() => { if (gated) { try { sessionStorage.setItem('balonca.afterLogin', location.hash); } catch {} } });
   $effect(() => { if (account.status === 'in' && signIn) location.hash = '#/'; });
   $effect(() => { if (app.ready && account.status === 'in') void sync.start(); });
   // Signed in after the app started (e-mail sign-in does not reload): ask again which voices the server has.
   $effect(() => { if (account.status === 'in') speech.refresh(); });
-  // Not signed in and on the front page: the public landing page instead of the sign-in form.
-  const landing = $derived(account.status === 'out' && router.route === 'home');
   $effect(() => { document.documentElement.classList.toggle('signed-out', account.status === 'out'); });
   // index.html may carry a prerendered front page (scripts/prerender.mjs): drop it once the app shows its own page.
   $effect(() => {
     if (!app.ready || account.status === 'unknown') return;
     document.querySelector('[data-prerendered]')?.remove();
   });
-  const Page = $derived(landing ? Landing : signIn || gated ? Login : router.route === 'home' ? Home : router.route === 'notfound' ? NotFound : router.route === 'watch' ? null : loaded[router.route]);
+  const Page = $derived(landing ? Landing : shown === 'login' ? Login : router.route === 'home' ? Home : router.route === 'notfound' ? NotFound : router.route === 'watch' ? null : loaded[router.route]);
 </script>
 
 <a class="skip" href="#main" onclick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>{t('skip')}</a>
@@ -94,12 +102,13 @@
     <WordPopover where="page" />
   {/if}
 </main>
-<footer class:on-watch={router.route === 'watch'}><small class="muted">{t('footer.note')}{#if router.route === 'watch' || router.route === 'library'}{' '}{t('footer.yt')}{/if}</small></footer>
+<footer class:on-watch={router.route === 'watch'}><small class="muted">{t('footer.note')}{#if router.route === 'watch' || router.route === 'library'}{' '}{t('footer.yt')}{/if}</small><LegalLinks /></footer>
 <BottomNav />
 <Tour />
 <Toasts />
 <ImportAsk />
-{#if !gated && !signIn}<FontAsk />{/if}
+<NoticeAsk />
+{#if account.status !== 'out' && !signIn && !account.needsNotice}<FontAsk />{/if}
 
 <style>
   main { max-width: 1200px; margin: 0 auto; padding: var(--space-4); outline: none; min-height: 70dvh; }

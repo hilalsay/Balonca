@@ -100,6 +100,8 @@
       <input bind:this={fileInput} type="file" accept=".txt,text/plain,.pdf,application/pdf" hidden onchange={fromFile} />
     </div>
 
+    <p class="small muted private">{t('read.add.private')}</p>
+
     <fieldset class="langs">
       <legend>{t('read.add.lang')}{#if guess && !picked}<span class="guess"> · {t('read.add.guessed')}</span>{/if}</legend>
       {#if guess && !chooseLang}

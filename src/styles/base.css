@@ -134,3 +134,8 @@ html:not(.no-prerender) #app:has(> [data-prerendered]) > :not([data-prerendered]
   [data-prerendered] > main { padding: var(--space-3); }
   [data-prerendered] > footer { padding: var(--space-3) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-4)); }
 }
+
+/* Links to the notice, cookies, terms and help (footer, settings, prerendered front page). */
+.legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--space-4); }
+.legal a { min-height: 44px; display: inline-flex; align-items: center; color: var(--muted); font-size: 0.9rem; text-underline-offset: 3px; }
+.legal a:hover { color: var(--text); }

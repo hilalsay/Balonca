@@ -479,6 +479,15 @@ class AppState {
     this.persistJournal();
   }
 
+  /** After deleting the account: nothing of it stays in this browser (words, texts, subtitles, settings, sync record). */
+  async forgetDevice() {
+    const db = this.db;
+    this.db = null; // no delayed save writes anything back
+    this.onChange = null;
+    if (db) await Promise.all([...db.objectStoreNames].map((s) => db.clear(s)));
+    for (const st of [localStorage, sessionStorage]) for (const k of Object.keys(st)) if (k.startsWith('balonca.')) st.removeItem(k);
+  }
+
   /** Marks everything on this device as changed now (first sign-in: "add my words to my account"). */
   markAll() {
     for (const w of this.words) this.journal.words[w.id] = { at: Date.now() };

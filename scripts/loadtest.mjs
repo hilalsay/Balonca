@@ -4,6 +4,7 @@
 // which translations are ready, the video's translation (cached: no model cost), a heartbeat. Reports latency and
 // errors; 429 (a limit answered) is counted apart from failures.
 import { readFileSync } from 'node:fs';
+import { NOTICE_VERSION } from '../server/gen/shared.mjs'; // made by `npm run build:shared`
 
 const [base, codesFile, secs = '60', vid = 'Ej3Cl2IFQp0'] = process.argv.slice(2);
 if (!base || !codesFile) { console.error('usage: node scripts/loadtest.mjs <base url> <codes file> [seconds] [video id]'); process.exit(2); }
@@ -26,7 +27,7 @@ async function user(i, code) {
       else if (r.ok) stats.ok++; else if (r.status === 429) stats.limited++; else { stats.failed++; failures.set(`${name} ${r.status}`, (failures.get(`${name} ${r.status}`) ?? 0) + 1); }
     } catch (e) { stats.failed++; failures.set(`${name} ${e.cause?.code ?? e.name}`, (failures.get(`${name} ${e.cause?.code ?? e.name}`) ?? 0) + 1); }
   };
-  await call('register', 'POST', '/api/auth/register', { email: `load${i}@example.com`, password: 'long enough pw', invite: code });
+  await call('register', 'POST', '/api/auth/register', { email: `load${i}@example.com`, password: 'long enough pw', invite: code, notice: NOTICE_VERSION });
   const steps = [
     () => call('me', 'GET', '/api/me'), () => call('sync', 'GET', '/api/sync?since=0'),
     () => call('ready', 'GET', `/api/translations?v=${vid}`),

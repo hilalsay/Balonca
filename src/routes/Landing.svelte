@@ -2,6 +2,7 @@
   import Mascot from '../components/Mascot.svelte';
   import Icon from '../components/Icon.svelte';
   import { account, BASE } from '../lib/account.svelte';
+  import Linked from '../components/Linked.svelte';
   import { t } from '../lib/i18n/index.svelte';
 
   // Public front page for people who are not signed in (AUTH=on). Google sign-up is open; e-mail sign-up needs an invite.
@@ -23,6 +24,7 @@
       <a class="btn primary big" href="#/giris">{t('land.cta.login')}</a>
     {/if}
   </div>
+  {#if account.google}<p class="note gnote muted"><Linked text={t('auth.googleNote')} /></p>{/if}
 {/snippet}
 
 <div class="landing">
@@ -144,7 +146,7 @@
 
   /* Closing call */
   .end { display: grid; justify-items: center; text-align: center; gap: var(--space-3); }
-  .end p { margin: 0 0 var(--space-3); max-width: 40ch; }
+  .end p.muted { margin: 0 0 var(--space-3); max-width: 40ch; }
   .end .actions { justify-content: center; }
 
   @media (max-width: 900px) {

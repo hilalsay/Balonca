@@ -170,7 +170,7 @@ export function createHandler({
       let user = null;
       // Health and the app's settings (which translation path the server uses) say nothing about anyone.
       if (auth && url.pathname !== '/api/health' && url.pathname !== '/api/config') {
-        if (url.pathname === '/api/me' || url.pathname.startsWith('/api/auth/')) { if (await auth.route(req, res, url, addr)) return; }
+        if (url.pathname === '/api/me' || url.pathname.startsWith('/api/me/') || url.pathname.startsWith('/api/auth/')) { if (await auth.route(req, res, url, addr)) return; }
         user = auth.requireUser(req);
         if (!user) throw new ApiError(401, 'login-required');
       }

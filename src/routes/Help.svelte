@@ -1,11 +1,14 @@
 <script lang="ts">
   import Icon from '../components/Icon.svelte';
+  import Linked from '../components/Linked.svelte';
   import { t } from '../lib/i18n/index.svelte';
   import type { MessageKey } from '../lib/i18n/tr';
   import { tour } from '../lib/tour.svelte';
   import { account } from '../lib/account.svelte';
 
-  const faq = [1, 13, 2, 3, 14, 4, 5, 15, 6, 9, 10, 11, 12] as const;
+  import { CONTACT_URL, CONTROLLER } from '../lib/legal/meta';
+
+  const faq = [1, 13, 2, 3, 14, 4, 5, 15, 6, 9, 10, 11, 12, 16, 17, 18, 19, 20] as const;
   const keys: [string, MessageKey][] = [
     ['Space', 'kbd.play'], ['← →', 'kbd.line'], ['R', 'kbd.loop'], ['F', 'kbd.full'], ['W', 'kbd.word'],
   ];
@@ -15,6 +18,7 @@
 <div class="help">
   <h1>{t('help.title')}</h1>
   <p class="muted lead">{t('help.lead')}</p>
+  {#if account.status !== 'out'}
   <div class="card tourcard">
     <div><strong>{t('tour.button')}</strong><p class="muted">{t('tour.help')}</p></div>
     <div class="tourbtns">
@@ -22,6 +26,7 @@
       <button class="primary" onclick={() => tour.start('text')}><Icon name="book" size={18} /> {t('tour.start.text')}</button>
     </div>
   </div>
+  {/if}
 
   <div class="card faq">
     {#each faq as n, i}
@@ -29,7 +34,7 @@
         <summary>{t(`help.q${n}` as MessageKey)}</summary>
         <div class="answer">
           <!-- Where data lives depends on whether there are accounts. -->
-          <p>{t(n === 1 && account.status === 'in' ? 'help.a1.account' : `help.a${n}` as MessageKey)}</p>
+          <p><Linked text={n === 20 ? t('help.a20', { contact: t(CONTROLLER.email ? 'help.contact.mail' : 'help.contact.page', { email: CONTROLLER.email, url: CONTACT_URL }) }) : t(n === 1 && account.status !== 'off' ? 'help.a1.account' : `help.a${n}` as MessageKey)} /></p>
         </div>
       </details>
     {/each}

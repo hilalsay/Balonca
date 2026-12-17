@@ -148,8 +148,8 @@ saved to disk after every batch (`.cache/translations/`), so a repeated video is
 resumes. Each user (each client, without accounts) may start `TRANSLATE_JOBS_PER_HOUR` (12) new translations per hour.
 
 Translations made earlier with another model stay in use when that model is named in `TRANSLATE_REUSE_MODELS`.
-`server/llm` still contains an optional Tinker provider from an earlier phase; it is not used. `LLM_PROVIDER=ollama`
-(the default) keeps it off.
+The live site uses Ollama only. `server/llm` still contains an optional Tinker provider from an earlier phase; it is off
+unless `LLM_PROVIDER=tinker` is set. Do not switch to an outside provider without changing the KVKK notice first.
 
 Grammar comes from the spaCy parser and hand-written templates (`GRAMMAR_ENGINE=parser`, the default). Labelling by the
 model (`GRAMMAR_ENGINE=model`, see `grammar-llm.md`) only worked with Tinker; with Ollama the parser always answers.
@@ -161,12 +161,21 @@ Speed depends on the machine that runs Ollama. On the live site's (about 12 toke
 3 seconds, so a video of 100 sentences takes about 5 minutes, and longer when Turkish is made by way of English.
 
 ## Accounts, backups, privacy
+- **What users are told** lives in `src/lib/legal/` (KVKK notice, cookies, terms, in Turkish and English). These pages and
+  Help open without signing in (`#/aydinlatma`, `#/cerezler`, `#/kosullar`, `#/help`). The controller's name and e-mail,
+  the date and `NOTICE_VERSION` are in `src/lib/legal/meta.ts`; raising the version shows the notice once more to everyone.
+  **Keep the texts true**: when a provider, a retention time or a stored field changes, change them in the same commit.
+- `POST /api/auth/register` needs `notice: <NOTICE_VERSION>` (the ticked box). `POST /api/me/notice` records that the notice
+  was read (`privacy_records`: user, version, language, time). It is information, not consent.
+- `GET /api/me/export` gives the signed-in user everything the server keeps about them (no password hash, no session tokens).
+- `server/cleanup.mjs` runs at start and once a day: expired sessions, used or expired password links, the marks of deleted
+  words and texts after 90 days, files made for one user after 90 days or when their account is gone. Events go after 180 days.
+- The web server's access log holds IP addresses: rotate it, and say in the notice how long it is kept (15 days now).
 - `DELETE /api/me {confirm: <e-mail>}` deletes the signed-in account and all of its own data (words, texts, settings,
-  sessions, events; the user's own cached translations); invites it used stay used. In the app: Settings → My account.
+  sessions, events, notice records; the user's own cached translations, meanings and speech); invites it used stay used. In the app: Settings → My account.
 - `scripts/backup-db.mjs <db> <folder> [days]` makes a consistent copy of the database while the server runs
   (`VACUUM INTO`), checks it, keeps it readable by its owner only and deletes copies older than `days` (14). Run it
   nightly from cron, e.g. `30 3 * * * node /path/backup-db.mjs /path/balonca.db /path/backups 14`.
-- What is stored and where it goes is explained to users in Help → Privacy.
 
 ## Word meanings
 `POST /api/define` with `{word, lang, to, ref, ctx?}` (see the table above) answers `{lemma, inContext, senses:[{head,pos,meaning,en?,example?,best?}], source}`.

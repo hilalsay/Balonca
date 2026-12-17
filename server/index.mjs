@@ -19,6 +19,7 @@ import { createYouTube } from './youtube.mjs';
 import { openDb } from './db.mjs';
 import { createAuth } from './auth.mjs';
 import { createSync } from './sync.mjs';
+import { forgetUserFiles, startCleanup } from './cleanup.mjs';
 import { createSources } from './sources.mjs';
 import { createAdmin } from './admin.mjs';
 import { createParseHandler, createTtsHandler, nlpInfo, pyWorker } from './nlp.mjs';
@@ -117,14 +118,11 @@ const db = openDb(env.BALONCA_DB ?? fileURLToPath(new URL('../data/balonca.db', 
 // PUBLIC_ORIGIN/api/auth/google/callback (register that address with the client).
 const google = env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.PUBLIC_ORIGIN
   ? { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET, redirectUri: `${env.PUBLIC_ORIGIN}/api/auth/google/callback` } : null;
-// Deleting an account also removes what was cached for that user alone (their own texts' translations and meanings).
-async function forgetUser(id) {
-  const { readdir, unlink } = await import('node:fs/promises');
-  for (const [dir, prefixes] of [[cacheDir, [`lib-${id}-`, `s2-${id}-`]], [defineCacheDir, [`s2-${id}-`, `u${id}-`]], [grammarCacheDir, [`u${id}-`]]]) {
-    const names = await readdir(dir).catch(() => []);
-    for (const f of names) if (prefixes.some((p) => f.startsWith(p))) await unlink(`${dir}/${f}`).catch(() => {});
-  }
-}
+// Deleting an account also removes what was cached for that user alone; the rest of what the KVKK notice promises
+// about keeping is done once a day (cleanup.mjs).
+const ownDirs = [cacheDir, defineCacheDir, grammarCacheDir, ttsCacheDir];
+const forgetUser = (id) => forgetUserFiles(id, ownDirs);
+if (env.AUTH === 'on') startCleanup({ db, dirs: ownDirs, speechDir: ttsCacheDir });
 // Anyone may sign up with Google; against bots at most SIGNUPS_PER_IP_DAY (3) new accounts a day from one address
 // and SIGNUPS_PER_DAY (200) from everyone together.
 const limit = (v, d) => (Number(v) > 0 ? Number(v) : d);

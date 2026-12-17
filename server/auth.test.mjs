@@ -4,6 +4,7 @@ import { openDb } from './db.mjs';
 import { createAuth, hashPassword, verifyPassword } from './auth.mjs';
 import { createSync } from './sync.mjs';
 import { createHandler } from './lib.mjs';
+import { NOTICE_VERSION } from './gen/shared.mjs';
 
 function server() {
   const db = openDb(':memory:');
@@ -44,12 +45,12 @@ describe('accounts', () => {
     const a = s.browser();
     expect((await a.call('/api/me')).status).toBe(401);
     expect((await a.call('/api/subs?v=abcdefghijk')).body).toEqual({ error: 'login-required' });
-    const reg = await a.call('/api/auth/register', { email: 'ayse@example.com', password: 'long enough pw', invite: code });
+    const reg = await a.call('/api/auth/register', { email: 'ayse@example.com', password: 'long enough pw', invite: code, notice: NOTICE_VERSION });
     expect(reg.status).toBe(200);
     expect(reg.setCookie).toMatch(/balonca_sid=.+; HttpOnly; SameSite=Lax; Path=\/; Max-Age=2592000/);
-    expect((await a.call('/api/me')).body).toEqual({ email: 'ayse@example.com', displayName: null, isAdmin: false });
+    expect((await a.call('/api/me')).body).toEqual({ email: 'ayse@example.com', displayName: null, isAdmin: false, noticeSeen: true });
     // the invite is used up
-    expect((await s.browser().call('/api/auth/register', { email: 'b@example.com', password: 'long enough pw', invite: code })).body).toEqual({ error: 'bad-invite' });
+    expect((await s.browser().call('/api/auth/register', { email: 'b@example.com', password: 'long enough pw', invite: code, notice: NOTICE_VERSION })).body).toEqual({ error: 'bad-invite' });
     await a.call('/api/auth/logout', {});
     expect((await a.call('/api/me')).status).toBe(401);
     expect((await a.call('/api/auth/login', { email: 'AYSE@example.com', password: 'long enough pw' })).status).toBe(200);
@@ -88,9 +89,9 @@ describe('accounts', () => {
     const s = server();
     const code = s.auth.createInvite();
     const b = s.browser();
-    expect((await b.call('/api/auth/register', { email: 'not-an-email', password: 'long enough pw', invite: code })).body.error).toBe('bad-email');
-    expect((await b.call('/api/auth/register', { email: 'z@example.com', password: 'short', invite: code })).body.error).toBe('short-password');
-    expect((await b.call('/api/auth/register', { email: 'z@example.com', password: 'long enough pw', invite: 'guess' })).body.error).toBe('bad-invite');
+    expect((await b.call('/api/auth/register', { email: 'not-an-email', password: 'long enough pw', invite: code, notice: NOTICE_VERSION })).body.error).toBe('bad-email');
+    expect((await b.call('/api/auth/register', { email: 'z@example.com', password: 'short', invite: code, notice: NOTICE_VERSION })).body.error).toBe('short-password');
+    expect((await b.call('/api/auth/register', { email: 'z@example.com', password: 'long enough pw', invite: 'guess', notice: NOTICE_VERSION })).body.error).toBe('bad-invite');
     s.close();
   });
 });
@@ -100,7 +101,7 @@ describe('sync', () => {
     const s = server();
     const make = async (email) => {
       const b = s.browser();
-      await b.call('/api/auth/register', { email, password: 'long enough pw', invite: s.auth.createInvite() });
+      await b.call('/api/auth/register', { email, password: 'long enough pw', invite: s.auth.createInvite(), notice: NOTICE_VERSION });
       return b;
     };
     const a1 = await make('a@example.com'), b = await make('b@example.com');
@@ -241,7 +242,7 @@ describe('deleting an account', () => {
     const s = server();
     const code = s.auth.createInvite();
     const a = s.browser();
-    await a.call('/api/auth/register', { email: 'weg@example.com', password: 'long enough pw', invite: code });
+    await a.call('/api/auth/register', { email: 'weg@example.com', password: 'long enough pw', invite: code, notice: NOTICE_VERSION });
     await a.call('/api/sync', { words: [{ id: 'nl:huis', lang: 'nl', updatedAt: Date.now(), data: { w: 'huis' } }],
       library: [{ id: 'doc1', kind: 'text', body: 'Mijn huis.', meta: { lang: 'nl' }, createdAt: 1, updatedAt: Date.now() }] });
     const id = s.db.userByEmail('weg@example.com').id;
@@ -252,7 +253,7 @@ describe('deleting an account', () => {
     expect(s.db.libraryItem(id, 'doc1')).toBeNull();
     expect((await a.call('/api/me')).status).toBe(401);
     // the invite does not come back to life
-    expect((await s.browser().call('/api/auth/register', { email: 'x@example.com', password: 'long enough pw', invite: code })).body).toEqual({ error: 'bad-invite' });
+    expect((await s.browser().call('/api/auth/register', { email: 'x@example.com', password: 'long enough pw', invite: code, notice: NOTICE_VERSION })).body).toEqual({ error: 'bad-invite' });
     s.close();
   });
 });
