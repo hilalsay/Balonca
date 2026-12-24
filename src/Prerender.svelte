@@ -5,9 +5,10 @@
   import Header from './components/Header.svelte';
   import Landing from './routes/Landing.svelte';
   import LegalLinks from './components/LegalLinks.svelte';
+  import MoreProjects from './components/MoreProjects.svelte';
   import { t } from './lib/i18n/index.svelte';
 </script>
 
 <Header />
 <main><div class="page"><Landing /></div></main>
-<footer><small class="muted">{t('footer.note')}</small><LegalLinks /></footer>
+<footer><small class="muted">{t('footer.note')}</small><LegalLinks /><MoreProjects /></footer>

@@ -1,5 +1,6 @@
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { TRACK_COLORS, uid, type SavedWord, type StoredTrack, type TextDoc, type WordMeaning } from './types';
+import { i18n } from './i18n/index.svelte';
 import { openBalonca, loadSettings, saveSettings, loadWords, loadKnown, saveKnown, type KnownWords, putWord, deleteWord, deleteLanguage, loadTracks, saveTracks,
   getLastVideo, setLastVideo, exportBackup, parseBackup, importBackup, loadTexts, putText, deleteText, TEXT_LIMIT, cleanWord, cleanText, type Db } from './storage';
 import { sanitizeSettings, FONT_SCALES, withTranslationLang, addReview, type AutoLang } from './settings';
@@ -75,6 +76,7 @@ class AppState {
     try {
       this.db = await openBalonca();
       this.settings = await loadSettings(this.db);
+      if (!(await this.db.get('meta', 'settings'))) this.settings.locale = i18n.locale; // nothing chosen yet: keep the first guess
       this.words = await loadWords(this.db);
       this.known = await loadKnown(this.db);
       this.texts = sortTexts(await loadTexts(this.db));

@@ -16,6 +16,7 @@
   import ImportAsk from './components/ImportAsk.svelte';
   import NoticeAsk from './components/NoticeAsk.svelte';
   import LegalLinks from './components/LegalLinks.svelte';
+  import MoreProjects from './components/MoreProjects.svelte';
   import FontAsk from './components/FontAsk.svelte';
   import Offline from './components/Offline.svelte';
   import { app } from './lib/state.svelte';
@@ -102,7 +103,7 @@
     <WordPopover where="page" />
   {/if}
 </main>
-<footer class:on-watch={router.route === 'watch'}><small class="muted">{t('footer.note')}{#if router.route === 'watch' || router.route === 'library'}{' '}{t('footer.yt')}{/if}</small><LegalLinks /></footer>
+<footer class:on-watch={router.route === 'watch'}><small class="muted">{t('footer.note')}{#if router.route === 'watch' || router.route === 'library'}{' '}{t('footer.yt')}{/if}</small><LegalLinks />{#if landing}<MoreProjects />{/if}</footer>
 <BottomNav />
 <Tour />
 <Toasts />

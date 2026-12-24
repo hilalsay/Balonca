@@ -13,6 +13,15 @@
     { icon: 'book', title: 'land.read.t', text: 'land.read.d' },
     { icon: 'cards', title: 'land.review.t', text: 'land.review.d' },
   ] as const;
+  const steps = [['land.how1.t', 'land.how1.d'], ['land.how2.t', 'land.how2.d'], ['land.how3.t', 'land.how3.d']] as const;
+  // Keep in step with LEARN_LANGS and AUTO_LANGS (lib/settings.ts) and the server's voices and grammar models.
+  const langs = [
+    ['land.langs.learn', 'land.langs.learn.d'], ['land.langs.trans', 'land.langs.trans.d'],
+    ['land.langs.read', 'land.langs.read.d'], ['land.langs.ui', 'land.langs.ui.d'],
+  ] as const;
+  const faq = [
+    ['land.q1', 'land.a1'], ['land.q2', 'land.a2'], ['land.q3', 'land.a3'], ['land.q4', 'land.a4'], ['land.q5', 'land.a5'],
+  ] as const;
 </script>
 
 {#snippet actions()}
@@ -60,6 +69,18 @@
     </div>
   </section>
 
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">{t('land.how')}</h2>
+    <ol class="grid steps">
+      {#each steps as [title, text], i (title)}
+        <li class="way">
+          <h3><span class="num" aria-hidden="true">{i + 1}</span>{t(title)}</h3>
+          <p class="muted">{t(text)}</p>
+        </li>
+      {/each}
+    </ol>
+  </section>
+
   <section class="ways" aria-labelledby="ways-h">
     <h2 id="ways-h">{t('land.ways')}</h2>
     <div class="grid">
@@ -82,6 +103,32 @@
       <div><dt><span class="w learning">Aa</span></dt><dd>{t('land.status.learning')}</dd></div>
       <div><dt><span class="w known">Aa</span></dt><dd>{t('land.status.known')}</dd></div>
     </dl>
+  </section>
+
+  <section class="two" aria-labelledby="langs-h">
+    <h2 id="langs-h">{t('land.langs')}</h2>
+    <dl class="langs">
+      {#each langs as [name, list] (name)}
+        <div><dt>{t(name)}</dt><dd class="muted">{t(list)}</dd></div>
+      {/each}
+    </dl>
+  </section>
+
+  <section class="two" aria-labelledby="why-h">
+    <h2 id="why-h">{t('land.why')}</h2>
+    <p class="why">{t('land.why.d')}</p>
+  </section>
+
+  <section class="two" aria-labelledby="faq-h">
+    <h2 id="faq-h">{t('land.faq')}</h2>
+    <div class="faq">
+      {#each faq as [q, a] (q)}
+        <div>
+          <h3>{t(q)}</h3>
+          <p class="muted">{t(a)}</p>
+        </div>
+      {/each}
+    </div>
   </section>
 
   <section class="end" aria-labelledby="end-h">
@@ -130,11 +177,28 @@
   .w.known { color: var(--st-known-ink); }
 
   /* Three ways */
-  .ways h2 { margin-bottom: var(--space-5); }
+  .ways h2, #how-h { margin-bottom: var(--space-5); }
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) 40px; }
   .way h3 { display: flex; align-items: center; gap: var(--space-2); font-size: 1.15rem; color: var(--text); }
   .way h3 :global(svg) { color: var(--accent); flex: none; }
   .way p { margin: var(--space-2) 0 0; line-height: 1.6; max-width: 36ch; }
+
+  /* How it works: the same grid, numbered */
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .num { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 0.95rem; }
+
+  /* Heading on the left, text on the right: languages, why, questions */
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-4) 40px; align-items: start; }
+  .langs { margin: 0; display: grid; }
+  .langs div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px var(--space-4); padding: var(--space-3) 0; border-bottom: 1px solid var(--line-soft); }
+  .langs div:first-child { padding-top: 4px; }
+  .langs div:last-child { border-bottom: 0; }
+  .langs dt { font-weight: 600; }
+  .langs dd { margin: 0; }
+  .why { margin: 0; line-height: 1.65; max-width: 62ch; }
+  .faq { display: grid; gap: var(--space-5); }
+  .faq h3 { font-size: 1.05rem; }
+  .faq p { margin: 6px 0 0; line-height: 1.6; max-width: 62ch; }
 
   /* Word status band */
   .status { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-5); align-items: center; padding: var(--space-6) 40px; }
@@ -152,11 +216,12 @@
   @media (max-width: 900px) {
     .hero { grid-template-columns: 1fr; gap: 48px; }
     .word { right: var(--space-3); }
-    .grid { grid-template-columns: 1fr; }
+    .grid, .two { grid-template-columns: 1fr; }
     .status { grid-template-columns: 1fr; padding: var(--space-5); }
   }
   @media (max-width: 480px) {
     .landing { gap: 56px; padding-top: var(--space-3); }
+    .langs div { grid-template-columns: 1fr; }
     .actions { display: grid; grid-template-columns: 1fr; }
     /* Too narrow to float the card over the transcript: it follows it instead. */
     .shot { padding-bottom: var(--space-3); }
