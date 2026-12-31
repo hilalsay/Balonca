@@ -66,9 +66,9 @@ The legend under the transcript shows the three samples ("Aa").
 - Switches in Settings: `input[type=checkbox][role=switch]`, the whole row is the label.
 
 ## Layouts
-- **Navigation.** Phones: a bottom tab bar with four tabs (Ana sayfa · İzle · Oku · Kelimeler); the due count sits on
-  Kelimeler. Desktop: the same four links in the header. Settings: a gear icon in the header on every size; Help is
-  linked from Settings. The video library (`#/kutuphane`) is the Watch tab's start screen, with a paste-a-link field.
+- **Navigation.** Phones: a bottom tab bar with five tabs (Ana sayfa · İzle · Kütüphane · Oku · Kelimeler); the due count sits on
+  Kelimeler. Desktop: the same five links in the header. Settings: a gear icon in the header on every size; Help is
+  linked from Settings. The video library (`#/kutuphane`) has its own tab, because Watch reopens the last video; it also has a paste-a-link field.
 - **Home.** Answers "what next?": a review card with one big primary button when cards are due (plus the daily goal
   bar), "Kaldığın yerden devam et" (last video with thumbnail, last text with % read), then two calm choices
   (Video izle / Metin oku). First visit only: hero with the mascot, the learning-language question, "how it works".

@@ -19,11 +19,12 @@
   const links = [
     ['home', 'nav.home'],
     ['watch', 'nav.watch'],
+    ['kutuphane', 'nav.library'],
     ['read', 'nav.read'],
     ['words', 'nav.words'],
   ] as const;
-  // The library is where watching starts; Help is reached from Settings.
-  const current = (route: string) => router.route === route || (route === 'watch' && router.route === 'library');
+  // Links are address segments; the library's address is Turkish. Help is reached from Settings.
+  const current = (seg: string) => router.route === (seg === 'kutuphane' ? 'library' : seg);
   const inSettings = $derived(router.route === 'settings' || router.route === 'help');
 </script>
 

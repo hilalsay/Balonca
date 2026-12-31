@@ -10,11 +10,12 @@
   const items: [string, MessageKey, IconName][] = [
     ['home', 'nav.home', 'home'],
     ['watch', 'nav.watch', 'tv'],
+    ['kutuphane', 'nav.library', 'library'],
     ['read', 'nav.read', 'book'],
     ['words', 'nav.words.short', 'cards'],
   ];
-  // The video library is where watching starts, so it counts as the Watch tab; Settings sit in the header.
-  const current = (route: string) => router.route === route || (route === 'watch' && router.route === 'library');
+  // Items are address segments; the library's address is Turkish. Settings sit in the header.
+  const current = (seg: string) => router.route === (seg === 'kutuphane' ? 'library' : seg);
   const due = $derived(reviewQueue(app.words).length);
 </script>
 
@@ -37,7 +38,7 @@
   @media (max-width: 760px) and (orientation: portrait) {
     .bottom {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-      display: grid; grid-template-columns: repeat(4, 1fr);
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
       height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
       background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px);
       border-top: 1px solid var(--line-soft); 
@@ -51,4 +52,6 @@
     .badge { position: absolute; top: -4px; right: 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px;
       background: var(--accent); color: var(--accent-ink); font: 650 0.7rem/18px var(--font-body); text-align: center; }
   }
+  /* Very narrow phones: five labels still fit without being cut. */
+  @media (max-width: 359px) and (orientation: portrait) { .bottom a { font-size: 0.68rem; } .lbl { padding: 0; } }
 </style>
