@@ -9,6 +9,8 @@ export interface YTPlayer {
   getPlayerState(): number;
   setPlaybackRate(r: number): void;
   getIframe(): HTMLIFrameElement;
+  /** Drops a player module; 'captions' is YouTube's own subtitle layer. */
+  unloadModule?(name: string): void;
   destroy(): void;
 }
 interface YTNamespace {
@@ -47,7 +49,7 @@ export function loadYouTubeApi(): Promise<YTNamespace> {
 
 export async function createPlayer(
   host: HTMLElement,
-  handlers: { onReady(): void; onState(state: number): void; onError(code: number): void },
+  handlers: { onReady(): void; onState(state: number): void; onError(code: number): void; /** a player module (e.g. captions) was loaded */ onApiChange(): void },
 ): Promise<YTPlayer> {
   const YT = await loadYouTubeApi();
   return new YT.Player(host, {
@@ -58,6 +60,7 @@ export async function createPlayer(
       onReady: () => handlers.onReady(),
       onStateChange: (e: { data: number }) => handlers.onState(e.data),
       onError: (e: { data: number }) => handlers.onError(e.data),
+      onApiChange: () => handlers.onApiChange(),
     },
   });
 }

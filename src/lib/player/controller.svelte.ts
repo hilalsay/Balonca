@@ -22,6 +22,8 @@ class PlayerController {
   private pending: { id: string; start: number } | null = null;
   private loadedId: string | null = null;
   private autoPausedAt = -1;
+  /** YouTube may be showing its own subtitles (the viewer's YouTube preference decides, often auto-translated). */
+  private ytCaptions = false;
 
   async mount(host: HTMLElement) {
     try {
@@ -30,7 +32,8 @@ class PlayerController {
           this.ready = true;
           if (this.pending) this.load(this.pending.id, this.pending.start);
         },
-        onState: (s) => { this.playing = s === YT_PLAYING; },
+        onState: (s) => { this.playing = s === YT_PLAYING; if (this.playing) this.ytCaptions = true; },
+        onApiChange: () => { this.ytCaptions = true; },
         onError: (code) => { this.error = ERROR_MAP[code] ?? 'html5'; },
       });
       this.loop_();
@@ -107,6 +110,8 @@ class PlayerController {
     const nowMs = performance.now();
     if (nowMs - this.lastUi > 250) {
       this.lastUi = nowMs;
+      // Our subtitles have tappable words; YouTube's would cover them. Without ours, YouTube's stay as they are.
+      if (this.ytCaptions && p) { this.ytCaptions = false; this.yt.unloadModule?.('captions'); }
       this.time = t;
       this.duration = this.yt.getDuration() || this.duration;
     }
